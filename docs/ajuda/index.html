@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajuda do MEGA X7 Plus</title>
+<meta name="description" content="Perguntas e respostas sobre o menu MEGA X7 Plus: instalação, botões, capas, temas e problemas.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' blob: data:; style-src 'self'; font-src 'self'; script-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="../site/icone.svg">
+<link rel="stylesheet" href="../site/estilo.css">
+<script type="module" src="../site/ajuda.js"></script>
+</head>
+<body class="ajuda">
+<header class="topo">
+  <a class="logo" href="../"><img src="../site/placa.svg" width="1760" height="200" alt="MEGA X7 Plus"></a>
+  <nav><a href="../">Início</a><a href="./" aria-current="page">Ajuda</a><a href="https://github.com/ftbraian/MegaX7Plus">GitHub</a></nav>
+</header>
+<main>
+  <section class="corpo pergunta">
+    <h1>Como podemos ajudar?</h1>
+    <p>Dúvidas sobre o menu, as capas e este site.</p>
+    <input id="procurar" type="search" placeholder="Digite uma palavra, como capa ou favorito" aria-label="Procurar nas perguntas" hidden>
+    <div id="assuntos" role="group" aria-label="Assunto" hidden></div>
+    <p id="achadas" class="nota" role="status"></p>
+  </section>
+  <section class="assunto" data-assunto="Começar">
+    <h2>Começar</h2>
+    <details id="serve-no-meu"><summary>Serve no meu cartucho?</summary><div><p>Só no <b>Mega X7 Ultra Colorful</b>, da KYTECH, um clone do Mega EverDrive X7. Ao abrir o cartão, o site confere o menu que está nele e só instala se for a versão que o projeto conhece.</p><p>Não use em um EverDrive original da Krikzz nem em outros clones.</p></div></details>
+    <details id="como-instalar"><summary>Como instalo?</summary><div><ol><li>Copie o microSD inteiro para o computador.</li><li>Abra <a href="../">a página inicial</a> no Chrome ou no Edge, clique em <b>Abrir o microSD</b> e escolha o cartão inteiro, não uma pasta dentro dele.</li><li>Clique em <b>Instalar o menu</b>. Depois, se quiser, busque as capas e escolha o tema.</li><li>Ejete o cartão com segurança, ponha no cartucho e ligue o console.</li></ol></div></details>
+    <details id="e-seguro"><summary>Pode estragar o cartucho?</summary><div><p>O menu fica em um arquivo do microSD, que o cartucho lê ao ligar. O projeto não grava na memória interna do cartucho. Se algo der errado, basta pôr o arquivo original de volta no cartão.</p><p>Mesmo assim, é um projeto de fã, sem garantia. Faça a cópia do cartão antes.</p></div></details>
+    <details id="voltar-ao-original"><summary>Como volto ao menu original?</summary><div><p>Abra o cartão no site e escolha <b>Outras versões e menu original &gt; Voltar ao original</b>. Se o console não abre e você prefere fazer à mão, copie o <code>MEGAOS.bin</code> da sua cópia para a pasta <code>MEGA</code> do cartão.</p></div></details>
+    <details id="como-atualizar"><summary>Saiu uma versão nova. Como atualizo?</summary><div><p>Abra o cartão no site. A versão nova aparece no primeiro passo, com as novidades. Capas, favoritos, tema e saves continuam como estão.</p></div></details>
+    <details id="perco-saves"><summary>Perco meus jogos, saves ou favoritos?</summary><div><p>Não. O site não altera jogos nem saves, e mantém seus favoritos quando você atualiza ou troca o tema.</p></div></details>
+    <details id="quanto-custa"><summary>É pago? Vem com jogos?</summary><div><p>É gratuito e de código aberto. Não vem com jogos, e este projeto não ajuda a encontrá-los.</p></div></details>
+  </section>
+  <section class="assunto" data-assunto="Menu">
+    <h2>Menu</h2>
+    <details id="botoes"><summary>Quais são os botões?</summary><div><table><thead><tr><th>Botão</th><th>Toque</th><th>Segurando</th></tr></thead><tbody>
+      <tr><td>Cima e baixo</td><td>escolhe</td><td>rola rápido</td></tr><tr><td>Esquerda e direita</td><td>muda a página</td><td></td></tr>
+      <tr><td>A</td><td>abre a pasta ou o jogo</td><td>marca ou tira dos favoritos</td></tr><tr><td>B</td><td>volta</td><td>mostra os favoritos</td></tr>
+      <tr><td>C</td><td>menu principal</td><td>busca em todo o cartão</td></tr><tr><td>START</td><td>abre o último jogo</td><td>jogos recentes</td></tr></tbody></table><p>No console, a mesma lista está em <b>menu principal &gt; Sobre</b>.</p></div></details>
+    <details id="buscar-jogo"><summary>Como busco um jogo?</summary><div><p>Na lista, segure <b>C</b>. Escolha as letras com o direcional e digite com <b>A</b>. <b>B</b> apaga, <b>C</b> põe espaço e <b>START</b> mostra os resultados. A busca procura em todas as pastas, até 6.000 jogos.</p></div></details>
+    <details id="primeira-busca"><summary>Por que a primeira busca demora?</summary><div><p>Depois de ligar o console, a primeira busca lê os nomes de todos os jogos do cartão. As seguintes, até desligar, são rápidas.</p></div></details>
+    <details id="favoritos"><summary>Como uso os favoritos e os recentes?</summary><div><p>Segure <b>A</b> em um jogo para marcar ou desmarcar: ele ganha um <code>*</code>. Segure <b>B</b> para ver os favoritos e <b>START</b> para ver os últimos 21 jogos abertos. Cabem 252 favoritos, e eles continuam lá depois de desligar.</p></div></details>
+    <details id="mudar-de-pasta"><summary>Mudei um jogo de pasta. Perco o favorito?</summary><div><p>Não, desde que o nome do arquivo continue o mesmo: o menu procura o jogo no cartão. Se você renomear ou apagar o arquivo, ele sai da lista.</p></div></details>
+    <details id="trocar-tema"><summary>Como troco o tema ou desligo os sons?</summary><div><p>No console, em <b>menu principal &gt; Tema e som</b>. O tema muda na hora; <b>A</b> confirma e <b>B</b> desiste. No site, é o passo <b>3. Temas</b>.</p></div></details>
+    <details id="pasta-mega"><summary>Onde foi parar a pasta MEGA?</summary><div><p>Continua no cartão. A partir da versão 1.1, a primeira tela esconde essa pasta, que é do sistema, e também o nome do cartão e os itens ocultos. As pastas de jogos e de ferramentas, como a <code>Tools</code>, continuam aparecendo. No computador, você vê tudo.</p></div></details>
+    <details id="nome-cortado"><summary>Por que o nome do jogo aparece cortado?</summary><div><p>Cabem 20 letras ao lado da capa. O nome completo do jogo escolhido fica no rodapé.</p></div></details>
+  </section>
+  <section class="assunto" data-assunto="Capas">
+    <h2>Capas</h2>
+    <details id="de-onde-vem"><summary>De onde vêm as capas?</summary><div><p>Do <a href="https://github.com/libretro-thumbnails">libretro-thumbnails</a>, um acervo público. Seu navegador baixa cada imagem direto de lá e a converte para as cores do Mega Drive. A arte das capas pertence aos seus donos.</p></div></details>
+    <details id="sem-capa"><summary>Por que alguns jogos ficam sem capa?</summary><div><p>O site compara o nome do arquivo com os nomes do acervo. Jogos com nome muito diferente, traduções e ferramentas costumam ficar de fora. No passo <b>2. Capas</b>, escolha <b>Sem capa</b> no filtro para ver quais são e clique no jogo para escolher uma.</p></div></details>
+    <details id="imagem-minha"><summary>Posso usar uma imagem minha?</summary><div><p>Sim. No passo <b>2. Capas</b>, clique no jogo e em <b>Escolher do computador</b>. Serve PNG, JPG ou WebP. Confira a prévia, clique em <b>Usar esta capa</b> e, no fim, em <b>Gravar e avançar</b>.</p></div></details>
+    <details id="capa-errada"><summary>A capa é de outra versão do jogo. E agora?</summary><div><p>Quando não há capa da mesma região, o site usa a de outra. Para ver esses casos, escolha <b>Capa de outra versão</b> no filtro. Clique no jogo para trocar.</p></div></details>
+    <details id="capas-sumiram"><summary>Renomeei um jogo e a capa sumiu</summary><div><p>A capa é ligada ao nome do arquivo. Abra o cartão no site e busque as capas de novo.</p></div></details>
+    <details id="sistemas"><summary>Quais jogos podem ter capa?</summary><div><p>Os de Mega Drive, Master System e 32X. Cabem até 7.168 capas no cartão.</p></div></details>
+  </section>
+  <section class="assunto" data-assunto="Site">
+    <h2>Site</h2>
+    <details id="navegadores"><summary>Quais navegadores funcionam?</summary><div><p>O Chrome e o Edge para computador gravam direto no microSD. Nos outros, o site lê o cartão e prepara os arquivos para você baixar e copiar para a pasta <code>MEGA</code>.</p></div></details>
+    <details id="meus-arquivos"><summary>Meus arquivos são enviados para algum lugar?</summary><div><p>Não. Tudo acontece no seu navegador. Para buscar capas, ele pede as imagens ao acervo, que fica no GitHub; nenhum arquivo do cartão é enviado.</p></div></details>
+    <details id="o-que-grava"><summary>O que é gravado no cartão?</summary><div><p>Só arquivos da pasta <code>MEGA</code>:</p><ul><li><code>MEGAOS.bin</code>: o menu;</li><li><code>MEGAOS-original.bak</code>: a cópia do menu original;</li><li><code>COVERS.DAT</code>: as capas;</li><li><code>FAVORITO.DAT</code>: favoritos, recentes, tema e sons.</li></ul></div></details>
+    <details id="pedir-original"><summary>Por que o site pede o MEGAOS.bin original?</summary><div><p>Cada versão é montada a partir dele, porque o arquivo é do fabricante e não pode ser distribuído aqui. Normalmente o site encontra a cópia que guardou no cartão. Se ela não estiver lá, escolha o arquivo na pasta <code>MEGA</code> da cópia que você fez no computador.</p></div></details>
+    <details id="sem-site"><summary>Dá para instalar sem o site?</summary><div><p>Sim, pelo terminal, com Python. O passo a passo está no <a href="https://github.com/ftbraian/MegaX7Plus#instalar-pelo-terminal">GitHub</a>.</p></div></details>
+  </section>
+  <section class="assunto" data-assunto="Problemas">
+    <h2>Problemas</h2>
+    <details id="nao-abre"><summary>O console não abre o menu depois da instalação</summary><div><ol><li>Desligue, tire o cartucho, encaixe de novo o microSD e tente outra vez.</li><li>Se não abrir, volte ao original: copie o <code>MEGAOS.bin</code> da sua cópia para a pasta <code>MEGA</code> do cartão.</li><li>Conte o que aconteceu em uma <a href="https://github.com/ftbraian/MegaX7Plus/issues">issue no GitHub</a>.</li></ol></div></details>
+    <details id="nao-compativel"><summary>O site diz que meu menu não é compatível</summary><div><p>Seu cartucho usa outra versão do sistema, e instalar nela poderia impedir o menu de abrir. Nada foi alterado. Abra uma <a href="https://github.com/ftbraian/MegaX7Plus/issues">issue no GitHub</a> com o código que o site mostrou. Não anexe o arquivo nem jogos.</p></div></details>
+    <details id="nao-achei"><summary>“Não achei MEGA/MEGAOS.bin”</summary><div><p>Você escolheu uma pasta de dentro do cartão, ou outro disco. Clique de novo em <b>Abrir o microSD</b> e escolha o cartão inteiro, aquele em que a pasta <code>MEGA</code> aparece.</p></div></details>
+    <details id="capas-nao-aparecem"><summary>As capas não aparecem no console</summary><div><p>Confira se você clicou em <b>Gravar e avançar</b> no passo <b>2. Capas</b> e se o arquivo <code>COVERS.DAT</code> está na pasta <code>MEGA</code>. Na lista, pare um instante em cima do jogo: a capa só carrega quando você para de rolar.</p></div></details>
+    <details id="acervo-pausa"><summary>“O acervo pediu uma pausa”</summary><div><p>O acervo limita quantas imagens podem ser baixadas em pouco tempo. Deixe a página aberta: a busca continua sozinha, e o que já veio está guardado.</p></div></details>
+    <details id="outro-problema"><summary>Meu problema não está aqui</summary><div><p>Abra uma <a href="https://github.com/ftbraian/MegaX7Plus/issues">issue no GitHub</a>. Diga a versão do menu, o que você fez e o que apareceu na tela. Uma foto da TV ajuda. Não anexe jogos nem o arquivo do menu.</p></div></details>
+  </section>
+</main>
+<footer><p>MEGA X7 Plus é um projeto de fã, gratuito, de código aberto (<a href="https://github.com/ftbraian/MegaX7Plus/blob/main/LICENSE">GPL-2.0</a>), sem garantia e sem ligação com a Sega, a Krikzz ou a KYTECH. Este site não distribui jogos, capas nem o sistema do fabricante.</p></footer>
+</body>
+</html>

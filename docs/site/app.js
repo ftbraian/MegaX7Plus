@@ -23,6 +23,7 @@ const el = (tag, texto, classe) => { const e = document.createElement(tag); if (
 const PASSOS = ['menu', 'capas', 'temas', 'pronto'];
 function ir(t) {
   tela = t; const inicio = t === 'entrada'; $('entrada').hidden = !inicio; $('cartao').hidden = inicio; document.body.classList.toggle('no-cartao', !inicio);
+  for (const a of document.querySelectorAll('a[href^="ajuda/"]')) a.target = inicio ? '' : '_blank';      // com um cartao aberto, a ajuda nao pode fechar a pagina
   document.querySelectorAll('.tela').forEach(e => { e.hidden = e.dataset.tela !== t; });
   ({ menu: verMenu, capas: verCapas, temas: verTemas, pronto: verPronto })[t]?.(); abas(); passo(); scrollTo(0, 0);
   document.querySelector(`.tela[data-tela="${t}"] h2`)?.focus({ preventScroll: true });

@@ -46,7 +46,7 @@ As imagens foram feitas no simulador do projeto, com arquivos de teste no lugar 
 | Primeira tela sem a pasta `MEGA`, o nome do cartão e itens ocultos (1.1) | ✅ | ainda não |
 | Temas MEGA X7 PLUS, Hedgehog e Kombat, sons, voltar à pasta do jogo, explicação das opções | ✅ | ainda não |
 
-O site foi testado no Chrome com um cartão simulado, ainda não com um microSD de verdade.
+O site é testado no Chrome com um cartão simulado, e já instalou o menu em um microSD de verdade.
 
 ## Botões
 
@@ -69,7 +69,7 @@ O jeito mais fácil: **[ftbraian.github.io/MegaX7Plus](https://ftbraian.github.i
 - **Capas:** buscar as que faltam, trocar a de um jogo ou usar uma imagem sua.
 - **Temas e sons:** escolher o tema e ligar ou desligar os sons.
 
-Favoritos e saves são mantidos. Os arquivos do cartão não saem do seu computador.
+Favoritos e saves são mantidos. Os arquivos do cartão não saem do seu computador. Dúvidas? Veja as [perguntas frequentes](https://ftbraian.github.io/MegaX7Plus/ajuda/).
 
 No Chrome e no Edge para computador, ele grava direto no microSD. Nos outros navegadores, ele prepara os arquivos para você baixar e copiar. **Copie o microSD inteiro para o computador antes.**
 

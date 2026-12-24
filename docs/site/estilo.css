@@ -16,7 +16,7 @@ p { max-width: 62ch; margin: 0 0 1.1rem; } code { font-size: .92em; }
 
 /* topo */
 .topo { display: flex; justify-content: flex-end; align-items: center; gap: 1rem; padding: .35rem max(1.25rem, calc(50vw - 36rem)); background: var(--preto); border-bottom: 2px solid var(--linha); }
-.logo { display: none; margin-right: auto; } .logo img { display: block; width: 17rem; height: auto; } .no-cartao .logo { display: block; }
+.logo { display: none; margin-right: auto; } .logo img { display: block; width: 17rem; height: auto; } .no-cartao .logo, .ajuda .logo { display: block; }
 nav { display: flex; gap: .5rem; } nav a { text-decoration: none; padding: .6rem .7rem; } nav a:hover { text-decoration: underline; }
 .placa { display: block; width: min(100%, 66rem); height: auto; margin: 2.75rem auto; }
 
@@ -46,14 +46,22 @@ nav { display: flex; gap: .5rem; } nav a { text-decoration: none; padding: .6rem
 .disco .luz { position: absolute; inset: 5.5%; max-width: none; align-items: flex-end; padding-bottom: .75rem; border-radius: 50%; background: linear-gradient(var(--etiqueta), var(--etiqueta)) bottom / max(40%, 9rem) 2.9rem no-repeat; } .disco .luz i { height: 1.1rem; } .disco .tv { position: relative; z-index: 1; }
 
 /* o verso da caixa: superficies solidas para ler */
-.atencao, .conheca, .versoes, #ajuda { background: var(--preto); border: 2px solid var(--linha); padding: 1.75rem 2rem; margin: 2.25rem 0 0; }
+.atencao, .conheca, .versoes, #ajuda, .assunto { background: var(--preto); border: 2px solid var(--linha); padding: 1.75rem 2rem; margin: 2.25rem 0 0; }
 .atencao { max-width: none; padding-block: 1.1rem; border-color: var(--etiqueta); color: var(--fraco); } .atencao b { color: var(--texto); }
 .conheca { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; } figure { margin: 0; } figure img { width: 100%; height: auto; display: block; } figcaption { margin-top: .6rem; color: var(--fraco); font-size: .95rem; } figcaption b { color: var(--texto); }
 .versoes h2, #ajuda h2 { font-size: 1.5rem; } #versoes-lista { display: grid; gap: 1.5rem; margin-bottom: 1.25rem; } .versoes > :last-child { margin: 0; }
 .versao h3 { font-size: 1.1rem; } .versao .nota { margin-bottom: .4rem; } .versao ul { margin: 0; padding-left: 1.2rem; columns: 2 20rem; column-gap: 3rem; } .versao li::marker { color: var(--fraco); }
-#ajuda details { border-top: 1px solid var(--friso); } #ajuda h2 + details { border-top: 0; } summary { cursor: pointer; font-weight: 600; padding: .8rem 0; } details > :last-child:not(summary) { margin: 0 0 1rem; }
+#ajuda ul { margin: 0 0 1.5rem; padding-left: 1.2rem; columns: 2 18rem; line-height: 2; } #ajuda li::marker { color: var(--fraco); } #ajuda > :last-child { margin: 0; } summary { cursor: pointer; font-weight: 600; padding: .8rem 0; } details > :last-child:not(summary) { margin: 0 0 1rem; }
 table { border-collapse: collapse; } th, td { text-align: left; padding: .4rem 1.2rem .4rem 0; border-bottom: 1px solid var(--friso); }
 footer { padding: 1.25rem max(1.25rem, calc(50vw - 36rem)); background: var(--preto); border-top: 2px solid var(--linha); color: var(--fraco); font-size: .9rem; } footer p { margin: 0; }
+
+/* pagina de ajuda */
+.ajuda main { max-width: 56rem; } nav [aria-current] { font-weight: 700; text-decoration: underline; text-decoration-color: var(--risco); text-decoration-thickness: 3px; }
+.pergunta { margin-top: 2.25rem; padding: 2.25rem 2.5rem 1.5rem; } .pergunta input { width: 100%; padding: .85rem 1rem; } .pergunta #achadas { margin: 1rem 0 0; } #achadas:empty { display: none; }
+#assuntos { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.1rem 0 .75rem; } #assuntos button { font: inherit; font-weight: 600; color: var(--texto); padding: .55rem 1rem; border: 0; border-radius: 5px; background: linear-gradient(#494b51, #36383d); box-shadow: inset 0 1px #74767d, 0 2px #000; cursor: pointer; } #assuntos button:hover { background: #55575e; } #assuntos span { margin-left: .25rem; color: #cfd0d4; font-weight: 400; }
+#assuntos [aria-pressed=true], #assuntos [aria-pressed=true]:hover { background: linear-gradient(#e2222c, var(--vermelho) 45%, #b90f19); box-shadow: inset 0 1px #ff7b80, 0 2px #000; } #assuntos [aria-pressed=true] span { color: #fff; }
+.assunto h2 { font-size: 1.5rem; margin-bottom: .5rem; } .assunto details { border-top: 1px solid var(--friso); scroll-margin-top: 1rem; } .assunto summary { font-size: 1.08rem; padding: .95rem 0; } .assunto summary:hover { text-decoration: underline; text-decoration-color: var(--risco); text-underline-offset: .2em; } .assunto details[open] summary { color: #fff; }
+.assunto details > div { padding: 0 0 .3rem 1.15rem; color: #dcdde0; overflow-wrap: anywhere; } .assunto ol, .assunto ul { margin: 0 0 1.1rem; padding-left: 1.3rem; } .assunto li { margin-bottom: .35rem; } .assunto table { margin-bottom: 1.1rem; overflow-wrap: normal; }
 
 /* area de trabalho: o mesmo console, com o cartao aberto */
 #cartao { margin-top: 2.25rem; padding: 0 2.5rem .8rem; }
@@ -100,7 +108,7 @@ dialog form { display: flex; justify-content: space-between; align-items: center
 #trocar-lista { list-style: none; padding: 0; margin: .6rem 0 1.1rem; height: 13rem; overflow: auto; background: #0b0b0d; border-radius: 5px; } #trocar-lista button { width: 100%; font: inherit; font-size: .95rem; text-align: left; color: inherit; background: none; border: 0; padding: .6rem .8rem; cursor: pointer; } #trocar-lista button:hover, #trocar-lista button:focus-visible { background: #36383d; outline: none; } #trocar-lista li.nota { padding: .6rem .8rem; }
 
 @media (max-width: 62rem) { .abre { grid-template-columns: 1fr; padding: 2.25rem 2rem; } .disco { width: min(100%, 32rem); justify-self: center; } .conheca { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 40rem) { :root { --canto: 1rem; } main { padding-inline: .75rem; } .placa { margin: 1.5rem auto; } .abre { padding: 1.75rem 1.25rem; } .atencao, .conheca, .versoes, #ajuda { padding-inline: 1.25rem; margin-top: 1.5rem; } .logo img { width: 9.5rem; }
+@media (max-width: 40rem) { :root { --canto: 1rem; } main { padding-inline: .75rem; } .placa { margin: 1.5rem auto; } .abre { padding: 1.75rem 1.25rem; } .atencao, .conheca, .versoes, #ajuda, .assunto { padding-inline: 1.25rem; margin-top: 1.5rem; } .logo img { width: 9.5rem; } .ajuda nav a[href="../"] { display: none; } .assunto details > div { padding-left: 0; } .assunto :is(th, td) { font-size: .92rem; padding-right: .7rem; } .pergunta { margin-top: 1.25rem; padding: 1.75rem 1.25rem 1.25rem; }
   #cartao { margin-top: 1.25rem; padding-inline: 1.1rem; } .barra { position: static; } #abas { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); } #abas button { padding-inline: .3rem; } .disco .luz { background-size: 9.4rem 2.4rem; padding-bottom: .75rem; font-size: .66rem; } #temas { grid-template-columns: 1fr; }
   .trocar { grid-template-columns: 1fr; } .trocar canvas { width: 8rem; } #grade { grid-template-columns: 1fr 1fr; } dialog { padding: 1.25rem; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }

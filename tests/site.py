@@ -91,6 +91,17 @@ async def t_sem_gravacao(nav):
     await aba(p, 'temas'); await p.click('#temas button:has-text("Hedgehog")'); await tem(p, '#feito', 'Hedgehog'); await aba(p, 'capas'); await p.click('#buscar'); await tem(p, '#feito', 'prontas', timeout=60000); await p.click('#avancar'); await p.click('#avancar'); await foto(p, 'baixar')
     async with p.expect_download() as e: await p.click('#baixar-lista a:has-text("MEGAOS")')
     assert rd(await (await e.value).path()) == NV and await p.locator('#baixar-lista a').count() == 3; assert not p.erros, p.erros
+async def t_ajuda(nav):
+    p = await pagina(nav, FALSO); await foto(p, 'inicio-ajuda', full_page=True); await p.click('nav a:has-text("Ajuda")'); await p.wait_for_url('**/ajuda/'); await p.wait_for_selector('#assuntos button'); await foto(p, 'ajuda')
+    vis = lambda: p.locator('.assunto details:visible').count(); n = await vis(); assert n == await p.locator('.assunto details').count() > 25 and f'Todas {n}' in await p.inner_text('#assuntos')
+    await p.click('#assuntos button:has-text("Capas")'); k = await vis(); assert 0 < k < n and await p.locator('.assunto:visible').count() == 1; await p.click('#assuntos button:has-text("Todas")')
+    await p.fill('#procurar', 'cartao sessao'); await tem(p, '#achadas', 'Nenhuma'); assert await vis() == 0; await p.fill('#procurar', 'BOTAO'); await tem(p, '#achadas', 'encontrad'); assert 0 < await vis() < n
+    await p.fill('#procurar', ''); await p.click('#favoritos summary'); assert p.url.endswith('/ajuda/#favoritos'); assert await p.is_visible('#favoritos div'); await p.click('.logo'); await p.wait_for_selector('#abrir')
+    await p.click('#ajuda a:has-text("botões")'); await p.wait_for_selector('#botoes[open] table'); await p.wait_for_timeout(300); assert 0 <= (await p.locator('#botoes').bounding_box())['y'] < 200; await foto(p, 'ajuda-link')
+    for a in await p.eval_on_selector_all('a[href]', 'x => x.map(a => a.href)'):                              # links internos existem
+        if a.startswith(U): assert (await p.request.get(a)).ok, a
+    await p.goto(U); await cartao(p, sd(NV)); assert await p.get_attribute('nav a:has-text("Ajuda")', 'target') == '_blank'; assert not p.erros, p.erros
+    p = await pagina(nav, FALSO, larg=375); await p.goto(U + 'ajuda/#botoes'); await p.wait_for_selector('#botoes[open] table'); assert await p.evaluate('document.documentElement.scrollWidth') <= 375; assert (await p.locator('.logo img').bounding_box())['x'] >= 0; await foto(p, 'ajuda-celular'); assert not p.erros, p.erros
 async def t_celular(nav):
     p = await pagina(nav, FALSO, larg=375); larg = lambda: p.evaluate('document.documentElement.scrollWidth'); assert await larg() <= 375; await foto(p, 'celular0', full_page=True); await cartao(p, sd(NV)); await foto(p, 'celular1')
     for n in ('menu', 'capas', 'temas'): await aba(p, n); assert await larg() <= 375, n

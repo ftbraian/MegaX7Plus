@@ -29,5 +29,6 @@ docs/*
 !docs/sistema.md
 !docs/index.html
 !docs/site/
+!docs/ajuda/
 !docs/.nojekyll
 tools/previa_temas.py

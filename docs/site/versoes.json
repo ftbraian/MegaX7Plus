@@ -4,6 +4,20 @@
  "shaBase": "c4dee7d85d3960520f6406fa1bee92863b20debeb80eae2154826388a08fe825",
  "versoes": [
   {
+   "versao": "1.3",
+   "data": "2026-12-24",
+   "temas": [
+    "MEGA X7 PLUS",
+    "Hedgehog",
+    "Kombat"
+   ],
+   "fichas": true,
+   "novidades": [
+    "Jogos recentes no menu principal: os últimos jogos abertos, com o mais novo em cima"
+   ],
+   "sha": "fb04deab970b7081eb9a7c8aee7e73819d18da2febd6f869dc071f779f537e8c"
+  },
+  {
    "versao": "1.2",
    "data": "2026-12-24",
    "temas": [

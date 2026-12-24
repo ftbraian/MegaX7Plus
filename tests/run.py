@@ -232,7 +232,7 @@ def fundo(e, linha, larg, t=0):   # o fundo esta inteiro, com a barra so na linh
     assert e.cram[33:47] == [w(8 + i) for i in range(14)]
 def tema():         # o fundo volta inteiro depois de cada tela do menu
     e = liga('completo'); fundo(e, 0, 40); e.press('D', 4, 60); fundo(e, 1, 40); e.press('U', 4, 40); e.press('A', 4, 60); fundo(e, 0, 23)
-    for ks in ('DDD', 'R', 'CB', 'CAB', 'CDDDAB', 'CDDDDAB', 'AB'):
+    for ks in ('DDD', 'R', 'CB', 'CAB', 'CDDDAB', 'CDDDDDAB', 'AB'):
         for k in ks: e.press(k, 4, 60)
         for _ in range(3):   # fecha as janelas que ficaram abertas (blocos 3 e 0x11-0x1A)
             if any(e.r.r16(p + i * 2) & 0x7FF in (3, *range(0x11, 0x1B)) for p in (PAN, 0xF2E38) for i in range(64 * 28)): e.press('B', 4, 60)
@@ -277,7 +277,7 @@ def volta():        # tema, capas, favoritos e busca voltam; favoritar depois di
     e = liga('completo', g); segura(e, 'B'); assert lista(e) == n[:2]
     e.r.w_block(0xD0000, bytes(4096)); e.press('B', 4, 60); e.press('A', 4, 60); segura(e, 'A', 10); assert not e.wrote and 'Erro ao gravar' in tela(e, 25)   # memoria estragada
 def janelas():      # titulo branco (paleta 2), textos traduzidos e cores da janela; nada em ingles; desligar opcao funciona
-    ESP = {'C': ('Menu principal', 'Opções', 'Trapaças', 'Rodar CD', 'Sistema', 'Tema', 'Sobre'), 'CA': ('Opções', 'Região:', 'TODAS', 'Megakey:', 'Menu no jogo:', 'Reset p/ jogo:', 'SIM'), 'CDA': ('Trapaças',), 'CDDA': ('Aviso', 'Sega CD não encontrado'),
+    ESP = {'C': ('Menu principal', 'Opções', 'Trapaças', 'Rodar CD', 'Sistema', 'Jogos recentes', 'Tema e som', 'Sobre'), 'CA': ('Opções', 'Região:', 'TODAS', 'Megakey:', 'Menu no jogo:', 'Reset p/ jogo:', 'SIM'), 'CDA': ('Trapaças',), 'CDDA': ('Aviso', 'Sega CD não encontrado'),
            'CDDDA': ('Informações do sistema', 'Versão firm.:', 'Console:', '0.0.1980', 'Código KY:'), 'A': ('Arquivo', 'Abrir o jogo', 'Só carregar', 'Ficha do jogo')}
     for ks, tx in ESP.items():
         e = liga('completo'); e.press('A', 4, 60)
@@ -291,15 +291,15 @@ def janelas():      # titulo branco (paleta 2), textos traduzidos e cores da jan
             assert any('Megakey:' in tela(e, y) and 'NÃO' in tela(e, y) for y in range(28))
 def sobre():        # instrucoes com o fundo do tema; A abre os creditos; B volta ao menu e a lista fica inteira
     e = liga('completo'); e.press('A', 4, 60); n = lista(e)
-    for k in 'CDDDDDA': e.press(k, 4, 50)
-    s = [tela(e, y) for y in range(28)]; assert s[1] == 'Como usar' and 'busca em todo o cartão' in s[14] and 'favoritos' in s[13] and 'créditos' in s[26], s; fundo(e, 99, 0)
+    for k in 'CDDDDDDA': e.press(k, 4, 50)
+    s = [tela(e, y) for y in range(28)]; assert s[1] == 'Como usar' and 'busca em todo o cartão' in s[14] and 'favoritos' in s[13] and s[15].startswith('START') and s[15].endswith('lista os últimos 21 jogos') and 'créditos' in s[26], s; fundo(e, 99, 0)
     e.press('A', 4, 60); s = [tela(e, y) for y in range(28)]; assert any('KY Technology' in l for l in s) and 'ftbraian' in s and not any('Botões' in l or 'START' in l for l in s), s
     e.press('B', 4, 60); assert tela(e, 1) == 'Como usar'; fundo(e, 99, 0)
     e.press('B', 4, 60); assert any('Menu principal' in tela(e, y) for y in range(28)) and tela(e, 1).startswith('Pág.')
     e.press('B', 4, 90); assert lista(e) == n and capa(e); fundo(e, 0, 23)
     e.press('D', 4, 60); fundo(e, 1, 23); assert not e.wrote
 def troca():        # experimentar, desistir, guardar; continua depois de desligar e de voltar de um jogo, sem mexer nos favoritos
-    def abre(e): [e.press(k, 4, 50) for k in 'CDDDDA']; assert tela(e, 1) == 'Tema e som', tela(e, 1)
+    def abre(e): [e.press(k, 4, 50) for k in 'CDDDDDA']; assert tela(e, 1) == 'Tema e som', tela(e, 1)
     e = liga('completo'); e.press('A', 4, 60); n = lista(e); segura(e, 'A'); g0 = len(e.wrote)
     abre(e); fundo(e, 2, 40, 0)
     for t in (1, 2, 3, 0, 1): e.press('D', 4, 40); fundo(e, 2 + 2 * t + 2 * (t == 3), 40, min(t, 2)); assert e.reg[1] & 0x40
@@ -310,7 +310,7 @@ def troca():        # experimentar, desistir, guardar; continua depois de deslig
     so_nosso(e, 'completo'); e.press('D', 4, 60); fundo(e, 1, 23, 2); g = list(e.wrote)
     segura_c(e); fundo(e, 99, 0, 2); e.press('B', 4, 60); e.press('C', 4, 60); e.press('B', 4, 60); reinicia(e); fundo(e, 0, 40, 2); segura(e, 'B'); assert lista(e) == n[:1]
     e = liga('completo', g); fundo(e, 0, 40, 2); segura(e, 'B'); assert lista(e) == n[:1]; fundo(e, 0, 23, 2)
-    e = liga('semcapas'); m = [e.press(k, 4, 50) for k in 'CDDDDAD']; e.press('A', 4, 10)               # sem o arquivo ou sem capas: troca mesmo assim
+    e = liga('semcapas'); m = [e.press(k, 4, 50) for k in 'CDDDDDAD']; e.press('A', 4, 10)               # sem o arquivo ou sem capas: troca mesmo assim
     e.frame(200); w = tela(e, 1); assert w.startswith('Pág.'), w; fundo(e, 0, 40, 1)
 def espera_jogo(e):
     n = 0
@@ -339,11 +339,11 @@ def som():          # cada botao toca e cala sozinho; nada toca ao abrir o jogo;
     for k in 'DAB':
         e.press(k, 4, 60); v = vol(e.psg); assert len(v) >= 3 and v[-1] == 15 and min(v) < 10 and e.psg[-1][0] - e.psg[0][0] < 15, (k, e.psg); e.psg.clear()
     e.frame(120); assert not e.psg; e.pad = 2; e.frame(150); e.pad = 0; e.frame(30); assert vol(e.psg)[-1] == 15 and len(vol(e.psg)) > 20; a = e.r.r16(0xF0008)
-    for k in 'CDDDDAU': e.press(k, 4, 40)
+    for k in 'CDDDDDAU': e.press(k, 4, 40)
     fundo(e, 10, 40); assert any('Sons do menu' in tela(e, y) and 'SIM' in tela(e, y) for y in range(28)); e.press('A', 4, 60); assert any('NÃO' in tela(e, y) for y in range(28)); e.frame(20); e.psg.clear()
     e.press('B', 4, 60); e.press('B', 4, 60); e.press('U', 4, 60); assert not e.psg; so_nosso(e, 'completo'); g = list(e.wrote); reinicia(e); e.psg.clear(); e.press('D', 4, 60); assert not e.psg, e.psg
     e = liga('completo', g); e.psg.clear(); e.press('D', 4, 60); assert not e.psg, e.psg
-    for k in 'CDDDDAUA': e.press(k, 4, 60)
+    for k in 'CDDDDDAUA': e.press(k, 4, 60)
     assert e.psg and any('SIM' in tela(e, y) for y in range(28)); e.press('B', 4, 60); e.press('B', 4, 60); e.press('U', 4, 40); e.press('A', 4, 60)
     for k in 'AA': e.press(k, 4, 60)
     espera_jogo(e); assert vol(e.psg)[-1] == 15 and e.psg[-1][0] < e.frames
@@ -387,6 +387,18 @@ def ficha_outros(): # arquivo que nao e jogo: ver em hexa, como antes; cartao se
     assert lista(e) == n; e.press('U', 4, 40); abre_ficha(e); assert 'ainda não tem ficha' in tela(e, 12) and 'site' in tela(e, 14); e.press('B', 4, 60); assert lista(e) == n
     e = liga('completo'); e.press('A', 4, 60); abre_ficha(e); e.press('B', 4, 60); segura_c(e); digitar(e, 'chase'); ver(e); assert [simples(x) for x in lista(e)] == esperado('completo', 'chase') and com(e)
     abre_ficha(e); assert tela(e, 1) == 'Ficha'; e.press('B', 4, 60); assert com(e) and titulo(e)
+def menu_recentes(): # menu principal > Jogos recentes: a mesma lista de segurar START, do mais novo ao mais velho
+    M = lambda e: [e.press(k, 4, 60) for k in 'CDDDDA']
+    e = liga('completo'); e.press('A', 4, 60); n = lista(e); M(e); assert 'Nenhum jogo aberto' in tela(e, 25) + tela(e, 24) and lista(e) == n and not e.wrote; g = []
+    for i in range(6):
+        e = liga('completo', g); e.press('A', 4, 60)
+        for _ in range(i): e.press('D', 4, 40)
+        roda(e); g += e.wrote
+    e = liga('completo', g); M(e); assert lista(e) == n[5::-1] and titulo(e) == 'Recentes' and com(e); fundo(e, 0, 23); assert e.r.r16(0xF000A) == 1
+    e.press('B', 4, 60); assert e.r.r16(0xF000A) == 0; segura(e, 'S'); assert lista(e) == n[5::-1]; e.press('B', 4, 60)
+    e.press('A', 4, 60); M(e); e.press('D', 4, 40); e.press('D', 4, 40); roda(e); e.setmap(0x321F); reinicia(e); assert titulo(e) == 'Recentes' and lista(e)[0] == n[3] and len(lista(e)) == 6, lista(e); so_nosso(e, 'completo', oscfg('completo'))
+    e.press('B', 4, 60); assert lista(e) == n, 'B volta para a pasta'
+    e = liga('semcapas'); e.press('A', 4, 60); M(e); assert 'Falta o arquivo' in tela(e, 25) + tela(e, 24)
 def explica():      # uma explicacao por opcao, a janela inteira, e o rodape volta ao sair
     e = liga('completo'); e.press('A', 4, 60); r = [tela(e, y) for y in (24, 25)]
     for k in 'CA': e.press(k, 4, 60)
@@ -398,7 +410,7 @@ CASOS = {**{'navegar%d' % s: (lambda s=s: igual(s)) for s in range(4)}, 'jogo-md
          'busca': lambda: busca('completo', ['chase', 'ga me', 'c'], 'AD'), 'busca-raiz': lambda: busca('completo', ['chase']), 'busca-trechos': lambda: busca('trechos', ['c', 'de'], 'AD'),
          'busca-fat16': lambda: busca('fat16', ['co', 'alex'], 'AD'), 'busca-cheio': lambda: busca('cheio', ['sonic 2', 'street of rage', 'pokemon', 'a'], 'AD'), 'busca-teclas': busca_teclas, 'busca-jogo': busca_jogo,
          'favoritos': lambda: favoritos('completo'), 'favoritos-fat16': lambda: favoritos('fat16'), 'favoritos-trechos': lambda: favoritos('trechos'), 'fav-energia': fav_energia, 'fav-protege': fav_protege,
-         'fav-mudou': fav_mudou, 'recentes': recentes, 'segurado': segurado, 'fav-cheio': fav_cheio, 'tema': tema, 'volta': volta, 'janelas': janelas, 'sobre': sobre, 'troca': troca, 'retorno': retorno, 'som': som, 'explica': explica, 'oculta': oculta, 'terminal': terminal, 'ficha': lambda: ficha('completo'), 'ficha-fat16': lambda: ficha('fat16'), 'ficha-trechos': lambda: ficha('trechos'), 'ficha-jogo': ficha_jogo, 'ficha-outros': ficha_outros}
+         'fav-mudou': fav_mudou, 'recentes': recentes, 'segurado': segurado, 'fav-cheio': fav_cheio, 'tema': tema, 'volta': volta, 'janelas': janelas, 'sobre': sobre, 'troca': troca, 'retorno': retorno, 'som': som, 'explica': explica, 'oculta': oculta, 'terminal': terminal, 'menu-recentes': menu_recentes, 'ficha': lambda: ficha('completo'), 'ficha-fat16': lambda: ficha('fat16'), 'ficha-trechos': lambda: ficha('trechos'), 'ficha-jogo': ficha_jogo, 'ficha-outros': ficha_outros}
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == '--um': CASOS[sys.argv[2]](); sys.exit()
     if not os.path.exists(NV): sys.exit('rode make ou make patch antes')

@@ -10,6 +10,7 @@ def um(a):      # um menu por processo: dois simuladores juntos se atrapalham
     menu, k = a; r = random.Random(k); e = run.liga(('completo', 'fat16', 'trechos', 'semcapas')[k % 4], so=menu); feito = ''; q = [('', estado(e))]
     for passo in range(PASSOS):
         b = r.choice('DDDDUURLAAABBCS'); longo = r.random() < .22 and b in 'ABCS'
+        if b == 'C' and not longo and 'SEMMENU' in os.environ: b = 'D'      # para quando o menu principal mudou de proposito
         if e.map != 0x321F: e.setmap(0x321F); run.reinicia(e); feito += '(volta do jogo)'
         elif passo in (20, 34): run.reinicia(e); feito += '(reinicio)'
         e.press(b, 40 if longo else 4, 170); feito += b.lower() if longo else b; q.append((feito, estado(e)))

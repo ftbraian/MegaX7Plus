@@ -13,12 +13,12 @@ def favs(e):
     run.segura(e, 'B'); teclas(e, 'D'); e.frame(60)
 def busca(e): e.press('A', 4, 60); run.segura_c(e); run.digitar(e, 'ch'); e.frame(60)
 def tema(n):
-    def f(e): teclas(e, 'CDDDDA' + 'D' * n + 'A', 60); e.frame(60); lista(e)
+    def f(e): teclas(e, 'CDDDDDA' + 'D' * n + 'A', 60); e.frame(60); lista(e)
     return f
-def raiz(n): return lambda e: teclas(e, 'CDDDDA' + 'D' * n + 'AB' + 'D', 60)      # pastas: o desenho do tema fica a mostra
+def raiz(n): return lambda e: teclas(e, 'CDDDDDA' + 'D' * n + 'AB' + 'D', 60)      # pastas: o desenho do tema fica a mostra
 def tela(ks): return lambda e: teclas(e, 'A' + ks)
 F = {'lista': lista, 'favoritos': favs, 'busca': busca, 'megax7': raiz(0), 'hedgehog': raiz(1), 'kombat': raiz(2), 'kombat-lista': tema(2), 'menu': tela('C'), 'opcoes': tela('CA'),
-     'tema-e-som': tela('CDDDDAD'), 'como-usar': tela('CDDDDDA'), 'sistema': tela('CDDDA'), 'arquivo': tela('A')}
+     'tema-e-som': tela('CDDDDDAD'), 'como-usar': tela('CDDDDDDA'), 'sistema': tela('CDDDA'), 'arquivo': tela('A')}
 def foto(n): e = run.liga('completo'); F[n](e); e.shot(D + n + '.png', 2)
 def anima(_):   # docs/img/demo.gif
     e = run.liga('completo'); q = []
@@ -30,7 +30,7 @@ def anima(_):   # docs/img/demo.gif
     run.segura_c(e); f(700)
     for i, c in enumerate('cha'): run.digitar(e, c, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.index('cha'[i - 1].upper()) if i else 0); e.frame(30); f(600)
     e.press('S', 4, 90); f(900); t('D', 900, 80); t('B', 500, 60)
-    for k in 'CDDDDA': t(k, 260, 40)
+    for k in 'CDDDDDA': t(k, 260, 40)
     t('D', 1200); t('D', 1200); t('A', 1600, 90)
     a = [i.quantize(128, dither=0) for i, _ in q]; a[0].save(D + 'demo.gif', save_all=True, append_images=a[1:], duration=[m for _, m in q], loop=0, optimize=True)
 if __name__ == '__main__':

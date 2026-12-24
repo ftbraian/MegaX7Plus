@@ -30,16 +30,14 @@ launch_stub:
 about_stub:
     jmp about_c
     .org 0x60
-/* 0x34060: menu principal, itens 3 (sistema, original) e 4 (tema) */
+/* 0x34060: menu principal, itens 3 (sistema, original), 4 (jogos recentes) e 5 (tema) */
 theme_stub:
     cmp.w #4,%d3
-    beq.s 1f
+    bhi.s 1f
+    beq.s 3f
     jmp 0x2b07e
-1:  jsr theme_c
-    tst.w %d0
-    beq.s 2f
-    move.l #0x2bc90,(%sp)          /* fecha o menu */
-2:  rts
+1:  jmp tema_menu
+3:  jmp recentes_menu
     .org 0x80
 /* 0x34080: abertura da pasta inicial */
 root_stub:
@@ -85,6 +83,16 @@ ficha_stub:
 /* o gcc troca copias por esta funcao: memcpy(destino, origem, n) */
     .globl memcpy
     .text
+tema_menu:
+    jsr theme_c
+    tst.w %d0
+    beq.s 2f
+    move.l #0x2bc90,(%sp)          /* fecha o menu */
+2:  rts
+recentes_menu:
+    jsr recentes_c
+    move.l #0x2bc90,(%sp)          /* fecha o menu */
+    rts
 memcpy:
     move.l 4(%sp),%a0
     move.l 8(%sp),%a1

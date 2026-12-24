@@ -45,7 +45,8 @@ As imagens foram feitas no simulador do projeto, com arquivos de teste no lugar 
 | Tema do menu (com o visual antigo, Noite), menu em português, tela *Como usar* | ✅ | ✅ |
 | Primeira tela sem a pasta `MEGA`, o nome do cartão e itens ocultos (1.1) | ✅ | ✅ |
 | Temas MEGA X7 PLUS, Hedgehog e Kombat, sons, voltar à pasta do jogo | ✅ | ✅ |
-| Ficha do jogo (1.2) | ✅ | ainda não |
+| Ficha do jogo (1.2) | ✅ | ✅ |
+| Jogos recentes no menu principal (1.3) | ✅ | ainda não |
 | Explicação das opções no rodapé | ✅ | ainda não |
 
 O site é testado no Chrome com um cartão simulado, e já instalou o menu em um microSD de verdade.
@@ -59,7 +60,9 @@ O site é testado no Chrome com um cartão simulado, e já instalou o menu em um
 | **A** | abre a pasta; em um jogo, mostra as opções: abrir, só carregar e ficha | marca ou tira dos favoritos |
 | **B** | volta | mostra os favoritos |
 | **C** | menu principal | busca em todo o cartão |
-| **START** | abre o último jogo | jogos recentes |
+| **START** | abre o último jogo | lista os últimos 21 jogos |
+
+Os jogos recentes também estão em menu principal > *Jogos recentes*.
 
 Na busca: **A** digita, **B** apaga (ou sai, se não houver letras), **C** põe espaço e **START** mostra a lista.
 

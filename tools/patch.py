@@ -40,11 +40,11 @@ for a, (velho, novo) in TEXTOS.items():
     p = a.to_bytes(4, 'big'); q = [i for i in range(0x20400, 0x34000, 2) if d[i:i + 4] == p]; assert q, 'ninguem usa ' + velho
     for i in q: d[i:i + 4] = livre.to_bytes(4, 'big')
     d[livre:livre + len(n)] = n; livre += len(n)
-# menu principal com "Tema e som" entre "Sistema" e "Sobre"
-livre += livre % 2; d[livre:livre + 12] = b'Tema e som\0\0'
-m = [d[0x339fc + i * 4:0x33a00 + i * 4] for i in range(5)]; m.insert(4, livre.to_bytes(4, 'big')); livre += 12
-P(0x2bc26, '000339fc', '%08x' % livre); P(0x2bc2e, '0005', '0006'); d[livre:livre + 24] = b''.join(m); livre += 24
-P(0x2bc80, '7004', '7005'); P(0x2bcba, '4eb90002b07e', '4eb900034060')      # item 5 = sobre; 3 e 4 -> theme_stub
+# menu principal com "Jogos recentes" e "Tema e som" entre "Sistema" e "Sobre"
+livre += livre % 2; d[livre:livre + 28] = b'Jogos recentes\0\0Tema e som\0\0'
+m = [d[0x339fc + i * 4:0x33a00 + i * 4] for i in range(5)]; m[4:4] = [livre.to_bytes(4, 'big'), (livre + 16).to_bytes(4, 'big')]; livre += 28
+P(0x2bc26, '000339fc', '%08x' % livre); P(0x2bc2e, '0005', '0007'); d[livre:livre + 28] = b''.join(m); livre += 28
+P(0x2bc80, '7004', '7006'); P(0x2bcba, '4eb90002b07e', '4eb900034060')      # item 6 = sobre; 3 a 5 -> theme_stub
 assert livre <= 0x40000, 'textos demais'
 for a in (0x31cc2, 0x31f12): P(a, '4e91', NOP)                 # nao escreve "DIR"
 for a in (0x31e2a, 0x31eba): P(a, '4eb9000299d4', NOP * 3)     # nao escreve o tamanho

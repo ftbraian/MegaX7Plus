@@ -14,7 +14,7 @@ static const struct ajuda aj[]={
     {12,1,"A","marca ou tira favorito (*)"},
     {13,1,"B","mostra os favoritos"},
     {14,1,"C","busca em todo o cart\243o"},
-    {15,1,"START","jogos recentes"},
+    {15,1,"START","lista os \252ltimos 21 jogos"},
     {17,0,"Na busca",""},
     {18,1,"A","digita a letra"},
     {19,1,"B","apaga; sem letras, sai"},

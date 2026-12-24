@@ -175,3 +175,4 @@ static void show_items(u16 favs){
     end_list(k); title=favs?"Favoritos":"Recentes";
     if(!k) message(r?"Leitura do cart\243o n\243o terminou.":"Esses jogos n\243o est\243o mais no cart\243o.");
 }
+void recentes_c(void){ if(V16(0xF000A)<60) show_items(0); }      /* menu principal > Jogos recentes */

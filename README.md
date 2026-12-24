@@ -60,7 +60,13 @@ Na busca: **A** digita, **B** apaga (ou sai, se não houver letras), **C** põe 
 
 ## Instalar pelo navegador
 
-O jeito mais fácil: **[ftbraian.github.io/MegaX7](https://ftbraian.github.io/MegaX7/)**. O site confere o menu do seu cartão, instala, atualiza ou volta ao original, e busca as capas que faltam. Os arquivos do cartão não saem do seu computador.
+O jeito mais fácil: **[ftbraian.github.io/MegaX7](https://ftbraian.github.io/MegaX7/)**. Ao abrir o cartão, o site mostra a versão do menu e deixa você cuidar só do que quiser:
+
+- **Menu:** instalar, atualizar quando sair uma versão nova, trocar de versão ou voltar ao original.
+- **Capas:** buscar as que faltam, trocar a de um jogo ou usar uma imagem sua.
+- **Temas e sons:** escolher o tema e ligar ou desligar os sons.
+
+Favoritos e saves são mantidos. Os arquivos do cartão não saem do seu computador.
 
 No Chrome e no Edge para computador, ele grava direto no microSD. Nos outros navegadores, ele prepara os arquivos para você baixar e copiar. **Copie o microSD inteiro para o computador antes.**
 
@@ -125,7 +131,7 @@ make                # compila e monta dist/MEGA
 make test           # testes no simulador
 make temas          # redesenha os temas (precisa da fonte Arial Black do macOS)
 ```
-`make site` atualiza os dados do site depois de mudar o menu (mude antes a `VERSAO` em `tools/site.py`), e `python3 tools/site.py capas` atualiza o índice de capas. Os testes do site ficam em `tests/site.py` e precisam do `playwright` e do Chrome.
+Para lançar uma versão do menu, acrescente-a em `VERSOES` (`tools/site.py`), rode `make && make test && make site`, envie e crie no GitHub uma *Release* com a etiqueta `v` mais o número. O site passa a oferecer a atualização. O comando `python3 tools/site.py capas` atualiza o índice de capas. Os testes do site ficam em `tests/site.py` e precisam do `playwright` e do Chrome.
 
 Os testes usam também `data/COVERS.DAT` e `data/lista-do-pacote.tsv`, uma lista de nomes de jogos. Nenhum dos dois é distribuído, e os testes esperam nomes de jogos específicos: com outra lista, precisam de ajuste.
 
@@ -138,6 +144,7 @@ Se você tem este cartucho com **outra versão** do sistema, abra uma *issue* co
 
 ## Créditos
 - Ideia e testes no cartucho: [ftbraian](https://github.com/ftbraian)
+- Fonte do site: [Archivo](https://github.com/Omnibus-Type/Archivo), licença SIL OFL 1.1
 - Inspiração: [sd2snes+](https://github.com/ludufre/sd2snes), de ludufre. Nenhum código dele foi usado
 - Sistema original do cartucho: KYTECH / KY cart
 

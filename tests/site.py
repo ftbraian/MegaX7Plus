@@ -23,46 +23,67 @@ async def pagina(nav, extra=None, **k):
     if extra: await p.add_init_script(extra)
     await p.goto(U); return p
 async def cartao(p, arqs, erro=False):
-    await p.evaluate(POR, [[a, b64(b)] for a, b in arqs.items()]); await p.evaluate("document.getElementById('menu').inert = true; document.getElementById('aviso-cartao').hidden = true"); await p.click('#abrir')   # nao confundir com o cartao anterior
-    await p.wait_for_selector('#aviso-cartao:not([hidden])' if erro else '#menu:not([inert])')
+    await p.evaluate(POR, [[a, b64(b)] for a, b in arqs.items()]); await p.evaluate("document.getElementById('aviso-cartao').hidden = true"); await p.click('#abrir' if await p.is_visible('#abrir') else '#outro')   # nao confundir com o cartao anterior
+    await p.wait_for_selector('#aviso-cartao:not([hidden])' if erro else '#cartao:not([hidden]) .tela:not([hidden])')
 async def ler(p, n): x = await p.evaluate(LER, n); return x and base64.b64decode(x)
 sd = lambda os_, **k: {'MEGA/MEGAOS.bin': os_, **{j: b'x' for j in JOGOS}, **{'MEGA/' + a.replace('_', '.'): b for a, b in k.items()}}
 
-async def t_instala_e_volta(nav):
-    p = await pagina(nav, FALSO); await cartao(p, sd(OR)); assert await p.is_disabled('#instalar'); await p.check('#copia'); await p.click('#instalar'); await p.wait_for_selector('#menu-aviso:has-text("conferido")')
-    assert await ler(p, 'MEGAOS.bin') == NV and await ler(p, 'MEGAOS-original.bak') == OR and await ler(p, 'FAVORITO.DAT') == rd(R + '/dist/MEGA/FAVORITO.DAT'); await p.screenshot(path=F + '/instalado.png', full_page=True)
-    await p.click('#restaurar'); await p.wait_for_selector('#menu-aviso:has-text("original voltou")'); assert await ler(p, 'MEGAOS.bin') == OR; assert not p.erros, p.erros
-async def t_atualiza_sem_tocar_favoritos(nav):
-    velho = bytearray(NV); velho[0x3FFF0] ^= 1; fav = b'MDFV' + b'\7' * 8188
-    p = await pagina(nav, FALSO); await cartao(p, sd(bytes(velho), FAVORITO_DAT=fav)); assert await p.is_hidden('#instalar')
-    await p.set_input_files('#original', {'name': 'x.bin', 'mimeType': '', 'buffer': NV}); await p.wait_for_selector('#menu-aviso.erro'); assert await p.is_hidden('#instalar')
-    await p.set_input_files('#original', {'name': 'x.bin', 'mimeType': '', 'buffer': OR}); await p.click('#instalar'); await p.wait_for_selector('#menu-aviso:has-text("conferido")')
-    assert await ler(p, 'MEGAOS.bin') == NV and await ler(p, 'FAVORITO.DAT') == fav and await ler(p, 'MEGAOS-original.bak') == OR; assert not p.erros, p.erros
+foto = lambda p, n, **k: p.screenshot(path=F + '/' + n + '.png', **k); aba = lambda p, n: p.click('#abas [data-tela=%s]' % n); tem = lambda p, s, x, **k: p.wait_for_selector('%s:has-text("%s")' % (s, x), **k)
+def fav_real():      # copia 1 valida, com 2 favoritos, tema 1; a copia 0 e mais velha
+    def copia(seq, nf, tema):
+        w = [0x4D444656 if i % 128 == 0 else 0 for i in range(1024)]; w[1] = seq; w[2] = nf << 16 | 1; w[4] = tema; w[257:263] = [111, 1 << 16, 7, 222, 2 << 16, 8]; s = 0x4D37
+        for i, x in enumerate(w): s = ((s << 1) + (s >> 31) + (0 if i == 3 else x)) & 0xFFFFFFFF
+        w[3] = s; return b''.join(x.to_bytes(4, 'big') for x in w)
+    return copia(4, 1, 0) + copia(5, 2, 1)
+
+async def t_primeira_vez_e_volta(nav):
+    p = await pagina(nav, FALSO); await p.wait_for_selector('#versoes-lista li'); await foto(p, 'inicio', full_page=True); await cartao(p, sd(OR)); assert await p.is_disabled('#instalar') and await p.is_disabled('#abas [data-tela=capas]'); await foto(p, 'menu')
+    await p.check('#copia'); await p.click('#instalar'); await tem(p, '#feito', 'Menu 1.0 instalado'); assert 'ejet' not in (await p.inner_text('#cartao')).lower(); await foto(p, 'painel')
+    assert await ler(p, 'MEGAOS.bin') == NV and await ler(p, 'MEGAOS-original.bak') == OR and await ler(p, 'FAVORITO.DAT') == rd(R + '/dist/MEGA/FAVORITO.DAT')
+    await p.click('#terminar'); await tem(p, '#pronto-titulo', 'Pronto'); await foto(p, 'pronto'); await aba(p, 'menu'); await p.click('#mais-menu summary'); await foto(p, 'detalhes'); await p.click('#outras button'); await tem(p, '#pronto-titulo', 'original'); assert await ler(p, 'MEGAOS.bin') == OR
+    await aba(p, 'menu'); await p.click('#instalar'); await tem(p, '#feito', 'instalado'); assert await ler(p, 'MEGAOS.bin') == NV; assert not p.erros, p.erros
+async def t_versao_nova(nav):      # finge que saiu a 1.1; tambem da para instalar a 1.0 de novo
+    import json; info = json.load(open(R + '/docs/site/versoes.json')); rec = json.load(open(R + '/docs/site/versoes/1.0.json')); n = bytearray(NV); assert n[0x3FFF0] == 0; n[0x3FFF0] = 1; rec['trechos'].append([0x3FFF0, 'AQ==']); rec['shaNovo'] = sha(n)
+    info['versoes'].insert(0, {'versao': '1.1', 'data': '2027-01-15', 'temas': ['Noite', 'Poente', 'Colinas'], 'novidades': ['Uma novidade'], 'sha': sha(n)}); fav = fav_real()
+    p = await pagina(nav, FALSO); await p.route('**/site/versoes.json', lambda r: r.fulfill(json=info)); await p.route('**/site/versoes/1.1.json', lambda r: r.fulfill(json=rec)); await p.reload()
+    await cartao(p, sd(NV, FAVORITO_DAT=fav)); await tem(p, '#p-menu', '1.1 está disponível. Você tem a 1.0'); await foto(p, 'atualizar'); await p.click('#p-menu-ir'); assert await p.is_hidden('#instalar')
+    await p.set_input_files('#original', {'name': 'x.bin', 'mimeType': '', 'buffer': NV}); await tem(p, '#erro', 'já melhorado'); await p.set_input_files('#original', {'name': 'x.bin', 'mimeType': '', 'buffer': OR}); await p.click('#instalar'); await tem(p, '#feito', 'Menu 1.1 gravado')
+    assert await ler(p, 'MEGAOS.bin') == bytes(n) and await ler(p, 'FAVORITO.DAT') == fav and await ler(p, 'MEGAOS-original.bak') == OR; await aba(p, 'menu'); await p.click('#mais-menu summary'); await p.click('#outras button:has-text("Instalar esta")'); await tem(p, '#feito', 'Menu 1.0'); assert await ler(p, 'MEGAOS.bin') == NV; assert not p.erros, p.erros
+async def t_temas(nav):
+    fav = fav_real(); p = await pagina(nav, FALSO); await cartao(p, sd(NV, FAVORITO_DAT=fav)); await tem(p, '#p-temas', 'Tema Poente, sons ligados'); await aba(p, 'temas'); await p.click('#temas button:has-text("Colinas")'); await tem(p, '#feito', 'Colinas'); await foto(p, 'temas')
+    a = await ler(p, 'FAVORITO.DAT'); assert a[4096:] == fav[4096:] and a[4:8] == (6).to_bytes(4, 'big') and a[8:12] == fav[4104:4108] and a[16:20] == b'\0\0\0\2' and a[24:4096] == fav[4096 + 24:]
+    await p.click('#sons'); await tem(p, '#feito', 'desligados'); b = await ler(p, 'FAVORITO.DAT'); assert b[:4096] == a[:4096] and b[4100:4104] == (7).to_bytes(4, 'big') and b[4116:4120] == b'\0\0\0\1' and b[4120:] == fav[4120:]; open(F + '/FAVORITO.DAT', 'wb').write(b)
+    await cartao_de_novo(p, sd(NV, FAVORITO_DAT=b'x' * 8192)); await aba(p, 'temas'); await tem(p, '#erro', 'danificada'); assert await p.is_disabled('#sons') and await ler(p, 'FAVORITO.DAT') == b'x' * 8192; assert not p.erros, p.erros
+async def cartao_de_novo(p, a): await p.click('#terminar'); await cartao(p, a)
 async def t_recusa(nav):
-    p = await pagina(nav, FALSO); await cartao(p, sd(b'z' * len(OR))); assert await p.is_hidden('#instalar') and await p.is_hidden('#restaurar') and sha(b'z' * len(OR)) in await p.inner_text('#menu-texto')
-    outro = bytearray(NV); outro[0x100] ^= 1; await cartao(p, sd(bytes(outro))); assert await p.is_hidden('#instalar') and 'não é da versão' in await p.inner_text('#menu-texto')
-    await cartao(p, {'jogos/a.bin': b'x'}, True); assert 'microSD inteiro' in await p.inner_text('#aviso-cartao'); assert not p.erros, p.erros
+    p = await pagina(nav, FALSO); z = b'z' * len(OR); await cartao(p, sd(z)); assert await p.is_hidden('#instalar') and await p.is_hidden('#mais-menu') and await p.is_hidden('#terminar') and sha(z) in await p.inner_text('#menu-texto')
+    outro = bytearray(NV); outro[0x100] ^= 1; await p.reload(); await cartao(p, sd(bytes(outro))); assert await p.is_hidden('#instalar') and 'não é da versão' in await p.inner_text('#menu-texto')
+    await p.reload(); await cartao(p, {'jogos/a.bin': b'x'}, True); assert 'microSD inteiro' in await p.inner_text('#aviso-cartao') and await p.is_enabled('#abrir'); assert not p.erros, p.erros
 async def t_capas(nav):
     velha = {capas.fnv('Outro Jogo (USA)'): bytes(22 * 512)}; q = F + '/velho.dat'; capas.pack(velha, q)
-    p = await pagina(nav, FALSO); await cartao(p, sd(OR, COVERS_DAT=rd(q))); await p.click('#buscar'); await p.wait_for_selector('#capas-aviso:has-text("pronta")', timeout=60000)
+    p = await pagina(nav, FALSO); await cartao(p, sd(NV, COVERS_DAT=rd(q))); await p.click('#p-capas-ir'); await foto(p, 'antes'); await p.click('#buscar'); await tem(p, '#feito', 'gravadas', timeout=60000)
+    open(F + '/1.dat', 'wb').write(await ler(p, 'COVERS.DAT')); assert len(capas.unpack(F + '/1.dat')) == 5
     # imagem propria para o jogo que nao esta no acervo
     from PIL import Image; Image.new('RGB', (300, 420), (0, 200, 0)).save(F + '/minha.png'); await p.select_option('#quais', 'sem'); assert await p.locator('#grade li').count() == 1
-    await p.click('#grade button'); await p.set_input_files('#trocar-arquivo', F + '/minha.png'); await p.wait_for_selector('#trocar-aviso:has-text("trocada")'); await p.fill('#trocar-busca', 'sonic'); await p.screenshot(path=F + '/trocar.png'); await p.click('.fechar')
-    await p.select_option('#quais', 'todos'); await p.screenshot(path=F + '/capas.png', full_page=True); await p.click('#gravar'); await p.wait_for_selector('#capas-aviso:has-text("conferidas")')
+    await p.click('#grade button'); await p.set_input_files('#trocar-arquivo', F + '/minha.png'); await tem(p, '#trocar-aviso', 'trocada'); await p.fill('#trocar-busca', 'sonic'); await foto(p, 'trocar'); await p.click('.fechar')
+    await p.select_option('#quais', 'todos'); await foto(p, 'capas'); await p.click('#gravar'); await tem(p, '#feito', 'Capas gravadas'); assert await p.is_hidden('#pendente')
     open(F + '/COVERS.DAT', 'wb').write(await ler(p, 'COVERS.DAT')); it = capas.unpack(F + '/COVERS.DAT')
-    quer = {capas.fnv(os.path.splitext(os.path.basename(j))[0]) ^ {'.sms': 0x534D5321, '.32x': 0x33325821}.get(j[-4:], 0) for j in JOGOS[:5]} | set(velha); assert set(it) == quer, (len(it), len(quer)); assert await ler(p, 'MEGAOS.bin') == OR; assert not p.erros, p.erros
+    quer = {capas.fnv(os.path.splitext(os.path.basename(j))[0]) ^ {'.sms': 0x534D5321, '.32x': 0x33325821}.get(j[-4:], 0) for j in JOGOS[:5]} | set(velha); assert set(it) == quer, (len(it), len(quer)); assert await ler(p, 'MEGAOS.bin') == NV; assert not p.erros, p.erros
 async def t_pausa_do_acervo(nav):
     p = await pagina(nav, FALSO); n = []
     async def rota(r): n.append(1); await (r.fulfill(status=429, headers={'retry-after': '2', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'retry-after'}) if len(n) <= 2 else r.continue_())
-    await p.context.route('https://raw.githubusercontent.com/**', rota); await cartao(p, sd(OR)); await p.click('#buscar'); await p.wait_for_selector('#andamento-texto:has-text("pausa")'); await p.wait_for_selector('#capas-aviso:has-text("4 imagens")', timeout=90000)
+    await p.context.route('https://raw.githubusercontent.com/**', rota); await cartao(p, sd(NV)); await aba(p, 'capas'); await p.click('#buscar'); await tem(p, '#andamento-texto', 'pausa'); await tem(p, '#feito', '4 imagens', timeout=90000)
 async def t_sem_gravacao(nav):
     d = tempfile.mkdtemp() + '/sd'
     for a, b in sd(OR).items(): os.makedirs(os.path.dirname(d + '/' + a), exist_ok=True); open(d + '/' + a, 'wb').write(b)
-    p = await pagina(nav, 'delete window.showDirectoryPicker'); await p.set_input_files('#pasta', d); await p.wait_for_selector('#menu:not([inert])'); await p.check('#copia'); await p.click('#instalar')
-    async with p.expect_download() as e: await p.click('#menu-baixar a:has-text("MEGAOS")')
-    assert rd(await (await e.value).path()) == NV and await p.locator('#menu-baixar a').count() == 2; assert not p.erros, p.erros
+    p = await pagina(nav, 'delete window.showDirectoryPicker'); await p.set_input_files('#pasta', d); await p.wait_for_selector('#instalar'); await p.check('#copia'); await p.click('#instalar'); await tem(p, '#feito', 'preparado')
+    await aba(p, 'temas'); await p.click('#temas button:has-text("Poente")'); await tem(p, '#feito', 'Poente'); await aba(p, 'capas'); await p.click('#buscar'); await tem(p, '#feito', 'prontas', timeout=60000); await p.click('#terminar'); await foto(p, 'baixar')
+    async with p.expect_download() as e: await p.click('#baixar-lista a:has-text("MEGAOS")')
+    assert rd(await (await e.value).path()) == NV and await p.locator('#baixar-lista a').count() == 3; assert not p.erros, p.erros
 async def t_celular(nav):
-    p = await pagina(nav, FALSO, larg=375); await cartao(p, sd(OR)); assert await p.evaluate('document.documentElement.scrollWidth') <= 375; await p.screenshot(path=F + '/celular.png', full_page=True); assert not p.erros, p.erros
+    p = await pagina(nav, FALSO, larg=375); larg = lambda: p.evaluate('document.documentElement.scrollWidth'); assert await larg() <= 375; await foto(p, 'celular0', full_page=True); await cartao(p, sd(NV)); await foto(p, 'celular1')
+    for n in ('menu', 'capas', 'temas'): await aba(p, n); assert await larg() <= 375, n
+    await foto(p, 'celular2'); assert not p.erros, p.erros
 async def main():
     async with async_playwright() as pw:
         nav = await pw.chromium.launch(channel='chrome'); ts = [(n, f) for n, f in globals().items() if n.startswith('t_')]; vez = asyncio.Semaphore(3)

@@ -3,80 +3,120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mega X7: instalar o menu e as capas</title>
-<meta name="description" content="Instale o menu com capas, busca, favoritos e temas no Mega X7 Ultra, direto do navegador.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Mega X7: menu, capas e temas</title>
+<meta name="description" content="Instale e atualize o menu do Mega X7 Ultra, busque capas e escolha temas, direto do navegador.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' blob: data:; style-src 'self'; font-src 'self'; script-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="site/icone.svg">
 <link rel="stylesheet" href="site/estilo.css">
 <script type="module" src="site/app.js"></script>
 </head>
 <body>
 <header class="topo">
-  <a class="logo" href="#inicio">MEGA X7</a>
-  <nav><a href="#cartao">Instalar</a><a href="#capas">Capas</a><a href="#ajuda">Ajuda</a><a href="https://github.com/ftbraian/MegaX7">GitHub</a></nav>
+  <a class="logo" href="./">MEGA X7</a>
+  <nav><a href="#ajuda">Ajuda</a><a href="https://github.com/ftbraian/MegaX7">GitHub</a></nav>
 </header>
 <main>
-  <section class="abre" id="inicio">
-    <div>
-      <h1>Capas, busca e temas no seu Mega X7 Ultra</h1>
-      <p>Instale o menu melhorado e escolha as capas dos seus jogos aqui, sem baixar programa nenhum. Os arquivos do cartão não saem do seu computador.</p>
-      <p><a class="botao" href="#cartao">Começar</a></p>
-      <p class="nota">Só para o clone <b>Mega X7 Ultra Colorful</b> (KYTECH). Não use em um EverDrive original da Krikzz nem em outros clones.</p>
-    </div>
-    <img src="img/demo.gif" width="640" height="448" alt="O menu em uso: lista com capas, busca, favoritos e troca de tema">
-  </section>
-
-  <section class="passo" id="cartao">
-    <h2><span>1</span> Abra o cartão</h2>
-    <p>Ponha o microSD no computador e escolha o cartão inteiro, não uma pasta dentro dele.</p>
-    <p class="acoes"><button id="abrir" class="botao">Escolher o microSD</button><input id="pasta" type="file" webkitdirectory hidden></p>
-    <p id="modo" class="nota"></p>
-    <p id="aviso-cartao" class="aviso" role="alert" hidden></p>
-    <dl id="resumo" hidden></dl>
-  </section>
-
-  <section class="passo" id="menu" inert>
-    <h2><span>2</span> Instale o menu</h2>
-    <p id="menu-texto">Abra o cartão para ver qual menu ele tem.</p>
-    <p id="pedir-original" hidden><button id="escolher-original" class="botao leve">Escolher o MEGAOS.bin original</button><input id="original" type="file" accept=".bin,.bak" hidden></p>
-    <label id="linha-copia" class="marcar" hidden><input id="copia" type="checkbox"> Já copiei o microSD inteiro para o computador</label>
-    <p class="acoes"><button id="instalar" class="botao" hidden>Instalar o menu</button><button id="restaurar" class="botao leve" hidden>Voltar ao menu original</button></p>
-    <p id="menu-aviso" class="aviso" role="status" hidden></p>
-    <ul id="menu-baixar" class="baixar"></ul>
-  </section>
-
-  <section class="passo" id="capas" inert>
-    <h2><span>3</span> Escolha as capas</h2>
-    <p id="capas-texto">Abra o cartão para procurar as capas dos seus jogos.</p>
-    <p class="acoes"><button id="buscar" class="botao" hidden>Buscar as capas que faltam</button><button id="parar" class="botao leve" hidden>Parar</button><button id="gravar" class="botao" hidden>Gravar as capas no cartão</button></p>
-    <div id="andamento" hidden><progress id="barra" max="1" value="0"></progress><p id="andamento-texto" class="nota" aria-live="polite"></p></div>
-    <p id="capas-aviso" class="aviso" role="status" hidden></p>
-    <ul id="capas-baixar" class="baixar"></ul>
-    <div id="lista" hidden>
-      <div class="filtros">
-        <input id="filtro" type="search" placeholder="Procurar um jogo" aria-label="Procurar um jogo">
-        <select id="quais" aria-label="Quais jogos mostrar"><option value="todos">Todos os jogos</option><option value="sem">Sem capa</option><option value="titulo">Capa de outra versão</option></select>
-        <span id="quantos" class="nota"></span>
+  <div id="entrada">
+    <section class="abre">
+      <div>
+        <h1>Um menu melhor para o seu Mega&nbsp;X7&nbsp;Ultra</h1>
+        <p>Instale ou atualize o menu, busque as capas dos seus jogos e escolha o tema. Tudo pelo navegador, com o microSD no computador.</p>
+        <p><button id="abrir" class="botao grande">Abrir o microSD</button></p>
+        <p id="modo" class="nota" role="status"></p>
+        <p id="aviso-cartao" class="aviso erro" role="alert" hidden></p>
       </div>
-      <ul id="grade"></ul>
-      <p><button id="mais" class="botao leve" hidden>Mostrar mais</button></p>
+      <img class="tv" src="img/demo.gif" width="640" height="448" alt="O menu em uso: lista com capas, busca, favoritos e troca de tema">
+    </section>
+    <p class="atencao"><b>Só para o clone Mega X7 Ultra Colorful (KYTECH).</b> Não use em um EverDrive original da Krikzz nem em outros clones.</p>
+    <section class="conheca" aria-label="O que o menu novo faz">
+      <figure><img src="img/lista.png" width="640" height="448" loading="lazy" alt="Lista de jogos com a capa ao lado"><figcaption><b>Capas</b> ao lado da lista</figcaption></figure>
+      <figure><img src="img/busca.png" width="640" height="448" loading="lazy" alt="Teclado de busca com resultados"><figcaption><b>Busca</b> em todo o cartão</figcaption></figure>
+      <figure><img src="img/favoritos.png" width="640" height="448" loading="lazy" alt="Lista de favoritos"><figcaption><b>Favoritos</b> e jogados recentemente</figcaption></figure>
+      <figure><img src="img/poente.png" width="640" height="448" loading="lazy" alt="Menu com o tema Poente"><figcaption><b>Três temas</b>, tudo em português</figcaption></figure>
+    </section>
+    <section class="versoes" id="versoes"><h2>Versões do menu</h2><div id="versoes-lista"></div><p><a href="https://github.com/ftbraian/MegaX7/releases">Ver no GitHub</a></p></section>
+  </div>
+
+  <div id="cartao" hidden>
+    <div class="barra">
+      <div id="abas"><button data-tela="painel">Meu cartão</button><button data-tela="menu">Menu</button><button data-tela="capas">Capas</button><button data-tela="temas">Temas</button></div>
+      <button id="terminar" class="botao">Terminei</button>
     </div>
-  </section>
+    <p id="feito" class="feito" role="status" hidden></p>
+    <div id="andamento" hidden><progress id="barra" max="1" value="0"></progress><p id="andamento-texto" class="nota" aria-live="polite"></p></div>
+    <p id="erro" class="aviso erro" role="alert" hidden></p>
+
+    <section class="tela" data-tela="painel" hidden>
+      <h2 tabindex="-1">Meu cartão</h2>
+      <p id="p-texto"></p>
+      <div class="itens">
+        <article><h3>Menu</h3><p id="p-menu"></p><button id="p-menu-ir" class="botao"></button></article>
+        <article><h3>Capas</h3><p id="p-capas"></p><button id="p-capas-ir" class="botao"></button></article>
+        <article><h3>Temas e sons</h3><p id="p-temas"></p><button id="p-temas-ir" class="botao leve">Trocar</button></article>
+      </div>
+    </section>
+
+    <section class="tela" data-tela="menu" hidden>
+      <h2 id="menu-titulo" tabindex="-1"></h2>
+      <p id="menu-texto"></p>
+      <div id="novidades"></div>
+      <label id="linha-copia" class="marcar" hidden><input id="copia" type="checkbox"><span><b>Já copiei o microSD inteiro para o computador.</b> É o que garante voltar atrás se algo der errado.</span></label>
+      <p class="acoes"><button id="instalar" class="botao grande" hidden></button><button id="escolher-original" class="botao grande" hidden>Escolher o MEGAOS.bin original</button><input id="original" type="file" accept=".bin,.bak" hidden></p>
+      <details id="mais-menu" hidden><summary>Outras versões e menu original</summary><ul id="outras"></ul></details>
+    </section>
+
+    <section class="tela" data-tela="capas" hidden>
+      <h2 id="capas-titulo" tabindex="-1"></h2>
+      <p id="capas-texto"></p>
+      <p class="acoes"><button id="buscar" class="botao grande" hidden></button><button id="parar" class="botao leve" hidden>Parar e gravar o que já veio</button></p>
+      <div id="lista" hidden>
+        <p class="nota">Clique em um jogo para trocar a capa dele.</p>
+        <div class="filtros">
+          <input id="filtro" type="search" placeholder="Procurar um jogo" aria-label="Procurar um jogo">
+          <select id="quais" aria-label="Quais jogos mostrar"><option value="todos">Todos os jogos</option><option value="sem">Sem capa</option><option value="titulo">Capa de outra versão</option></select>
+          <span id="quantos" class="nota"></span>
+        </div>
+        <ul id="grade"></ul>
+        <p><button id="mais" class="botao leve" hidden>Mostrar mais</button></p>
+      </div>
+    </section>
+
+    <section class="tela" data-tela="temas" hidden>
+      <h2 tabindex="-1">Temas e sons</h2>
+      <p>Escolha como o menu aparece ao ligar o console. Também dá para trocar no próprio console, em menu principal &gt; Tema e som.</p>
+      <div id="temas" role="radiogroup" aria-label="Tema do menu"></div>
+      <label class="marcar"><input id="sons" type="checkbox"><span><b>Sons do menu</b><br>Um toque curto ao andar pela lista e ao apertar os botões.</span></label>
+    </section>
+
+    <section class="tela" data-tela="pronto" hidden>
+      <h2 id="pronto-titulo" tabindex="-1"></h2>
+      <p id="pronto-texto"></p>
+      <ul id="baixar-lista"></ul>
+      <ol class="fim"><li>Ejete o microSD com segurança.</li><li>Ponha o cartão no cartucho.</li><li>Ligue o console.</li></ol>
+      <div id="botoes-novos"><h3>Na lista de jogos, segure:</h3>
+      <dl class="teclas"><div><dt>A</dt><dd>marcar favorito</dd></div><div><dt>B</dt><dd>ver favoritos</dd></div><div><dt>C</dt><dd>buscar</dd></div><div><dt>START</dt><dd>jogos recentes</dd></div></dl></div>
+      <p class="acoes"><button id="outro" class="botao leve">Abrir outro cartão</button></p>
+    </section>
+  </div>
+  <input id="pasta" type="file" webkitdirectory hidden>
 
   <section id="ajuda">
     <h2>Ajuda</h2>
-    <details><summary>Depois de gravar, o que eu faço?</summary><p>Ejete o microSD com segurança, ponha no cartucho e ligue o console. Se algo der errado, volte ao menu original no passo 2 ou copie de volta o <code>MEGAOS.bin</code> da sua cópia.</p></details>
+    <details><summary>Depois de gravar, o que eu faço?</summary><p>Ejete o microSD com segurança, ponha no cartucho e ligue o console. Se algo der errado, abra o cartão aqui e escolha Menu &gt; Outras versões e menu original &gt; Voltar ao original, ou copie de volta o <code>MEGAOS.bin</code> da sua cópia.</p></details>
     <details><summary>Quais são os botões do menu?</summary>
       <table><thead><tr><th>Botão</th><th>Toque</th><th>Segurando</th></tr></thead><tbody>
       <tr><td>A</td><td>abre a pasta ou o jogo</td><td>marca ou tira dos favoritos</td></tr><tr><td>B</td><td>volta</td><td>mostra os favoritos</td></tr>
       <tr><td>C</td><td>menu principal</td><td>busca em todo o cartão</td></tr><tr><td>START</td><td>abre o último jogo</td><td>jogos recentes</td></tr></tbody></table></details>
-    <details><summary>O que é gravado no cartão?</summary><p>Só arquivos da pasta <code>MEGA</code>: o menu (<code>MEGAOS.bin</code>), uma cópia do original (<code>MEGAOS-original.bak</code>), as capas (<code>COVERS.DAT</code>) e, na primeira vez, a lista de favoritos (<code>FAVORITO.DAT</code>). Jogos e saves não são alterados, e seus favoritos nunca são substituídos.</p></details>
+    <details><summary>Saiu uma versão nova. Como atualizo?</summary><p>Abra o cartão aqui: se houver versão nova, ela aparece em Meu cartão, com as novidades. Capas, favoritos, tema e saves continuam como estão.</p></details>
+    <details><summary>O que é gravado no cartão?</summary><p>Só arquivos da pasta <code>MEGA</code>: o menu (<code>MEGAOS.bin</code>), uma cópia do original (<code>MEGAOS-original.bak</code>), as capas (<code>COVERS.DAT</code>) e, a lista de favoritos com o tema e os sons (<code>FAVORITO.DAT</code>). Jogos e saves não são alterados, e seus favoritos são mantidos quando você troca o tema ou atualiza.</p></details>
     <details><summary>De onde vêm as capas?</summary><p>Do <a href="https://github.com/libretro-thumbnails">libretro-thumbnails</a>, um acervo público. Seu navegador baixa cada imagem direto de lá e a converte para as cores do Mega Drive. O acervo só recebe o pedido da imagem. A arte das capas pertence aos seus donos.</p></details>
     <details><summary>Meu navegador não grava no cartão</summary><p>Só o Chrome e o Edge para computador gravam direto. Nos outros, o site lê o cartão e oferece os arquivos para baixar; você os copia para a pasta <code>MEGA</code>.</p></details>
     <details><summary>O site diz que meu menu não é compatível</summary><p>Seu cartucho usa outra versão do sistema, e instalar nela poderia impedir o menu de abrir. Abra uma <a href="https://github.com/ftbraian/MegaX7/issues">issue no GitHub</a> com o código que o site mostrou. Não anexe o arquivo nem jogos.</p></details>
   </section>
 </main>
 <footer><p>Projeto de fã, gratuito, de código aberto (<a href="https://github.com/ftbraian/MegaX7/blob/main/LICENSE">GPL-2.0</a>), sem garantia e sem ligação com a Sega, a Krikzz ou a KYTECH. Este site não distribui jogos, capas nem o sistema do fabricante.</p></footer>
+
+<div id="pendente" hidden><p><b id="pendente-texto"></b></p><button id="gravar" class="botao">Gravar agora</button></div>
 
 <dialog id="trocar">
   <form method="dialog"><h3 id="trocar-nome"></h3><button class="fechar" aria-label="Fechar">×</button></form>

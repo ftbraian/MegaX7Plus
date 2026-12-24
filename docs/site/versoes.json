@@ -1,0 +1,25 @@
+{
+ "tamanho": 1048576,
+ "shaOriginal": "1d95d26eab1176f83a0591405157ab939a587cf3dcbb59aa5c416b9396552a51",
+ "shaBase": "c4dee7d85d3960520f6406fa1bee92863b20debeb80eae2154826388a08fe825",
+ "versoes": [
+  {
+   "versao": "1.0",
+   "data": "2026-12-24",
+   "temas": [
+    "Noite",
+    "Poente",
+    "Colinas"
+   ],
+   "novidades": [
+    "Capas dos jogos ao lado da lista",
+    "Busca em todo o cartão",
+    "Favoritos e jogados recentemente",
+    "Temas Noite, Poente e Colinas, com sons no menu",
+    "Menu em português, com explicação das opções",
+    "Ao sair de um jogo, volta para a mesma pasta"
+   ],
+   "sha": "e44cccbf5df37f02b57122ccfc4ca8deae67473173c201a9fba1ba1e322c29de"
+  }
+ ]
+}

@@ -82,23 +82,42 @@ export function desenhar(c, canvas) {     // a capa como o console mostra
   x.putImageData(im, 0, 0);
 }
 
-// ---- MEGAOS.bin
-export async function identificar(b, menu) {
-  const h = await sha(b);
-  if (h === menu.shaOriginal) return { tipo: 'original' };
-  if (h === menu.shaNovo) return { tipo: 'atual', versao: menu.versao };
-  if (menu.anteriores[h]) return { tipo: 'antigo', versao: menu.anteriores[h] };
+// ---- MEGAOS.bin. info = versoes.json; receita = versoes/X.json
+export async function identificar(b, info) {      // tipo: original, nosso (com a versao, se conhecida) ou outro
+  const h = await sha(b), v = info.versoes.find(x => x.sha === h);
+  if (h === info.shaOriginal) return { tipo: 'original', sha: h };
+  if (v) return { tipo: 'nosso', v, sha: h };
   // carregador igual ao da versao compativel, e nosso codigo em 0x34000, que no original esta vazio
-  return { tipo: b.length === menu.tamanho && await sha(b.subarray(0, 0x20400)) === menu.shaBase && [0, 16, 48, 64].every(i => b[0x34000 + i] | b[0x34001 + i]) ? 'antigo' : 'outro' };
+  return { sha: h, tipo: b.length === info.tamanho && await sha(b.subarray(0, 0x20400)) === info.shaBase && [0, 16, 48, 64].every(i => b[0x34000 + i] | b[0x34001 + i]) ? 'nosso' : 'outro' };
 }
-export async function montar(orig, menu) {
-  if (await sha(orig) !== menu.shaOriginal) throw new Error('Este não é o MEGAOS.bin original da versão suportada.');
+export async function montar(orig, info, receita) {
+  if (await sha(orig) !== info.shaOriginal) throw new Error('Este não é o MEGAOS.bin original da versão compatível.');
   const b = orig.slice();
-  for (const [a, t] of menu.trechos) b.set(Uint8Array.from(atob(t), c => c.charCodeAt(0)), a);
-  for (const [d, s, n] of menu.copias) b.set(orig.subarray(s, s + n), d);
-  if (await sha(b) !== menu.shaNovo) throw new Error('A montagem não conferiu. Nada foi gravado.');
+  for (const [a, t] of receita.trechos) b.set(Uint8Array.from(atob(t), c => c.charCodeAt(0)), a);
+  for (const [d, s, n] of receita.copias) b.set(orig.subarray(s, s + n), d);
+  if (await sha(b) !== receita.shaNovo) throw new Error('A montagem não conferiu. Nada foi gravado.');
   return b;
 }
+
+// ---- FAVORITO.DAT: favoritos, recentes, tema e sons. Espelha src/favoritos.h
+const MARCA = 0x4D444656;
 export function favoritosVazios() {
-  const b = new Uint8Array(8192); for (let i = 0; i < 16; i++) b.set([77, 68, 70, 86], i * 512); return b;
+  const v = new DataView(new ArrayBuffer(8192)); for (let i = 0; i < 16; i++) v.setUint32(i * 512, MARCA); return new Uint8Array(v.buffer);
+}
+const soma = (v, o) => { let s = 0x4D37; for (let i = 0; i < 1024; i++) s = ((s << 1 >>> 0) + (s >>> 31) + (i === 3 ? 0 : v.getUint32(o + i * 4))) >>> 0; return s; };
+function copiaBoa(b) {      // 0 ou 1: a que o menu usaria; -1 se nenhuma vale ainda
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  if (b.length !== 8192 || Array.from({ length: 16 }, (_, i) => v.getUint32(i * 512)).some(m => m !== MARCA)) throw new Error('A lista de favoritos do cartão está danificada. Não mexi nela.');
+  const n = [0, 4096].map(o => v.getUint32(o + 12) === soma(v, o) && v.getUint16(o + 8) <= 252 && v.getUint16(o + 10) <= 21 ? v.getUint32(o + 4) : 0);
+  return n[1] > n[0] ? 1 : n[0] ? 0 : -1;
+}
+export function lerPreferencias(b) {
+  const c = copiaBoa(b), v = new DataView(b.buffer, b.byteOffset, b.byteLength), o = c * 4096;
+  return c < 0 ? { tema: 0, sons: true, favoritos: 0 } : { tema: v.getUint32(o + 16), sons: !v.getUint32(o + 20), favoritos: v.getUint16(o + 8) };
+}
+export function mudarPreferencias(b, { tema, sons }) {   // escreve na outra copia, como o menu faz; favoritos e recentes vao junto
+  const c = copiaBoa(b), r = b.slice(), v = new DataView(r.buffer), d = c === 0 ? 4096 : 0;
+  if (c < 0) { r.fill(0, 0, 4096); for (let i = 0; i < 8; i++) v.setUint32(i * 512, MARCA); } else r.copyWithin(d, c * 4096, c * 4096 + 4096);
+  v.setUint32(d + 4, v.getUint32(d + 4) + 1); v.setUint32(d + 16, tema); v.setUint32(d + 20, sons ? 0 : 1); v.setUint32(d + 12, soma(v, d));
+  return r;
 }

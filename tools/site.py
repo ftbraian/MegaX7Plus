@@ -1,12 +1,17 @@
-"""Gera os dados do site (docs/site). Uso: site.py menu | capas
+"""Gera os dados do site (docs/site). Uso: site.py menu [--refazer] | capas
 
-menu   docs/site/menu.json: o que muda entre original/MEGAOS.bin e dist/MEGA/MEGAOS.bin. So entram bytes nossos; os que
+menu   docs/site/versoes/X.json e docs/site/versoes.json, para a versao mais nova de VERSOES. Uma versao ja gerada so muda com
+       --refazer: depois de publicada, crie outra. Cada arquivo diz o que muda entre original/MEGAOS.bin e dist/MEGA/MEGAOS.bin. So entram bytes nossos; os que
        vem da fonte do fabricante (letras com acento) viram copias a partir do arquivo de quem usa o site.
 capas  docs/site/capas.json: nomes e tamanhos das capas do libretro-thumbnails (nenhuma imagem)."""
 import base64, hashlib, json, os, subprocess, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S = R + '/docs/site/'
-VERSAO = '1.0'      # mude a cada versao publicada
+# a mais nova primeiro. Para lancar outra, acrescente uma linha no topo, rode make e make site, e crie a Release vX no GitHub
+VERSOES = [
+    {'versao': '1.0', 'data': '2026-12-24', 'temas': ['Noite', 'Poente', 'Colinas'], 'novidades': ['Capas dos jogos ao lado da lista', 'Busca em todo o cartão', 'Favoritos e jogados recentemente',
+        'Temas Noite, Poente e Colinas, com sons no menu', 'Menu em português, com explicação das opções', 'Ao sair de um jogo, volta para a mesma pasta']},
+]
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 def menu():
@@ -34,12 +39,13 @@ def menu():
     for d, s, k in copias: t[d:d + k] = o[s:s + k]
     assert bytes(t) == n
     assert n[:0x20400] == o[:0x20400]          # carregador e FPGA: nunca mudam, identificam a versao do cartucho
-    ant = {}
-    if os.path.exists(S + 'menu.json'):
-        v = json.load(open(S + 'menu.json')); ant = v['anteriores']
-        if v['shaNovo'] != sha(n): ant[v['shaNovo']] = v['versao']
-    json.dump({'versao': VERSAO, 'tamanho': len(o), 'shaOriginal': sha(o), 'shaNovo': sha(n), 'shaBase': sha(o[:0x20400]), 'anteriores': ant, 'copias': copias, 'trechos': tr}, open(S + 'menu.json', 'w'), separators=(',', ':'))
-    print('menu.json: versao', VERSAO, sha(n)[:8], len(tr), 'trechos,', os.path.getsize(S + 'menu.json'), 'bytes')
+    v = VERSOES[0]; arq = S + 'versoes/%s.json' % v['versao']; ind = S + 'versoes.json'
+    velhas = {x['versao']: x['sha'] for x in json.load(open(ind))['versoes']} if os.path.exists(ind) else {}
+    if velhas.get(v['versao'], sha(n)) != sha(n) and '--refazer' not in sys.argv: sys.exit('A versao %s ja existe com outro menu. Acrescente uma versao em VERSOES.' % v['versao'])
+    velhas[v['versao']] = sha(n)
+    json.dump({'shaNovo': sha(n), 'copias': copias, 'trechos': tr}, open(arq, 'w'), separators=(',', ':'))
+    json.dump({'tamanho': len(o), 'shaOriginal': sha(o), 'shaBase': sha(o[:0x20400]), 'versoes': [{**x, 'sha': velhas[x['versao']]} for x in VERSOES]}, open(ind, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('versao', v['versao'], sha(n)[:8], len(tr), 'trechos,', os.path.getsize(arq), 'bytes')
 
 def baixa(u):
     for t in range(4):

@@ -21,7 +21,7 @@ TEXTOS = {
  0x33476: ('System Information', 'Informações do sistema'), 0x33489: ('Firm. Version: ', 'Versão firm.:'), 0x33499: ('OS Version: ', 'Versão do OS:'),
  0x334a6: ('MegaKey Mode: ', 'Modo MegaKey:'), 0x334be: ('System Type: ', 'Console:'), 0x334d5: ('Build Marker : ', 'Montagem:'), 0x334e5: ('KY Identifer : ', 'Código KY:'),
  # as instrucoes de uso da tela Sobre agora estao em src/sobre.h
- 0x3353a: ('Support:', 'Suporte:'), 0x33555: ('Desgin by KY cart', 'Projeto: KY cart'), 0x33567: ('Control:', 'Melhorias no menu:'),
+ 0x3353a: ('Support:', 'Suporte:'), 0x33555: ('Desgin by KY cart', 'Projeto: KY cart'), 0x33567: ('Control:', 'MEGA X7 Plus:'),
  0x33570: ('LEFT/RIGHT - switch page', 'ftbraian'), 0x33589: ('START - reload last game', ''),
  0x335a2: ('A - file menu or start game', ''), 0x335be: ('B - back', ''), 0x335c7: ('C - main menu', ''),
  0x335fb: ('Select and start', 'Abrir o jogo'), 0x3360c: ('Select only', 'Só carregar'), 0x33618: ('Hex view', 'Ver em hexa'), 0x33621: ('Preview', 'Prévia'),

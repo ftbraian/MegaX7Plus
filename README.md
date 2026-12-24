@@ -1,6 +1,8 @@
-# Menu melhorado para o Mega X7 Ultra (Mega Drive)
+# MEGA X7 Plus
 
-Capas, busca, favoritos, temas e menu em português para o **Mega X7 Ultra Colorful** (KYTECH), um clone do EverDrive X7 para Mega Drive.
+Um menu melhor, com capas, busca, favoritos, temas e tudo em português, para o cartucho **Mega X7 Ultra Colorful** (KYTECH), um clone do EverDrive X7 para Mega Drive.
+
+O MEGA X7 Plus é um projeto independente, feito por fã: não é um produto da KYTECH nem uma versão oficial do sistema do cartucho.
 
 ![Demonstração do menu](docs/img/demo.gif)
 
@@ -60,7 +62,7 @@ Na busca: **A** digita, **B** apaga (ou sai, se não houver letras), **C** põe 
 
 ## Instalar pelo navegador
 
-O jeito mais fácil: **[ftbraian.github.io/MegaX7](https://ftbraian.github.io/MegaX7/)**. Depois de abrir o cartão, são três passos, e você pode pular os que não quiser:
+O jeito mais fácil: **[ftbraian.github.io/MegaX7Plus](https://ftbraian.github.io/MegaX7Plus/)**. Depois de abrir o cartão, são três passos, e você pode pular os que não quiser:
 
 - **Menu:** instalar, atualizar quando sair uma versão nova, trocar de versão ou voltar ao original.
 - **Capas:** buscar as que faltam, trocar a de um jogo ou usar uma imagem sua.

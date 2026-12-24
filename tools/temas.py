@@ -27,7 +27,7 @@ def noite():
         if r.random() < .35:
             for d in (-1, 1): p[y][x + d] = p[y + d][x] = 8
     for y in range(193, 224): p[y] = [1 + (1 if B4[y & 3][x & 3] > 9 else 0) for x in range(320)]   # faixa escura do rodape
-    p[191] = [9] * 320; logo(p, 'MEGA X7', 19, 3, 11, 12, 13); return cor, p, 9, 10, 'ccc', '6ee', ('400', 'a24', 'ea6')
+    p[191] = [9] * 320; logo(p, 'MEGA X7 PLUS', 16, 5, 11, 12, 13); return cor, p, 9, 10, 'ccc', '6ee', ('400', 'a24', 'ea6')
 def poente():
     cor = ['000', '202', '404', '406', '208', '42a', '048', '624', 'a08', '2ae', 'eee', '2ce', '000']; p = degrade(6, 20, 224)
     for y in range(92, 150):       # sol a direita, atras da capa, para nao atrapalhar os nomes
@@ -40,7 +40,7 @@ def poente():
         for y in range(150, 191):
             x = int(160 + k * (10 + (y - 150) * .8))
             if 0 <= x < 320: p[y][x] = 8
-    p[191] = [9] * 320; logo(p, 'MEGA X7', 19, 3, 11, 12, 13); return cor, p, 9, 10, 'ccc', '6ee', ('202', 'a08', '2ae')
+    p[191] = [9] * 320; logo(p, 'MEGA X7 PLUS', 16, 5, 11, 12, 13); return cor, p, 9, 10, 'ccc', '6ee', ('202', 'a08', '2ae')
 def colinas():
     cor = ['200', '400', '420', '440', '642', '664', '240', '020', '260', '4ea', 'eee', '8ea', '000', '886']; p = degrade(6, 20, 224); r = random.Random(3)
     for _ in range(16): p[r.randrange(28, 110)][r.randrange(320)] = 14
@@ -48,7 +48,7 @@ def colinas():
         a = int(150 + 14 * math.sin(x / 38) + 6 * math.sin(x / 13)); b = int(178 + 9 * math.sin(x / 27 + 2))
         for y in range(a, 224): p[y][x] = 7
         for y in range(b, 224): p[y][x] = 8
-    p[191] = [9] * 320; logo(p, 'MEGA X7', 19, 3, 11, 12, 13); return cor, p, 9, 10, 'ccc', '6ee', ('220', '260', '4ea')
+    p[191] = [9] * 320; logo(p, 'MEGA X7 PLUS', 16, 5, 11, 12, 13); return cor, p, 9, 10, 'ccc', '6ee', ('220', '260', '4ea')
 def bloco(l): return b''.join(bytes(a << 4 | b for a, b in zip(x[::2], x[1::2])) for x in l)
 def monta(cor, p, barra, ico, c0, c1, jan):
     assert len(cor) <= 14; bs = {}; at = lambda b: 0x4000 | T0 + bs.setdefault(b, len(bs))

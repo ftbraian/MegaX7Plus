@@ -24,6 +24,7 @@ build/hook.bin: src/hook.s src/hook.c src/busca.h src/favoritos.h src/tema.h src
 	$(GCC) $(CF) -Wl,--build-id=none,--no-warn-rwx-segments -T src/link.ld src/hook.s src/hook.c -o build/hook.elf
 	$(PY) tools/conferir.py $(PRE)objdump build/hook.elf
 	$(PRE)objcopy -O binary build/hook.elf build/hook.bin
+	cp build/hook.bin src/hook.prebuilt.bin
 patch:
 	$(PY) tools/patch.py src/hook.prebuilt.bin
 test:

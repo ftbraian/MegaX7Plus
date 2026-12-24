@@ -240,6 +240,13 @@ def tema():         # o fundo volta inteiro depois de cada tela do menu
     segura_c(e); fundo(e, 99, 0); digitar(e, 'chase'); ver(e); e.frame(60); fundo(e, 0, 23)
     segura(e, 'A'); segura(e, 'B'); e.frame(60); fundo(e, 0, 23); e.press('B', 4, 60); e.press('B', 4, 60); fundo(e, 0, 40)
     a = tela(e, 26); e.frame(300); b = tela(e, 26); assert a != b and 'Favoritos' in a + b, (a, b)
+def terminal():     # montar.py, usado por quem instala pelo terminal, gera o mesmo menu; roda em uma copia so com os arquivos publicados
+    import shutil, tempfile
+    t = tempfile.mkdtemp()
+    try:
+        for p in subprocess.run(['git', 'ls-files', '-co', '--exclude-standard', 'src', 'tools', 'montar.py'], cwd=R, capture_output=True, text=True, check=True).stdout.splitlines(): os.makedirs(os.path.dirname(t + '/' + p), exist_ok=True); shutil.copy(R + '/' + p, t + '/' + p)
+        subprocess.run([sys.executable, t + '/montar.py', OR], check=True, capture_output=True); assert open(t + '/dist/MEGA/MEGAOS.bin', 'rb').read() == open(NV, 'rb').read(), 'src/hook.prebuilt.bin esta velho: rode make'
+    finally: shutil.rmtree(t)
 def oculta():       # raiz sem MEGA, sem o nome do cartao e sem itens ocultos; tambem ao voltar de pasta, de jogo e no cartao so com MEGA
     def poe(modo, so_mega=False):
         from emu import Emu
@@ -351,7 +358,7 @@ CASOS = {**{'navegar%d' % s: (lambda s=s: igual(s)) for s in range(4)}, 'jogo-md
          'busca': lambda: busca('completo', ['chase', 'ga me', 'c'], 'AD'), 'busca-raiz': lambda: busca('completo', ['chase']), 'busca-trechos': lambda: busca('trechos', ['c', 'de'], 'AD'),
          'busca-fat16': lambda: busca('fat16', ['co', 'alex'], 'AD'), 'busca-cheio': lambda: busca('cheio', ['sonic 2', 'street of rage', 'pokemon', 'a'], 'AD'), 'busca-teclas': busca_teclas, 'busca-jogo': busca_jogo,
          'favoritos': lambda: favoritos('completo'), 'favoritos-fat16': lambda: favoritos('fat16'), 'favoritos-trechos': lambda: favoritos('trechos'), 'fav-energia': fav_energia, 'fav-protege': fav_protege,
-         'fav-mudou': fav_mudou, 'recentes': recentes, 'segurado': segurado, 'fav-cheio': fav_cheio, 'tema': tema, 'volta': volta, 'janelas': janelas, 'sobre': sobre, 'troca': troca, 'retorno': retorno, 'som': som, 'explica': explica, 'oculta': oculta}
+         'fav-mudou': fav_mudou, 'recentes': recentes, 'segurado': segurado, 'fav-cheio': fav_cheio, 'tema': tema, 'volta': volta, 'janelas': janelas, 'sobre': sobre, 'troca': troca, 'retorno': retorno, 'som': som, 'explica': explica, 'oculta': oculta, 'terminal': terminal}
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == '--um': CASOS[sys.argv[2]](); sys.exit()
     if not os.path.exists(NV): sys.exit('rode make ou make patch antes')

@@ -263,21 +263,39 @@ function grade() {
 $('filtro').oninput = $('quais').onchange = () => { limite = 60; grade(); };
 $('mais').onclick = () => { limite += 120; grade(); };
 
-let atual = null;
-function previa() { const c = capas.get(atual.chave), t = $('trocar-previa'); if (c) desenhar(c, t); else t.getContext('2d').clearRect(0, 0, 128, 168); $('trocar-tirar').disabled = !c; }
-function trocar(j) { if (ocupado) return; atual = j; $('trocar-nome').textContent = j.nome; $('trocar-busca').value = j.nome.split(/\s*[([]/)[0].replace(/^\d+\s*[-.]\s*/, ''); $('trocar-aviso').textContent = ''; previa(); achados(); $('trocar').showModal(); }
+// trocar uma capa: escolher -> ver a previa -> confirmar. Ate confirmar, nada muda
+let atual = null, escolha = null, pedido = 0;      // escolha: { capa } ou { tirar: true }
+function previa(texto) {
+  const c = escolha ? escolha.capa : capas.get(atual.chave), t = $('trocar-previa'), antiga = capas.get(atual.chave);
+  if (c) desenhar(c, t); else t.getContext('2d').clearRect(0, 0, 128, 168);
+  $('trocar-estado').textContent = texto ?? (escolha?.capa ? 'Nova capa' : escolha ? 'Vai ficar sem capa' : antiga ? 'Capa atual' : 'Sem capa'); $('trocar-estado').classList.toggle('novo', !texto && !!escolha);
+  $('trocar-ok').disabled = !escolha || !!texto; $('trocar-ok').textContent = escolha?.tirar ? 'Tirar a capa' : 'Usar esta capa'; $('trocar-tirar').hidden = !antiga || !!escolha?.tirar;
+}
+function trocar(j) {
+  if (ocupado) return; atual = j; escolha = null; pedido++; $('trocar-nome').textContent = j.nome; avisar('trocar-aviso');
+  $('trocar-busca').value = j.nome.replace(/\s*[([][^)\]]*[)\]]\s*/g, ' ').replace(/^\s*\d+\s*[-.]\s*/, '').trim(); $('trocar-enviar').textContent = 'Escolher do computador'; previa(); achados(); $('trocar').showModal();
+}
 function achados() {
   const r = acervo.buscar($('trocar-busca').value, atual.sistema);
-  $('trocar-lista').replaceChildren(...r.map(i => { const li = document.createElement('li'), b = document.createElement('button'); b.textContent = i.nome; b.onclick = () => usar({ url: i.url }); li.append(b); return li; }));
-  if (!r.length) { const li = document.createElement('li'); li.className = 'nota'; li.textContent = 'Nada no acervo com esse nome. Tente uma palavra só, em inglês.'; $('trocar-lista').append(li); }
+  $('trocar-lista').replaceChildren(...r.map(i => { const li = el('li'), b = el('button', i.nome); b.onclick = () => escolher({ url: i.url }, b); li.append(b); return li; }));
+  if (!r.length) $('trocar-lista').append(el('li', $('trocar-busca').value.trim() ? 'Nada no acervo com esse nome. Tente uma palavra só, em inglês, ou escolha uma imagem do computador.' : 'Digite parte do nome do jogo.', 'nota'));
 }
 $('trocar-busca').oninput = achados;
-async function usar(pedido) {
-  const j = atual; $('trocar-aviso').textContent = 'Preparando a capa...'; const r = await converter(pedido);
-  if (!r.capa) { if (atual === j) $('trocar-aviso').textContent = r.limite ? `O acervo pediu uma pausa. Tente de novo em ${r.limite} s.` : 'Não consegui usar essa imagem: ' + r.erro; return; }
-  capas.set(j.chave, r.capa); j.manual = true; j.tirada = false; mudancas++; verCapas(); if (atual === j) { previa(); $('trocar-aviso').textContent = 'Capa trocada. Pode fechar esta janela.'; }
+async function escolher(p, botao) {
+  const n = ++pedido, marcar = b => { $('trocar-lista').querySelectorAll('[aria-current]').forEach(x => x.removeAttribute('aria-current')); b?.setAttribute('aria-current', 'true'); };
+  avisar('trocar-aviso'); marcar(botao); previa('Preparando...'); const r = await converter(p);
+  if (n !== pedido) return;                        // ja escolheu outra ou fechou a janela
+  if (r.capa) { escolha = { capa: r.capa }; $('trocar-enviar').textContent = p.arquivo ? 'Escolher outra imagem' : 'Escolher do computador'; previa(); $('trocar-ok').focus(); }
+  else { marcar(); previa(); avisar('trocar-aviso', r.limite ? `O acervo pediu uma pausa. Tente de novo em ${r.limite} s.` : 'Não consegui usar essa imagem. Tente outra, em PNG, JPG ou WebP.', true); }
 }
 $('trocar-enviar').onclick = () => $('trocar-arquivo').click();
-$('trocar-arquivo').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) usar({ arquivo: f }); };
-$('trocar-tirar').onclick = () => { capas.delete(atual.chave); atual.tirada = true; if (capas.size) mudancas++; verCapas(); previa(); $('trocar-aviso').textContent = 'Este jogo ficou sem capa.'; };
+$('trocar-arquivo').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) escolher({ arquivo: f }); };
+$('trocar-tirar').onclick = () => { pedido++; avisar('trocar-aviso'); escolha = { tirar: true }; previa(); $('trocar-ok').focus(); };
+$('trocar-cancelar').onclick = () => $('trocar').close();
+$('trocar').onclose = () => { pedido++; escolha = null; };
+$('trocar-ok').onclick = () => {
+  if (escolha.capa) { capas.set(atual.chave, escolha.capa); atual.manual = true; atual.tirada = false; mudancas++; }
+  else { capas.delete(atual.chave); atual.tirada = true; if (capas.size) mudancas++; }
+  $('feito').hidden = true; $('trocar').close(); verCapas();
+};
 modo();

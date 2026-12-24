@@ -112,17 +112,18 @@
 </main>
 <footer><p>MEGA X7 Plus é um projeto de fã, gratuito, de código aberto (<a href="https://github.com/ftbraian/MegaX7Plus/blob/main/LICENSE">GPL-2.0</a>), sem garantia e sem ligação com a Sega, a Krikzz ou a KYTECH. Este site não distribui jogos, capas nem o sistema do fabricante.</p></footer>
 
-<dialog id="trocar">
-  <form method="dialog"><h3 id="trocar-nome"></h3><button class="fechar" aria-label="Fechar">×</button></form>
+<dialog id="trocar" aria-labelledby="trocar-nome">
+  <form method="dialog"><h3 id="trocar-nome"></h3><button class="fechar" aria-label="Fechar sem mudar">×</button></form>
   <div class="trocar">
-    <canvas id="trocar-previa" width="128" height="168"></canvas>
+    <div class="previa"><canvas id="trocar-previa" width="128" height="168"></canvas><p id="trocar-estado" role="status"></p></div>
     <div>
       <label for="trocar-busca">Procurar no acervo</label><input id="trocar-busca" type="search">
       <ul id="trocar-lista"></ul>
-      <p class="acoes"><button id="trocar-enviar" class="botao leve">Usar uma imagem minha</button><button id="trocar-tirar" class="botao leve">Deixar sem capa</button><input id="trocar-arquivo" type="file" accept="image/png,image/jpeg,image/webp" hidden></p>
-      <p id="trocar-aviso" class="nota" role="status"></p>
+      <p class="acoes"><button id="trocar-enviar" class="botao leve">Escolher do computador</button><button id="trocar-tirar" class="botao leve">Tirar a capa</button><input id="trocar-arquivo" type="file" accept="image/png,image/jpeg,image/webp" hidden></p>
+      <p id="trocar-aviso" class="aviso erro" role="alert" hidden></p>
     </div>
   </div>
+  <div class="confirmar"><button id="trocar-cancelar" class="botao leve">Cancelar</button><button id="trocar-ok" class="botao">Usar esta capa</button></div>
 </dialog>
 </body>
 </html>

@@ -6,6 +6,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert
 F = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(); rd = lambda p: open(p, 'rb').read(); sha = lambda b: hashlib.sha256(b).hexdigest()
 OR, NV = rd(R + '/original/MEGAOS.bin'), rd(R + '/dist/MEGA/MEGAOS.bin')
 JOGOS = ['01 USA/Columns (World).bin', '01 USA/Castle of Illusion Starring Mickey Mouse (USA, Europe).bin', '01 USA/sub/Doom (Japan, USA).32x', 'Master/Alex Kidd in Miracle World (USA, Europe).sms', '01 USA/Jogo Inexistente (Brazil).bin', '01 USA/leia.txt']
+BIOS = '01 USA/[BIOS] 32X M68000 (USA).32x'
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=R + '/docs')); threading.Thread(target=srv.serve_forever, daemon=True).start(); U = 'http://127.0.0.1:%d/' % srv.server_port
@@ -59,6 +60,8 @@ async def t_recusa(nav):
     p = await pagina(nav, FALSO); z = b'z' * len(OR); await cartao(p, sd(z)); assert await p.is_hidden('#instalar') and await p.is_hidden('#mais-menu') and await p.is_hidden('#avancar') and await p.is_visible('#trocar-cartao') and sha(z) in await p.inner_text('#menu-texto')
     outro = bytearray(NV); outro[0x100] ^= 1; await p.reload(); await cartao(p, sd(bytes(outro))); assert await p.is_hidden('#instalar') and 'não é da versão' in await p.inner_text('#menu-texto')
     await p.reload(); await cartao(p, {'jogos/a.bin': b'x'}, True); assert 'microSD inteiro' in await p.inner_text('#aviso-cartao') and await p.is_enabled('#abrir'); assert not p.erros, p.erros
+async def t_nome_com_colchetes(nav):
+    p = await pagina(nav, FALSO); await cartao(p, {**sd(NV), BIOS: b'x'}); await aba(p, 'capas'); await p.fill('#filtro', 'bios'); await p.click('#grade button'); assert await p.input_value('#trocar-busca') == '32X M68000'; await p.keyboard.press('Escape'); assert await p.is_hidden('#trocar'); assert not p.erros, p.erros
 async def t_trocar_cartao(nav):      # desistir da escolha mantem o cartao aberto; escolher outro troca tudo
     p = await pagina(nav, FALSO); await cartao(p, sd(b'z' * len(OR))); await p.evaluate("window.bom = window.showDirectoryPicker; window.showDirectoryPicker = async () => { throw new DOMException('', 'AbortError') }; 0")
     await p.click('#trocar-cartao'); await p.wait_for_timeout(200); await tem(p, '#menu-titulo', 'não é compatível'); await p.evaluate("window.showDirectoryPicker = window.bom; 0"); await p.evaluate(POR, [[a, b64(b)] for a, b in sd(NV).items()])
@@ -69,7 +72,11 @@ async def t_capas(nav):
     open(F + '/1.dat', 'wb').write(await ler(p, 'COVERS.DAT')); assert len(capas.unpack(F + '/1.dat')) == 5
     # imagem propria para o jogo que nao esta no acervo
     from PIL import Image; Image.new('RGB', (300, 420), (0, 200, 0)).save(F + '/minha.png'); await p.select_option('#quais', 'sem'); assert await p.locator('#grade li').count() == 1
-    await p.click('#grade button'); await p.set_input_files('#trocar-arquivo', F + '/minha.png'); await tem(p, '#trocar-aviso', 'trocada'); await p.fill('#trocar-busca', 'sonic'); await foto(p, 'trocar'); await p.click('.fechar')
+    await p.click('#grade button'); await p.set_input_files('#trocar-arquivo', F + '/minha.png'); await tem(p, '#trocar-estado', 'Nova capa'); await foto(p, 'trocar'); assert await p.locator('.vazia').count() == 1
+    await p.click('#trocar-cancelar'); assert await p.locator('#grade li').count() == 1 and await p.is_hidden('#passo-texto:has-text("trocada")')      # cancelar nao muda nada
+    await p.click('#grade button'); await tem(p, '#trocar-estado', 'Sem capa'); assert await p.is_disabled('#trocar-ok'); await p.fill('#trocar-busca', 'sonic'); await p.click('#trocar-lista button >> nth=1'); await tem(p, '#trocar-estado', 'Nova capa', timeout=20000); await foto(p, 'trocar2')
+    await p.set_input_files('#trocar-arquivo', {'name': 'x.png', 'mimeType': 'image/png', 'buffer': b'nada'}); await tem(p, '#trocar-aviso', 'Tente outra')
+    await p.set_input_files('#trocar-arquivo', F + '/minha.png'); await p.wait_for_selector('#trocar-aviso', state='hidden'); await tem(p, '#trocar-enviar', 'Escolher outra imagem'); await p.click('#trocar-ok'); assert await p.is_hidden('#trocar'); await tem(p, '#passo-texto', '1 capa trocada')
     await p.select_option('#quais', 'todos'); await foto(p, 'capas'); await tem(p, '#avancar', 'Gravar e avançar'); await p.click('#avancar'); await tem(p, '#feito', 'Capas gravadas'); await tem(p, '#avancar', 'Terminei')
     open(F + '/COVERS.DAT', 'wb').write(await ler(p, 'COVERS.DAT')); it = capas.unpack(F + '/COVERS.DAT')
     quer = {capas.fnv(os.path.splitext(os.path.basename(j))[0]) ^ {'.sms': 0x534D5321, '.32x': 0x33325821}.get(j[-4:], 0) for j in JOGOS[:5]} | set(velha); assert set(it) == quer, (len(it), len(quer)); assert await ler(p, 'MEGAOS.bin') == NV; assert not p.erros, p.erros

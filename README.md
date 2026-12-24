@@ -131,7 +131,7 @@ make ferramentas    # mtools, mkfs.fat e Python, dentro do projeto
 make compilador     # gcc do 68000 (cerca de 30 minutos, uma vez só)
 make                # compila e monta dist/MEGA
 make test           # testes no simulador
-make temas          # redesenha os temas (precisa da fonte Arial Black do macOS)
+make temas          # redesenha os temas
 ```
 Para lançar uma versão do menu, acrescente-a em `VERSOES` (`tools/site.py`), rode `make && make test && make site`, envie e crie no GitHub uma *Release* com a etiqueta `v` mais o número. O site passa a oferecer a atualização. O comando `python3 tools/site.py capas` atualiza o índice de capas. Os testes do site ficam em `tests/site.py` e precisam do `playwright` e do Chrome.
 

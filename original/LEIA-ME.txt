@@ -1,0 +1,2 @@
+Para desenvolver, coloque aqui o MEGAOS.bin e o OSCFG.BIN do seu cartao.
+Eles nao fazem parte do repositorio. Para so montar o menu, use montar.py.

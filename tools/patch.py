@@ -1,0 +1,74 @@
+"""Aplica o hook no MEGAOS.bin original e monta dist/MEGA. Uso: patch.py HOOK.bin [MEGAOS.bin original]
+
+Cada mudanca confere os bytes antigos antes de trocar. Outra versao do sistema e recusada."""
+import hashlib, os, shutil, sys
+from textos import ACENTOS, TEXTOS, cod, letra
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SHA = '1d95d26eab1176f83a0591405157ab939a587cf3dcbb59aa5c416b9396552a51'
+ORIG = sys.argv[2] if len(sys.argv) > 2 else R + '/original/MEGAOS.bin'
+d = bytearray(open(ORIG, 'rb').read())
+if hashlib.sha256(d).hexdigest() != SHA: sys.exit('Este MEGAOS.bin nao e da versao suportada. Nada foi criado.\nEsperado (SHA-256): ' + SHA)
+
+def P(a, old, new):
+    old, new = bytes.fromhex(old), bytes.fromhex(new)
+    assert len(old) == len(new) and d[a:a + len(old)] == old, hex(a)
+    d[a:a + len(old)] = new
+
+NOP = '4e71'
+for a in (0x31cc8, 0x31e3c): P(a, '48780022', '48780014')      # nome na lista: 34 -> 20 letras
+P(0x31fec, '48780001', '48780002')                             # nome na coluna 2; o icone fica na 1
+P(0x31d58, '48780019', '48780018')                             # nome completo nas linhas 24 e 25; legenda na 26
+P(0x31db6, '4878001a', '48780019')
+# janelas: cores do tema Noite (as do tema em uso sao trocadas na partida), titulo branco, cantos retos sem sobra preta
+P(0x33ada, '0222', '0400'); P(0x33ade, '0c880fff', '0a240ea6')
+for a in (0x2ad86, 0x2ab7e, 0x2952a): P(a, '48780003', '48780002')
+P(0x216b0, '0000000000000000444444444444444433333333333333333333333333333333', '44444444' * 2 + '33333333' * 6)
+P(0x21710, '0000000000000000000000440000444400044433004433330443333304433333', '44444444' * 2 + '44333333' * 6)
+P(0x21730, '0000000000000000440000004444000033444000333344003333344033333440', '44444444' * 2 + '33333344' * 6)
+P(0x21650, '4411111144111111044111110441111100441111000444110000444400000044', '44111111' * 6 + '44444444' * 2)
+P(0x21670, '1111114411111144111114401111144011114400114440004444000044000000', '11111144' * 6 + '44444444' * 2)
+# traducao
+livre = 0x3F000; assert not any(d[livre:0x40000])
+for a, (velho, novo) in TEXTOS.items():
+    v, n = velho.encode() + b'\0', cod(novo) + b'\0'; assert d[a:a + len(v)] == v, (hex(a), velho)
+    for i in range(0x20400, 0x34000, 2):                       # o menu usa o fim de alguns textos em outro lugar ('.', 'CD', 'error')
+        x = int.from_bytes(d[i:i + 4], 'big')
+        if a < x < a + len(velho):
+            f = {'error': 'erro', 'error: ': 'erro: '}.get(velho[x - a:], velho[x - a:]).encode() + b'\0'
+            d[i:i + 4] = livre.to_bytes(4, 'big'); d[livre:livre + len(f)] = f; livre += len(f)
+    if len(n) <= len(v): d[a:a + len(v)] = n.ljust(len(v), b'\0'); continue
+    p = a.to_bytes(4, 'big'); q = [i for i in range(0x20400, 0x34000, 2) if d[i:i + 4] == p]; assert q, 'ninguem usa ' + velho
+    for i in q: d[i:i + 4] = livre.to_bytes(4, 'big')
+    d[livre:livre + len(n)] = n; livre += len(n)
+# menu principal com "Tema e som" entre "Sistema" e "Sobre"
+livre += livre % 2; d[livre:livre + 12] = b'Tema e som\0\0'
+m = [d[0x339fc + i * 4:0x33a00 + i * 4] for i in range(5)]; m.insert(4, livre.to_bytes(4, 'big')); livre += 12
+P(0x2bc26, '000339fc', '%08x' % livre); P(0x2bc2e, '0005', '0006'); d[livre:livre + 24] = b''.join(m); livre += 24
+P(0x2bc80, '7004', '7005'); P(0x2bcba, '4eb90002b07e', '4eb900034060')      # item 5 = sobre; 3 e 4 -> theme_stub
+assert livre <= 0x40000, 'textos demais'
+for a in (0x31cc2, 0x31f12): P(a, '4e91', NOP)                 # nao escreve "DIR"
+for a in (0x31e2a, 0x31eba): P(a, '4eb9000299d4', NOP * 3)     # nao escreve o tamanho
+for a in (0x31e36, 0x31ec6): P(a, '4e96', NOP)                 # nem a letra K/M
+P(0x31d20, '4eb90002a5d6', '4eb900034000')                     # fim do desenho da lista -> draw_stub
+P(0x32058, '42433039000f3e2267f8', '4eb900034010' + NOP * 2)   # espera por botao -> idle_stub
+P(0x32050, '3839000f3e22660a', '4eb900034030' + NOP)            # lista desenhada com botao apertado -> held_stub
+P(0x2d84c, '4eb90002a5d6', '4eb900034040')                     # abrindo um jogo -> launch_stub
+P(0x2bcf4, '4eb90002b5be', '4eb900034050')                     # menu principal > Sobre -> about_stub
+P(0x31f90, '4eb9000255a0', '4eb900034080')                     # abrir a pasta inicial -> root_stub
+P(0x2c4c2, '4eb90002dd10', '4eb900034090')                     # fim da rotina de video -> vint_stub
+P(0x2cd2a, '3439000f3e22', '4eb9000340a0')                     # opcoes desenhadas, antes de esperar o botao -> opt_stub
+h = open(sys.argv[1], 'rb').read()
+assert len(h) <= 0x4000 and not any(d[0x34000:0x3F000]), 'hook maior que 16 KB invade os temas em 0x38000'
+d[0x34000:0x34000 + len(h)] = h
+t = bytearray(open(R + '/src/temas.bin', 'rb').read()); i = 4 + 4 * int.from_bytes(t[:2], 'big')
+t[i:i + 32 * len(ACENTOS)] = b''.join(letra(c, bytes(d)) for c in ACENTOS)
+assert len(t) <= 0x7000 and not any(d[0x38000:0x3F000]), 'temas grandes demais (28 KB) ou area ocupada'
+d[0x38000:0x38000 + len(t)] = t
+os.makedirs(R + '/dist/MEGA', exist_ok=True)
+open(R + '/dist/MEGA/MEGAOS.bin', 'wb').write(d)
+if os.path.exists(R + '/data/COVERS.DAT'): shutil.copy(R + '/data/COVERS.DAT', R + '/dist/MEGA/COVERS.DAT')
+# favoritos vazios: 16 setores marcados. No cartao, NAO copie por cima do arquivo do usuario
+open(R + '/dist/MEGA/FAVORITO.DAT', 'wb').write((b'MDFV' + bytes(508)) * 16)
+n = int.from_bytes(open(R + '/data/COVERS.DAT', 'rb').read(8)[6:], 'big') if os.path.exists(R + '/data/COVERS.DAT') else 0
+assert n <= 16384, 'o indice das capas so comporta 16384'
+print('dist/MEGA pronto; hook com', len(h), 'bytes de 16384')

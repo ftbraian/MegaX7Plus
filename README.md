@@ -1,0 +1,133 @@
+# Menu melhorado para o Mega X7 Ultra (Mega Drive)
+
+Capas, busca, favoritos, temas e menu em português para o **Mega X7 Ultra Colorful** (KYTECH), um clone do EverDrive X7 para Mega Drive.
+
+![Demonstração do menu](docs/img/demo.gif)
+
+> [!WARNING]
+> **Só serve para este clone, e só para uma versão do sistema.** O programa confere o seu `MEGAOS.bin` e se recusa a continuar se ele for diferente. Não use em um EverDrive original da Krikzz nem em outros clones. Projeto não oficial, sem garantia: faça uma cópia do microSD inteiro antes.
+
+**Este repositório não contém jogos, capas nem o sistema do fabricante.** Você usa o `MEGAOS.bin` que já está no seu cartão, e o programa aplica as mudanças em uma cópia dele.
+
+## O que muda
+
+| | |
+|---|---|
+| ![Lista com capa](docs/img/lista.png) | **Capas dos jogos**<br>A capa do jogo escolhido aparece ao lado da lista. Também há ícones para pasta, Mega Drive, Master System e 32X, e o nome completo no rodapé. |
+| ![Busca](docs/img/busca.png) | **Busca em todo o cartão**<br>Segure **C** e digite parte do nome. Os resultados aparecem enquanto você digita. |
+| ![Favoritos](docs/img/favoritos.png) | **Favoritos e recentes**<br>Segure **A** para marcar um jogo com `*`, **B** para abrir os favoritos e **START** para ver os últimos 21 jogos abertos. Cabem 252 favoritos, e se você mudar um jogo de pasta, o menu o procura pelo nome. |
+| ![Tema Poente](docs/img/poente.png) | **Três temas**<br>Noite, Poente e Colinas. A escolha fica guardada no cartão. |
+| ![Tema e som](docs/img/tema-e-som.png) | **Troca na hora e sons**<br>Em menu principal > *Tema e som*, cada tema aparece assim que você passa por ele. Ali também se desligam os sons do menu. |
+| ![Opções](docs/img/opcoes.png) | **Tudo em português**<br>Menus, janelas e avisos, com acentos. Cada opção tem uma explicação no rodapé. |
+| ![Como usar](docs/img/como-usar.png) | **Ajuda na tela**<br>Menu principal > *Sobre* mostra todos os botões. |
+
+**E ainda:** ao sair de um jogo, o menu volta para a mesma pasta, com o mesmo jogo selecionado.
+
+<details>
+<summary>Mais telas</summary>
+
+| | |
+|---|---|
+| ![Tema Colinas](docs/img/colinas.png) | ![Pastas](docs/img/pastas.png) |
+| ![Menu principal](docs/img/menu.png) | ![Informações do sistema](docs/img/sistema.png) |
+| ![Menu do arquivo](docs/img/arquivo.png) | |
+
+</details>
+
+As imagens foram feitas no simulador do projeto, com arquivos de teste no lugar dos jogos.
+
+### O que já foi testado
+| Função | Simulador | Cartucho |
+|---|:---:|:---:|
+| Capas, busca, favoritos e recentes | ✅ | ✅ |
+| Tema Noite, menu em português, tela *Como usar* | ✅ | ✅ |
+| Temas Poente e Colinas, sons, voltar à pasta do jogo, explicação das opções | ✅ | ainda não |
+
+## Botões
+
+| Botão | Toque | Segurando |
+|---|---|---|
+| Cima / baixo | escolhe | rola rápido |
+| Esquerda / direita | muda a página | |
+| **A** | abre a pasta ou o jogo | marca ou tira dos favoritos |
+| **B** | volta | mostra os favoritos |
+| **C** | menu principal | busca em todo o cartão |
+| **START** | abre o último jogo | jogos recentes |
+
+Na busca: **A** digita, **B** apaga (ou sai, se não houver letras), **C** põe espaço e **START** mostra a lista.
+
+## Instalar
+
+Você precisa de um computador (Windows, macOS ou Linux) com [Python](https://www.python.org/downloads/) 3.9 ou mais novo.
+
+1. **Copie o microSD inteiro para o computador.** É assim que você volta atrás se algo der errado.
+2. Baixe este projeto (botão verde **Code > Download ZIP**) e extraia.
+3. Abra o terminal na pasta do projeto e indique o `MEGAOS.bin` **original** da sua cópia:
+   ```
+   python3 montar.py CAMINHO/DA/COPIA/MEGA/MEGAOS.bin
+   ```
+   No Windows, use `py` no lugar de `python3`.
+4. Copie para a pasta `MEGA` do cartão:
+   - `dist/MEGA/MEGAOS.bin`: substitui o que está lá;
+   - `dist/MEGA/FAVORITO.DAT`: **só na primeira instalação**. Copiar de novo apaga seus favoritos;
+   - `dist/MEGA/COVERS.DAT`: as capas, se você as criou (veja abaixo).
+5. Ejete o cartão com segurança e ligue o console.
+
+**Para voltar ao original**, copie o `MEGAOS.bin` da sua cópia de volta para a pasta `MEGA`. O programa não grava na memória interna do cartucho.
+
+**"Este MEGAOS.bin nao e da versao suportada":** seu cartucho usa outra versão do sistema, ou o arquivo já foi modificado. A versão suportada tem este SHA-256:
+```
+1d95d26eab1176f83a0591405157ab939a587cf3dcbb59aa5c416b9396552a51
+```
+
+## Capas
+
+O menu funciona sem capas. Para criá-las, junte em uma pasta as imagens (`png`, `jpg` ou `webp`) **com o mesmo nome dos jogos**, por exemplo `Meu Jogo (USA).png` para `Meu Jogo (USA).bin`. Maiúsculas, espaços e pontuação não importam.
+
+```
+python3 -m pip install pillow numpy
+python3 tools/capas.py PASTA_DAS_IMAGENS data/COVERS.DAT
+```
+Rode o `montar.py` de novo e copie `dist/MEGA/COVERS.DAT` para o cartão. Se rodar o `capas.py` outra vez, as imagens novas se juntam às que já existem. O limite é de 7168 capas.
+
+O projeto [libretro-thumbnails](https://github.com/libretro-thumbnails) reúne capas na pasta `Named_Boxarts` de cada console: [Mega Drive](https://github.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis), [Master System](https://github.com/libretro-thumbnails/Sega_-_Master_System_-_Mark_III) e [32X](https://github.com/libretro-thumbnails/Sega_-_32X).
+
+## Limitações
+- O nome na lista mostra 20 letras; o nome completo fica no rodapé.
+- O menu de dentro do jogo usa sempre as cores do tema Noite e não tem acentos.
+- Depois de ligar o console, a primeira busca demora um pouco mais, porque lê os nomes de todos os jogos.
+
+## Como funciona
+O sistema original não tem código-fonte aberto. `tools/patch.py` altera poucos bytes dele, sempre conferindo os antigos, e acrescenta o nosso código, escrito em C e assembly do 68000. O que descobrimos do sistema está em [docs/sistema.md](docs/sistema.md).
+
+| Pasta | Conteúdo |
+|---|---|
+| `src/` | código que roda no console, já compilado em `hook.prebuilt.bin` |
+| `tools/` | aplicar as mudanças, criar capas, desenhar temas, desmontar o original |
+| `sim/` | simulador do cartucho: 68000, vídeo e microSD |
+| `tests/` | testes automáticos no simulador |
+
+### Para desenvolver
+Feito e testado no macOS. Ponha o seu `MEGAOS.bin` e o seu `OSCFG.BIN` em `original/` e rode:
+```
+make ferramentas    # mtools, mkfs.fat e Python, dentro do projeto
+make compilador     # gcc do 68000 (cerca de 30 minutos, uma vez só)
+make                # compila e monta dist/MEGA
+make test           # testes no simulador
+make temas          # redesenha os temas (precisa da fonte Arial Black do macOS)
+```
+Os testes usam também `data/COVERS.DAT` e `data/lista-do-pacote.tsv`, uma lista de nomes de jogos. Nenhum dos dois é distribuído, e os testes esperam nomes de jogos específicos: com outra lista, precisam de ajuste.
+
+## Ideias para o futuro
+- Ficha do jogo, com ano, gênero e número de jogadores
+- Trapaças prontas por jogo
+- Temas a partir de uma imagem
+
+Se você tem este cartucho com **outra versão** do sistema, abra uma *issue* com o SHA-256 do seu `MEGAOS.bin`. Por favor, não anexe o arquivo nem jogos.
+
+## Créditos
+- Ideia e testes no cartucho: [ftbraian](https://github.com/ftbraian)
+- Inspiração: [sd2snes+](https://github.com/ludufre/sd2snes), de ludufre. Nenhum código dele foi usado
+- Sistema original do cartucho: KYTECH / KY cart
+
+Licença [MIT](LICENSE) para o código deste repositório. Mega Drive, Genesis e os nomes e capas de jogos que aparecem nas imagens pertencem aos seus donos. Projeto sem ligação com a Sega, a Krikzz ou a KYTECH.

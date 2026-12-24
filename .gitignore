@@ -1,0 +1,30 @@
+# do fabricante, de terceiros ou gerado: nunca publicar
+original/*
+!original/LEIA-ME.txt
+anterior/
+dist/
+build/
+data/
+*.DAT
+MEGAOS*
+OSCFG*
+# jogos
+*.md.bin
+*.gen
+*.smd
+*.sms
+*.32x
+*.zip
+# ferramentas e arquivos locais
+.venv/
+.ferramentas/
+__pycache__/
+.idea/
+.mcp.json
+.DS_Store
+PROMPT.md
+# anotacoes e rascunhos
+docs/*
+!docs/img/
+!docs/sistema.md
+tools/previa_temas.py

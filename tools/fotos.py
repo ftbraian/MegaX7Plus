@@ -1,0 +1,36 @@
+"""Tira as fotos de docs/img no simulador. Uso: fotos.py   (precisa das imagens de teste: rode make test antes)"""
+import os, sys
+from multiprocessing import Pool
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [R + '/sim', R + '/tests']; os.environ['PATH'] = R + '/.ferramentas/bin:' + os.environ['PATH']
+import run
+from PIL import Image
+D = R + '/docs/img/'; TMP = R + '/build/foto-'
+def teclas(e, ks, n=50): [e.press(k, 4, n) for k in ks]
+def lista(e): teclas(e, 'ADD'); e.frame(60)
+def favs(e):
+    e.press('A', 4, 60)
+    for _ in 'xxxx': run.segura(e, 'A'); teclas(e, 'DD', 30)
+    run.segura(e, 'B'); teclas(e, 'D'); e.frame(60)
+def busca(e): e.press('A', 4, 60); run.segura_c(e); run.digitar(e, 'ch'); e.frame(60)
+def tema(n):
+    def f(e): teclas(e, 'CDDDDA' + 'D' * n + 'A', 60); e.frame(60); lista(e)
+    return f
+def tela(ks): return lambda e: teclas(e, 'A' + ks)
+F = {'lista': lista, 'pastas': lambda e: teclas(e, 'D'), 'favoritos': favs, 'busca': busca, 'poente': tema(1), 'colinas': tema(2), 'menu': tela('C'), 'opcoes': tela('CA'),
+     'tema-e-som': tela('CDDDDAD'), 'como-usar': tela('CDDDDDA'), 'sistema': tela('CDDDA'), 'arquivo': tela('A')}
+def foto(n): e = run.liga('completo'); F[n](e); e.shot(D + n + '.png', 2)
+def anima(_):   # docs/img/demo.gif
+    e = run.liga('completo'); q = []
+    def f(ms): p = TMP + 'gif.png'; e.shot(p, 2); q.append((Image.open(p).convert('RGB'), ms))
+    def t(k, ms, n=40): e.press(k, 4, n); f(ms)
+    f(900); t('A', 900, 70)
+    for _ in range(5): t('D', 650, 70)
+    run.segura(e, 'A'); f(1100)
+    run.segura_c(e); f(700)
+    for i, c in enumerate('cha'): run.digitar(e, c, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.index('cha'[i - 1].upper()) if i else 0); e.frame(30); f(600)
+    e.press('S', 4, 90); f(900); t('D', 900, 80); t('B', 500, 60)
+    for k in 'CDDDDA': t(k, 260, 40)
+    t('D', 1200); t('D', 1200); t('A', 1600, 90)
+    a = [i.quantize(128, dither=0) for i, _ in q]; a[0].save(D + 'demo.gif', save_all=True, append_images=a[1:], duration=[m for _, m in q], loop=0, optimize=True)
+if __name__ == '__main__':
+    with Pool(6) as p: x = p.map_async(foto, F); p.apply(anima, (0,)); x.get()

@@ -15,8 +15,9 @@ def busca(e): e.press('A', 4, 60); run.segura_c(e); run.digitar(e, 'ch'); e.fram
 def tema(n):
     def f(e): teclas(e, 'CDDDDA' + 'D' * n + 'A', 60); e.frame(60); lista(e)
     return f
+def raiz(n): return lambda e: teclas(e, 'CDDDDA' + 'D' * n + 'AB' + 'D', 60)      # pastas: o desenho do tema fica a mostra
 def tela(ks): return lambda e: teclas(e, 'A' + ks)
-F = {'lista': lista, 'pastas': lambda e: teclas(e, 'D'), 'favoritos': favs, 'busca': busca, 'poente': tema(1), 'colinas': tema(2), 'menu': tela('C'), 'opcoes': tela('CA'),
+F = {'lista': lista, 'favoritos': favs, 'busca': busca, 'megax7': raiz(0), 'hedgehog': raiz(1), 'kombat': raiz(2), 'kombat-lista': tema(2), 'menu': tela('C'), 'opcoes': tela('CA'),
      'tema-e-som': tela('CDDDDAD'), 'como-usar': tela('CDDDDDA'), 'sistema': tela('CDDDA'), 'arquivo': tela('A')}
 def foto(n): e = run.liga('completo'); F[n](e); e.shot(D + n + '.png', 2)
 def anima(_):   # docs/img/demo.gif

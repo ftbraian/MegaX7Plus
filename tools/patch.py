@@ -19,8 +19,8 @@ for a in (0x31cc8, 0x31e3c): P(a, '48780022', '48780014')      # nome na lista: 
 P(0x31fec, '48780001', '48780002')                             # nome na coluna 2; o icone fica na 1
 P(0x31d58, '48780019', '48780018')                             # nome completo nas linhas 24 e 25; legenda na 26
 P(0x31db6, '4878001a', '48780019')
-# janelas: cores do tema Noite (as do tema em uso sao trocadas na partida), titulo branco, cantos retos sem sobra preta
-P(0x33ada, '0222', '0400'); P(0x33ade, '0c880fff', '0a240ea6')
+# janelas: cores do tema MEGA X7 PLUS (as do tema em uso sao trocadas na partida), titulo branco, cantos retos sem sobra preta
+P(0x33ada, '0222', '0222'); P(0x33ade, '0c880fff', '00080aaa')
 for a in (0x2ad86, 0x2ab7e, 0x2952a): P(a, '48780003', '48780002')
 P(0x216b0, '0000000000000000444444444444444433333333333333333333333333333333', '44444444' * 2 + '33333333' * 6)
 P(0x21710, '0000000000000000000000440000444400044433004433330443333304433333', '44444444' * 2 + '44333333' * 6)

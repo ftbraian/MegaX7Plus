@@ -9,8 +9,8 @@ from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S = R + '/docs/site/'
 # a mais nova primeiro. Para lancar outra, acrescente uma linha no topo, rode make e make site, e crie a Release vX no GitHub
 VERSOES = [
-    {'versao': '1.0', 'data': '2026-12-24', 'temas': ['Noite', 'Poente', 'Colinas'], 'novidades': ['Capas dos jogos ao lado da lista', 'Busca em todo o cartão', 'Favoritos e jogados recentemente',
-        'Temas Noite, Poente e Colinas, com sons no menu', 'Menu em português, com explicação das opções', 'Ao sair de um jogo, volta para a mesma pasta']},
+    {'versao': '1.0', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'novidades': ['Capas dos jogos ao lado da lista', 'Busca em todo o cartão', 'Favoritos e jogados recentemente',
+        'Temas MEGA X7 PLUS, Hedgehog e Kombat, com sons no menu', 'Menu em português, com explicação das opções', 'Ao sair de um jogo, volta para a mesma pasta']},
 ]
 sha = lambda b: hashlib.sha256(b).hexdigest()
 

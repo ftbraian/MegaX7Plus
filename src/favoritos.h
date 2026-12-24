@@ -14,7 +14,7 @@ struct item { u32 lba; u16 idx, zero; u32 key; };              /* onde esta o jo
 #define F_NR   (((u16*)F)[5])
 #define F_SUM  F[3]
 #define F_MUDO F[5]                   /* 1 = sons do menu desligados */
-#define F_TEMA F[4]                   /* 0 = Noite, tambem nos arquivos de antes dos temas */
+#define F_TEMA F[4]                   /* 0 = MEGA X7 PLUS, tambem nos arquivos de antes dos temas */
 static u16 again, cand;
 static u32 flba[16]; static u16 favok=0, slot=0, ver=0;
 

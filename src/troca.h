@@ -1,6 +1,6 @@
 /* Menu principal > Tema e som: cima/baixo experimenta o tema na hora, A guarda no FAVORITO.DAT, B desiste.
  * Na linha dos sons, A liga e desliga. */
-static const char*const tn[]={"Noite","Poente","Colinas"};
+static const char*const tn[]={"MEGA X7 PLUS","Hedgehog","Kombat"};
 #define NT (sizeof(tn)/sizeof(*tn))
 static void theme_show(u16 n){              /* n = linha; NT = sons, que mantem o tema a mostra */
     u16 i,y; u32 t;

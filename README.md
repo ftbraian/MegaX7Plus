@@ -18,7 +18,7 @@ O MEGA X7 Plus é um projeto independente, feito por fã: não é um produto da 
 | ![Lista com capa](docs/img/lista.png) | **Capas dos jogos**<br>A capa do jogo escolhido aparece ao lado da lista. Também há ícones para pasta, Mega Drive, Master System e 32X, e o nome completo no rodapé. |
 | ![Busca](docs/img/busca.png) | **Busca em todo o cartão**<br>Segure **C** e digite parte do nome. Os resultados aparecem enquanto você digita. |
 | ![Favoritos](docs/img/favoritos.png) | **Favoritos e recentes**<br>Segure **A** para marcar um jogo com `*`, **B** para abrir os favoritos e **START** para ver os últimos 21 jogos abertos. Cabem 252 favoritos, e se você mudar um jogo de pasta, o menu o procura pelo nome. |
-| ![Tema Poente](docs/img/poente.png) | **Três temas**<br>Noite, Poente e Colinas. A escolha fica guardada no cartão. |
+| ![Tema Hedgehog](docs/img/hedgehog.png) | **Três temas**<br>MEGA X7 PLUS, com a cara do site; Hedgehog, de colinas, looping e anéis; e Kombat, de pedra e fogo. São desenhos originais, sem imagens dos jogos que os inspiraram. A escolha fica guardada no cartão. |
 | ![Tema e som](docs/img/tema-e-som.png) | **Troca na hora e sons**<br>Em menu principal > *Tema e som*, cada tema aparece assim que você passa por ele. Ali também se desligam os sons do menu. |
 | ![Opções](docs/img/opcoes.png) | **Tudo em português**<br>Menus, janelas e avisos, com acentos. Cada opção tem uma explicação no rodapé. |
 | ![Como usar](docs/img/como-usar.png) | **Ajuda na tela**<br>Menu principal > *Sobre* mostra todos os botões. |
@@ -30,9 +30,9 @@ O MEGA X7 Plus é um projeto independente, feito por fã: não é um produto da 
 
 | | |
 |---|---|
-| ![Tema Colinas](docs/img/colinas.png) | ![Pastas](docs/img/pastas.png) |
+| ![Tema MEGA X7 PLUS](docs/img/megax7.png) | ![Tema Kombat](docs/img/kombat.png) |
 | ![Menu principal](docs/img/menu.png) | ![Informações do sistema](docs/img/sistema.png) |
-| ![Menu do arquivo](docs/img/arquivo.png) | |
+| ![Menu do arquivo](docs/img/arquivo.png) | ![Tema Kombat com capa](docs/img/kombat-lista.png) |
 
 </details>
 
@@ -42,8 +42,8 @@ As imagens foram feitas no simulador do projeto, com arquivos de teste no lugar 
 | Função | Simulador | Cartucho |
 |---|:---:|:---:|
 | Capas, busca, favoritos e recentes | ✅ | ✅ |
-| Tema Noite, menu em português, tela *Como usar* | ✅ | ✅ |
-| Temas Poente e Colinas, sons, voltar à pasta do jogo, explicação das opções | ✅ | ainda não |
+| Tema do menu (com o visual antigo, Noite), menu em português, tela *Como usar* | ✅ | ✅ |
+| Temas MEGA X7 PLUS, Hedgehog e Kombat, sons, voltar à pasta do jogo, explicação das opções | ✅ | ainda não |
 
 O site foi testado no Chrome com um cartão simulado, ainda não com um microSD de verdade.
 
@@ -110,7 +110,7 @@ O projeto [libretro-thumbnails](https://github.com/libretro-thumbnails) reúne c
 
 ## Limitações
 - O nome na lista mostra 20 letras; o nome completo fica no rodapé.
-- O menu de dentro do jogo usa sempre as cores do tema Noite e não tem acentos.
+- O menu de dentro do jogo usa sempre as cores do tema MEGA X7 PLUS e não tem acentos.
 - Depois de ligar o console, a primeira busca demora um pouco mais, porque lê os nomes de todos os jogos.
 
 ## Como funciona

@@ -225,7 +225,7 @@ def fundo(e, linha, larg, t=0):   # o fundo esta inteiro, com a barra so na linh
     for y in range(28):
         for x in range(40):
             if tem and 3 <= y < 24 and 23 <= x < 39: continue
-            v = w(1) if y == linha + 3 and x < larg else w(25 + y * 40 + x); assert e.r.r16(PAN + (y * 64 + x) * 2) == v == (e.vram[0xE000 + (y * 64 + x) * 2] << 8 | e.vram[0xE001 + (y * 64 + x) * 2]), (x, y)
+            v = w(1) if y == linha + 3 and x < larg else w(25 + y * 40 + (x if larg or x < 20 or not 3 <= y < 24 else x - 16 if x < 36 else x - 32)); assert e.r.r16(PAN + (y * 64 + x) * 2) == v == (e.vram[0xE000 + (y * 64 + x) * 2] << 8 | e.vram[0xE001 + (y * 64 + x) * 2]), (x, y)
     n = w(0); assert bytes(e.vram[0x190 * 32:(0x190 + n) * 32]) == d[o + 2 * (25 + 1120):o + 2 * (25 + 1120) + n * 32], 'blocos do fundo estragados'
     assert e.cram[33:47] == [w(8 + i) for i in range(14)]
 def tema():         # o fundo volta inteiro depois de cada tela do menu
@@ -258,7 +258,7 @@ def janelas():      # titulo branco (paleta 2), textos traduzidos e cores da jan
         e.frame(60); s = [tela(e, y) for y in range(28)]; faltam = [t for t in tx if not any(t in l for l in s)]; assert not faltam, (ks, faltam, s)
         y = next(y for y in range(28) if tx[0] in s[y] and y > 1); c = [e.r.r16(0xF2E38 + (y * 64 + x) * 2) for x in range(40)]; x = next(x for x in range(40) if ''.join(letra((v & 0x7FF) - 0x4E0) for v in c[x:x + len(tx[0])]) == tx[0])
         assert all(v >> 13 == 2 for v in c[x:x + len(tx[0])] if v & 0x7FF != 0x500), 'titulo sem ser branco: ' + tx[0]
-        assert e.cram[1:5] == [0x400, 0, 0xa24, 0xea6], e.cram[:5]; assert not any(w in l for l in s for w in ('Menu:', 'Game Region', 'Options', 'Select', 'Version', 'System'))
+        assert e.cram[1:5] == [0x222, 0, 0x008, 0xaaa], e.cram[:5]; assert not any(w in l for l in s for w in ('Menu:', 'Game Region', 'Options', 'Select', 'Version', 'System'))
         if ks == 'CA':
             for k in 'DA': e.press(k, 4, 40)
             assert any('Megakey:' in tela(e, y) and 'NÃO' in tela(e, y) for y in range(28))

@@ -45,13 +45,13 @@ async def t_primeira_vez_e_volta(nav):
     await aba(p, 'menu'); await p.click('#instalar'); await tem(p, '#feito', 'instalado'); assert await ler(p, 'MEGAOS.bin') == NV; assert not p.erros, p.erros
 async def t_versao_nova(nav):      # finge que saiu a 1.1; tambem da para instalar a 1.0 de novo
     import json; info = json.load(open(R + '/docs/site/versoes.json')); rec = json.load(open(R + '/docs/site/versoes/1.0.json')); n = bytearray(NV); assert n[0x3FFF0] == 0; n[0x3FFF0] = 1; rec['trechos'].append([0x3FFF0, 'AQ==']); rec['shaNovo'] = sha(n)
-    info['versoes'].insert(0, {'versao': '1.1', 'data': '2027-01-15', 'temas': ['Noite', 'Poente', 'Colinas'], 'novidades': ['Uma novidade'], 'sha': sha(n)}); fav = fav_real()
+    info['versoes'].insert(0, {'versao': '1.1', 'data': '2027-01-15', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'novidades': ['Uma novidade'], 'sha': sha(n)}); fav = fav_real()
     p = await pagina(nav, FALSO); await p.route('**/site/versoes.json', lambda r: r.fulfill(json=info)); await p.route('**/site/versoes/1.1.json', lambda r: r.fulfill(json=rec)); await p.reload()
     await cartao(p, sd(NV, FAVORITO_DAT=fav)); await tem(p, '#menu-texto', 'Você tem a versão 1.0'); await tem(p, '#avancar', 'sem atualizar'); await foto(p, 'atualizar'); assert await p.is_hidden('#instalar')
     await p.set_input_files('#original', {'name': 'x.bin', 'mimeType': '', 'buffer': NV}); await tem(p, '#erro', 'já melhorado'); await p.set_input_files('#original', {'name': 'x.bin', 'mimeType': '', 'buffer': OR}); await p.click('#instalar'); await tem(p, '#feito', 'Menu 1.1 gravado')
     assert await ler(p, 'MEGAOS.bin') == bytes(n) and await ler(p, 'FAVORITO.DAT') == fav and await ler(p, 'MEGAOS-original.bak') == OR; await aba(p, 'menu'); await p.click('#mais-menu summary'); await p.click('#outras button:has-text("Instalar esta")'); await tem(p, '#feito', 'Menu 1.0'); assert await ler(p, 'MEGAOS.bin') == NV; assert not p.erros, p.erros
 async def t_temas(nav):
-    fav = fav_real(); p = await pagina(nav, FALSO); await cartao(p, sd(NV, FAVORITO_DAT=fav)); await aba(p, 'temas'); await p.wait_for_selector('#temas [aria-checked=true]:has-text("Poente")'); assert await p.is_checked('#sons'); await p.click('#temas button:has-text("Colinas")'); await tem(p, '#feito', 'Colinas'); await foto(p, 'temas')
+    fav = fav_real(); p = await pagina(nav, FALSO); await cartao(p, sd(NV, FAVORITO_DAT=fav)); await aba(p, 'temas'); await p.wait_for_selector('#temas [aria-checked=true]:has-text("Hedgehog")'); assert await p.is_checked('#sons'); await p.click('#temas button:has-text("Kombat")'); await tem(p, '#feito', 'Kombat'); await foto(p, 'temas')
     a = await ler(p, 'FAVORITO.DAT'); assert a[4096:] == fav[4096:] and a[4:8] == (6).to_bytes(4, 'big') and a[8:12] == fav[4104:4108] and a[16:20] == b'\0\0\0\2' and a[24:4096] == fav[4096 + 24:]
     await p.click('#sons'); await tem(p, '#feito', 'desligados'); b = await ler(p, 'FAVORITO.DAT'); assert b[:4096] == a[:4096] and b[4100:4104] == (7).to_bytes(4, 'big') and b[4116:4120] == b'\0\0\0\1' and b[4120:] == fav[4120:]; open(F + '/FAVORITO.DAT', 'wb').write(b)
     await cartao_de_novo(p, sd(NV, FAVORITO_DAT=b'x' * 8192)); await aba(p, 'temas'); await tem(p, '#erro', 'danificada'); assert await p.is_disabled('#sons') and await ler(p, 'FAVORITO.DAT') == b'x' * 8192; assert not p.erros, p.erros
@@ -88,7 +88,7 @@ async def t_sem_gravacao(nav):
     d = tempfile.mkdtemp() + '/sd'
     for a, b in sd(OR).items(): os.makedirs(os.path.dirname(d + '/' + a), exist_ok=True); open(d + '/' + a, 'wb').write(b)
     p = await pagina(nav, 'delete window.showDirectoryPicker'); await p.set_input_files('#pasta', d); await p.wait_for_selector('#instalar'); await p.check('#copia'); await p.click('#instalar'); await tem(p, '#feito', 'preparado')
-    await aba(p, 'temas'); await p.click('#temas button:has-text("Poente")'); await tem(p, '#feito', 'Poente'); await aba(p, 'capas'); await p.click('#buscar'); await tem(p, '#feito', 'prontas', timeout=60000); await p.click('#avancar'); await p.click('#avancar'); await foto(p, 'baixar')
+    await aba(p, 'temas'); await p.click('#temas button:has-text("Hedgehog")'); await tem(p, '#feito', 'Hedgehog'); await aba(p, 'capas'); await p.click('#buscar'); await tem(p, '#feito', 'prontas', timeout=60000); await p.click('#avancar'); await p.click('#avancar'); await foto(p, 'baixar')
     async with p.expect_download() as e: await p.click('#baixar-lista a:has-text("MEGAOS")')
     assert rd(await (await e.value).path()) == NV and await p.locator('#baixar-lista a').count() == 3; assert not p.erros, p.erros
 async def t_celular(nav):

@@ -159,13 +159,13 @@ async function trocarMenu(v) {       // null = voltar ao original
 $('instalar').onclick = () => trocarMenu(nova());
 
 // ---- temas e sons, guardados junto com os favoritos
-const FOTO = { Noite: 'lista', Poente: 'poente', Colinas: 'colinas' }, temas = () => (estado.v ?? nova()).temas;
+const FOTO = { 'MEGA X7 PLUS': 'megax7', Hedgehog: 'hedgehog', Kombat: 'kombat' }, temas = () => (estado.v ?? nova()).temas;
 async function favoritos() { return baixar.get('FAVORITO.DAT') ?? await cartao.arquivos.get('favorito.dat')?.ler() ?? favoritosVazios(); }
 async function lerPrefs() { try { prefs = lerPreferencias(await favoritos()); } catch { prefs = null; } }
 function verTemas() {
   $('sons').checked = !!prefs?.sons; $('sons').disabled = !prefs; if (!prefs) avisar('erro', 'A lista de favoritos do cartão está danificada, e o tema fica guardado nela. Não mexi no arquivo.', true);
   $('temas').replaceChildren(...temas().map((n, i) => {
-    const b = el('button'), im = el('img'); im.src = `img/${FOTO[n] ?? 'lista'}.png`; im.alt = ''; im.width = 640; im.height = 448; b.append(im, el('span', n)); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(prefs?.tema === i)); b.disabled = !prefs;
+    const b = el('button'), im = el('img'); im.src = `img/${FOTO[n] ?? 'megax7'}.png`; im.alt = ''; im.width = 640; im.height = 448; b.append(im, el('span', n)); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(prefs?.tema === i)); b.disabled = !prefs;
     b.onclick = () => mudarPrefs({ ...prefs, tema: i }, `Tema ${n}`); return b;
   }));
 }

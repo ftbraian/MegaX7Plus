@@ -20,11 +20,12 @@ static void theme_init(u16 n){
     vram(0xC01E0000UL,&tm->c0,1); vram(0xC03E0000UL,&tm->c1,1);/* textos cinza e amarelo */
 }
 static u16 back(u16 x,u16 y){ return y==bary&&x<barw?tm->bar:tm->map[y*40+x]; }
-/* repoe o fundo inteiro; bar = linha da lista com a barra (0xFFFF = nenhuma), w = largura dela */
+/* repoe o fundo inteiro; bar = linha da lista com a barra (0xFFFF = nenhuma), w = largura dela.
+ * w = 0: tela so de texto; o desenho da direita da lugar a uma copia do lado esquerdo */
 static void backdrop(u16 bar,u16 w){
     volatile u16*d=PLANE_B; const u16*s=tm->map; u16 x,y;
     bary=bar+Y0; barw=bar==0xFFFF?0:w;
-    for(y=0;y<28;y++,d+=24) for(x=0;x<40;x++) *d++=*s++;
+    for(y=0;y<28;y++,d+=24,s+=40) for(x=0;x<40;x++) *d++=s[w||x<20||y<Y0||y>23?x:x<36?x-16:x-32];
     if(barw) for(d=PLANE_B+bary*64,x=0;x<barw;x++) *d++=tm->bar;
     DIRTY=1;
 }

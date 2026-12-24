@@ -110,7 +110,17 @@ O gcc 15 gera `move (a0)+,(a0,d1)`, que o 68000 executa errado. `-fno-strict-ali
 - Capa: 14 + 15 cores, no byte 64 uma paleta (0/1) por bloco, e no setor seguinte 336 blocos (16 x 21) de 32 bytes.
 - Chave: FNV-1a do nome sem extensão, só a-z e 0-9 em minúsculas. `.sms` faz XOR com 0x534D5321 e `.32x` com 0x33325821; se não achar, vale a chave simples.
 
+## FICHAS.DAT (big-endian)
+- Setor 0 e índice iguais aos do COVERS.DAT, com a marca "MDFI" e 19 setores por ficha. A chave é a mesma.
+- Ficha: 14 + 15 cores; byte 58 = 1 se há foto; no byte 64, uma paleta (0/1) para cada um dos 280 blocos (20 x 14); no 344, cinco textos de 32 bytes terminados em zero (ano, gênero, jogadores, produtora, editora), nas letras do menu; no 512, os blocos.
+- `ficha_c` usa o índice, a tabela de trechos e os blocos de vídeo das capas; ao sair, `state=0` faz a lista ler as capas de novo.
+
+## Janela do arquivo (A em um jogo)
+- `0x2BA90(linha)`: textos na lista de ponteiros 0x339E4 (3 itens), posta em -10(fp); resposta decidida pela tabela em 0x2BB06. 0x2BB20 abre o jogo e 0x2BB4A fecha a janela.
+- `opcoes_stub` (0x2BAB4) troca o terceiro texto por "Ficha do jogo" quando a extensão é de jogo, e `ficha_stub` (0x2BB9A) abre a ficha. Nos outros arquivos segue "Ver em hexa" (0x2B824).
+
 ## Simulador
+Dois simuladores no mesmo processo se atrapalham: um de cada vez.
 Cobre CPU, vídeo, microSD e registradores. Não cobre som, Z80, 32X, Mega CD, tempos exatos nem o jogo rodando. Os jogos de teste são arquivos falsos.
 
 ## Janelas e textos

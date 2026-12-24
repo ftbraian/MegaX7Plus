@@ -124,39 +124,48 @@ static u16 lookup(const char*name){         /* abrir por nome troca a pasta atua
 }
 static void fav_open(void);
 static u16 favok;
-static void setup(void){
+/* abre um arquivo de imagens (capas ou fichas) e le o indice; 0 = pronto */
+static u16 dat(const char*name,u32 magic,u16 sect){
     u32 st; const u16*h=(const u16*)BUF;
+    if(lookup(name)) return 1;
+    st=V32(0xF0196);
+    if(chain(V32(st+4),V32(st+8))||rd(0,BUF,1)) return 1;
+    if(*(const u32*)BUF!=magic||h[2]!=1||h[4]!=sect) return 1;
+    count=h[3]; idxs=h[5];
+    return !count||idxs>MAXIDX||rd(1,(u8*)INDEX,idxs);
+}
+static void setup(void){
     state=2;
     if(!favok&&!lookup("/MEGA/FAVORITO.DAT")) fav_open();
-    if(lookup("/MEGA/COVERS.DAT")) return;
-    st=V32(0xF0196);
-    if(chain(V32(st+4),V32(st+8))||rd(0,BUF,1)) return;
-    if(*(const u32*)BUF!=0x4D444356UL||h[2]!=1||h[4]!=SECT) return;
-    count=h[3]; idxs=h[5];
-    if(!count||idxs>MAXIDX||rd(1,(u8*)INDEX,idxs)) return;
-    state=1;
+    if(!dat("/MEGA/COVERS.DAT",0x4D444356UL,SECT)) state=1;
 }
 static u16 find(u32 k){
     u16 lo=0,hi=count,m;
     while(lo<hi){ m=(lo+hi)>>1; if(INDEX[m]<k) lo=m+1; else hi=m; }
     return lo<count&&INDEX[lo]==k?lo:0xFFFF;
 }
-static void load(void){
-    u16 lo,i; const u16*p; const u8*pm;
-    tmap[0]=0; cur=want;
-    lo=find(want); if(lo==0xFFFF) lo=find(plain);
-    if(lo==0xFFFF) return;
-    if(rd(1+idxs+(u32)lo*SECT,BUF,SECT)) return;
+static u16 pick(void){ u16 lo=find(want); return lo==0xFFFF?find(plain):lo; }
+/* le o item lo e poe a imagem, de w x h blocos, na memoria de video e em tmap */
+static u16 image(u16 lo,u16 sect,u16 h,u16 w){
+    u16 i; const u16*p; const u8*pm;
+    if(rd(1+idxs+(u32)lo*sect,BUF,sect)) return 1;
     p=(const u16*)BUF;                       /* 14 cores (paleta 1), 15 cores (paleta 3), 336 bytes de paleta */
-    for(i=0;i<H;i++) vram(0x40000000UL|((u32)(TILE*32+i*W*32)<<16),(const u16*)(BUF+512+i*W*32),W*16);
+    for(i=0;i<h;i++) vram(0x40000000UL|((u32)(TILE*32+i*w*32)<<16),(const u16*)(BUF+512+i*w*32),w*16);
     vram(0xC0220000UL,p,14); vram(0xC0620000UL,p+14,15);
     pm=BUF+64;
-    for(i=0;i<W*H;i++) tmap[i]=(pm[i]?0x6000:0x2000)|(TILE+i);
-    if(want==cur) put_map(1);
+    for(i=0;i<w*h;i++) tmap[i]=(pm[i]?0x6000:0x2000)|(TILE+i);
+    return 0;
+}
+static void load(void){
+    u16 lo;
+    tmap[0]=0; cur=want;
+    lo=pick();
+    if(lo!=0xFFFF&&!image(lo,SECT,H,W)) put_map(1);
 }
 #include "busca.h"
 #include "favoritos.h"
 #include "sobre.h"
+#include "ficha.h"
 #include "troca.h"
 static void cold(void);
 #include "volta.h"

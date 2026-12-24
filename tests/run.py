@@ -278,7 +278,7 @@ def volta():        # tema, capas, favoritos e busca voltam; favoritar depois di
     e.r.w_block(0xD0000, bytes(4096)); e.press('B', 4, 60); e.press('A', 4, 60); segura(e, 'A', 10); assert not e.wrote and 'Erro ao gravar' in tela(e, 25)   # memoria estragada
 def janelas():      # titulo branco (paleta 2), textos traduzidos e cores da janela; nada em ingles; desligar opcao funciona
     ESP = {'C': ('Menu principal', 'Opções', 'Trapaças', 'Rodar CD', 'Sistema', 'Tema', 'Sobre'), 'CA': ('Opções', 'Região:', 'TODAS', 'Megakey:', 'Menu no jogo:', 'Reset p/ jogo:', 'SIM'), 'CDA': ('Trapaças',), 'CDDA': ('Aviso', 'Sega CD não encontrado'),
-           'CDDDA': ('Informações do sistema', 'Versão firm.:', 'Console:', '0.0.1980', 'Código KY:'), 'A': ('Arquivo', 'Abrir o jogo', 'Só carregar', 'Ver em hexa')}
+           'CDDDA': ('Informações do sistema', 'Versão firm.:', 'Console:', '0.0.1980', 'Código KY:'), 'A': ('Arquivo', 'Abrir o jogo', 'Só carregar', 'Ficha do jogo')}
     for ks, tx in ESP.items():
         e = liga('completo'); e.press('A', 4, 60)
         for k in ks: e.press(k, 4, 50)
@@ -347,6 +347,46 @@ def som():          # cada botao toca e cala sozinho; nada toca ao abrir o jogo;
     assert e.psg and any('SIM' in tela(e, y) for y in range(28)); e.press('B', 4, 60); e.press('B', 4, 60); e.press('U', 4, 40); e.press('A', 4, 60)
     for k in 'AA': e.press(k, 4, 60)
     espera_jogo(e); assert vol(e.psg)[-1] == 15 and e.psg[-1][0] < e.frames
+def abre_ficha(e, n=120):
+    for k in 'ADD': e.press(k, 4, 30)
+    e.press('A', 4, n)
+def ficha(modo):    # cada tipo de ficha, volta para a lista com a capa, e nada e gravado no cartao
+    from cartao import FICHA; import capas
+    e = liga(modo); e.press('A', 4, 60); antes = []            # as capas, sem abrir nenhuma ficha
+    for q in range(9): e.frame(60); antes.append(capa(e) and bytes(e.vram[0x800:0x3200])); e.press('D', 4, 40)
+    e = liga(modo); e.press('A', 4, 60); n = lista(e); raiz = [os.path.splitext(x)[0] for x in n]; ordem = sorted(x for x in (os.path.basename(p) for p in nomes(modo) if '01 USA' in p)); visto = set()
+    for q in range(9):
+        if modo == 'trechos' and n[q] not in ordem: e.press('D', 4, 40); continue      # nome cortado na divisa
+        i = ordem.index(n[q]) % 4; visto.add(i); abre_ficha(e); s = [tela(e, y) for y in range(28)]; foto = e.r.r16(PAN + (5 * 64 + 10) * 2) & 0x7FF == 0x40 and e.r.r16(PAN + (18 * 64 + 29) * 2) & 0x7FF == 0x40 + 279
+        assert s[1] == 'Ficha' and (s[3] + ' ' + s[4]).strip() == raiz[q] and s[26] == 'A abre o jogo  B volta', s
+        tudo = [k.ljust(11) + v for k, v in zip(('Ano', 'Gênero', 'Jogadores', 'Produtora', 'Editora'), FICHA)]
+        assert s[19:24] == [tudo, tudo, [tudo[1], tudo[4], '', '', ''], [''] * 5][i], (i, s[19:24]); assert foto == (i in (0, 2)), (i, foto)
+        assert ('Sem foto' in s[11]) == (i == 1) and ('ainda não tem ficha' in s[12]) == (i == 3)
+        if foto: assert bytes(e.vram[0x40 * 32:0x40 * 32 + 280 * 32]) == bytes(e.r.r_block(0xA0200, 280 * 32)), 'foto errada na memoria de video'
+        e.press('B', 4, 90); assert lista(e) == n and e.r.r16(0xF0008) == q and tela(e, 1).startswith('Pág.') and tela(e, 26)[:7] in ('A Abrir', 'Segure'), [tela(e, y) for y in (1, 26)]
+        fundo(e, q, 23); assert (capa(e) and bytes(e.vram[0x800:0x3200])) == antes[q], 'a capa nao voltou'
+        e.press('D', 4, 40)
+    assert visto == {0, 1, 2, 3} and not e.wrote and any(antes)
+def ficha_jogo():   # abrir pela ficha carrega o mesmo que o original, entra nos recentes e volta para a mesma linha; tambem dos favoritos
+    a, b = abrir(OR, sd('original'), 'ADDDAA'), abrir(NV, sd('completo'), 'ADDDADDAA'); assert a[0] == b[0] and a[1] == b[1]
+    e = liga('completo'); e.press('A', 4, 60); n = lista(e); e.press('D', 4, 40); segura(e, 'A'); segura(e, 'B'); assert lista(e) == [n[1]]; abre_ficha(e); assert tela(e, 1) == 'Ficha'
+    e.press('A', 4, 0); k = 0
+    while e.map != 0x3210 and k < 900: e.frame(1); k += 1
+    assert e.map == 0x3210; e.setmap(0x321F); reinicia(e); assert lista(e) == [n[1]] and titulo(e) == 'Favoritos'; segura(e, 'S'); assert lista(e) == [n[1]]; so_nosso(e, 'completo', oscfg('completo'))
+def ficha_outros(): # arquivo que nao e jogo: ver em hexa, como antes; cartao sem FICHAS.DAT: avisa; busca e capas continuam depois
+    e = liga('semcapas')
+    for k in 'DA': e.press(k, 4, 60)
+    n = lista(e); q = n.index('Leia isto.txt')
+    e.press('R', 4, 40)
+    for _ in range(q - 21): e.press('D', 4, 40)
+    assert e.r.r16(0xF0008) == q; e.press('A', 4, 40); assert any('Ver em hexa' in tela(e, y) for y in range(28)) and not any('Ficha' in tela(e, y) for y in range(28))
+    for k in 'DDA': e.press(k, 4, 60)
+    s = [tela(e, y) for y in range(28)]; assert any('4C' in l.upper() and '45' in l for l in s), s
+    for _ in range(3):
+        if not tela(e, 1).startswith('Pág.') or any('Arquivo' in tela(e, y) for y in range(28)): e.press('B', 4, 60)
+    assert lista(e) == n; e.press('U', 4, 40); abre_ficha(e); assert 'ainda não tem ficha' in tela(e, 12) and 'site' in tela(e, 14); e.press('B', 4, 60); assert lista(e) == n
+    e = liga('completo'); e.press('A', 4, 60); abre_ficha(e); e.press('B', 4, 60); segura_c(e); digitar(e, 'chase'); ver(e); assert [simples(x) for x in lista(e)] == esperado('completo', 'chase') and com(e)
+    abre_ficha(e); assert tela(e, 1) == 'Ficha'; e.press('B', 4, 60); assert com(e) and titulo(e)
 def explica():      # uma explicacao por opcao, a janela inteira, e o rodape volta ao sair
     e = liga('completo'); e.press('A', 4, 60); r = [tela(e, y) for y in (24, 25)]
     for k in 'CA': e.press(k, 4, 60)
@@ -358,7 +398,7 @@ CASOS = {**{'navegar%d' % s: (lambda s=s: igual(s)) for s in range(4)}, 'jogo-md
          'busca': lambda: busca('completo', ['chase', 'ga me', 'c'], 'AD'), 'busca-raiz': lambda: busca('completo', ['chase']), 'busca-trechos': lambda: busca('trechos', ['c', 'de'], 'AD'),
          'busca-fat16': lambda: busca('fat16', ['co', 'alex'], 'AD'), 'busca-cheio': lambda: busca('cheio', ['sonic 2', 'street of rage', 'pokemon', 'a'], 'AD'), 'busca-teclas': busca_teclas, 'busca-jogo': busca_jogo,
          'favoritos': lambda: favoritos('completo'), 'favoritos-fat16': lambda: favoritos('fat16'), 'favoritos-trechos': lambda: favoritos('trechos'), 'fav-energia': fav_energia, 'fav-protege': fav_protege,
-         'fav-mudou': fav_mudou, 'recentes': recentes, 'segurado': segurado, 'fav-cheio': fav_cheio, 'tema': tema, 'volta': volta, 'janelas': janelas, 'sobre': sobre, 'troca': troca, 'retorno': retorno, 'som': som, 'explica': explica, 'oculta': oculta, 'terminal': terminal}
+         'fav-mudou': fav_mudou, 'recentes': recentes, 'segurado': segurado, 'fav-cheio': fav_cheio, 'tema': tema, 'volta': volta, 'janelas': janelas, 'sobre': sobre, 'troca': troca, 'retorno': retorno, 'som': som, 'explica': explica, 'oculta': oculta, 'terminal': terminal, 'ficha': lambda: ficha('completo'), 'ficha-fat16': lambda: ficha('fat16'), 'ficha-trechos': lambda: ficha('trechos'), 'ficha-jogo': ficha_jogo, 'ficha-outros': ficha_outros}
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == '--um': CASOS[sys.argv[2]](); sys.exit()
     if not os.path.exists(NV): sys.exit('rode make ou make patch antes')

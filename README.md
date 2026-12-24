@@ -45,6 +45,7 @@ As imagens foram feitas no simulador do projeto, com arquivos de teste no lugar 
 | Tema do menu (com o visual antigo, Noite), menu em português, tela *Como usar* | ✅ | ✅ |
 | Primeira tela sem a pasta `MEGA`, o nome do cartão e itens ocultos (1.1) | ✅ | ✅ |
 | Temas MEGA X7 PLUS, Hedgehog e Kombat, sons, voltar à pasta do jogo | ✅ | ✅ |
+| Ficha do jogo (1.2) | ✅ | ainda não |
 | Explicação das opções no rodapé | ✅ | ainda não |
 
 O site é testado no Chrome com um cartão simulado, e já instalou o menu em um microSD de verdade.
@@ -55,7 +56,7 @@ O site é testado no Chrome com um cartão simulado, e já instalou o menu em um
 |---|---|---|
 | Cima / baixo | escolhe | rola rápido |
 | Esquerda / direita | muda a página | |
-| **A** | abre a pasta ou o jogo | marca ou tira dos favoritos |
+| **A** | abre a pasta; em um jogo, mostra as opções: abrir, só carregar e ficha | marca ou tira dos favoritos |
 | **B** | volta | mostra os favoritos |
 | **C** | menu principal | busca em todo o cartão |
 | **START** | abre o último jogo | jogos recentes |
@@ -67,7 +68,7 @@ Na busca: **A** digita, **B** apaga (ou sai, se não houver letras), **C** põe 
 O jeito mais fácil: **[ftbraian.github.io/MegaX7Plus](https://ftbraian.github.io/MegaX7Plus/)**. Depois de abrir o cartão, são três passos, e você pode pular os que não quiser:
 
 - **Menu:** instalar, atualizar quando sair uma versão nova, trocar de versão ou voltar ao original.
-- **Capas:** buscar as que faltam, trocar a de um jogo ou usar uma imagem sua.
+- **Capas e fichas:** buscar as que faltam, trocar a de um jogo ou usar uma imagem sua.
 - **Temas e sons:** escolher o tema e ligar ou desligar os sons.
 
 Favoritos e saves são mantidos. Os arquivos do cartão não saem do seu computador. Dúvidas? Veja as [perguntas frequentes](https://ftbraian.github.io/MegaX7Plus/ajuda/).
@@ -109,6 +110,14 @@ python3 tools/capas.py PASTA_DAS_IMAGENS data/COVERS.DAT
 Rode o `montar.py` de novo e copie `dist/MEGA/COVERS.DAT` para o cartão. Se rodar o `capas.py` outra vez, as imagens novas se juntam às que já existem. O limite é de 7168 capas.
 
 O projeto [libretro-thumbnails](https://github.com/libretro-thumbnails) reúne capas na pasta `Named_Boxarts` de cada console: [Mega Drive](https://github.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis), [Master System](https://github.com/libretro-thumbnails/Sega_-_Master_System_-_Mark_III) e [32X](https://github.com/libretro-thumbnails/Sega_-_32X).
+
+## Ficha do jogo
+
+Aperte **A** em um jogo e escolha **Ficha do jogo**: aparecem uma foto da tela, o nome completo, o ano, o gênero, o número de jogadores, a produtora e a editora. O que a fonte não informa fica de fora. As fichas são criadas pelo site, no passo **2. Capas**, e ficam em `MEGA/FICHAS.DAT`.
+
+![Ficha do jogo](docs/img/ficha.png)
+
+Os dados vêm do [libretro-database](https://github.com/libretro/libretro-database), licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br); `docs/site/fichas.json` é uma adaptação deles, com gêneros traduzidos e lacunas preenchidas com os dados de outra região do mesmo jogo, sob a mesma licença. As fotos vêm da pasta `Named_Snaps` do libretro-thumbnails.
 
 ## Limitações
 - O nome na lista mostra 20 letras; o nome completo fica no rodapé.

@@ -43,7 +43,7 @@ def kmeans(px, k, seed=None, it=10):
             if m.any(): c[i] = px[m].mean(0)
     return c
 
-def encode(im):
+def encode(im, W=W, H=H, fit=fit):
     a = np.asarray(fit(im)).astype(float) / 36.43                          # 0..7
     t = a.reshape(H, 8, W, 8, 3).transpose(0, 2, 1, 3, 4).reshape(W * H, 64, 3)
     mean = t.mean(1); order = np.argsort(mean @ np.array([1, .3, -1.]))    # separa blocos quentes e frios

@@ -65,8 +65,8 @@ static u32 checksum(void){
 #define TAIL 1024
 #define TAB ((u8*)0xA4C08)                  /* letra -> letra simplificada, 0 = ignorar, 1 = ponto */
 static u16 nd;
+static const char ext3[][3]={"BIN","SMS","GEN","32X","MD ","SMD","SG "};       /* extensoes de jogos */
 static u16 parse(u32 lba,u16 n,u16 root){
-    static const char ext3[][3]={"BIN","SMS","GEN","32X","MD ","SMD","SG "};
     const u8*e=BUF+TAIL,*l; const u8*tab=TAB; u16 i,k; u8*o,*dot; u8 a,t;
     for(i=0;i<n;i++,e+=32){
         if(!e[0]) return 1;

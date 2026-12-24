@@ -3,6 +3,7 @@ modos: completo (capas), original (sistema original), semcapas, trechos (COVERS.
 cheio (todos os jogos do pacote, com arquivos minimos), fat16"""
 import os, random, shutil, subprocess as sp, tempfile
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FICHA = ['1992', 'Ação', 'até 2', 'Estúdio de Teste', 'Sega']
 def sh(*a): sp.run(a, check=True, stdout=sp.DEVNULL)
 def mkfs():
     for n in ('mkfs.fat', 'mkfs.vfat'):
@@ -36,6 +37,12 @@ def criar(out, modo):
             it = capas.unpack(cov); quero = [capas.fnv(os.path.splitext(n)[0]) for n in b('/01 USA', 'CDEG', 40)]
             cov = tmp + '/c.dat'; capas.pack({h: it[h] for h in list(it)[:40] + [q for q in quero if q in it]}, cov)
         if modo in ('completo', 'trechos', 'cheio', 'fat16'): sh('mcopy', '-i', out, cov, '::MEGA/COVERS.DAT')
+        if modo in ('completo', 'trechos', 'fat16'):   # fichas de mentira: uma sim, uma sem foto, uma sem alguns dados, uma sem ficha
+            import sys; sys.path.insert(0, R + '/tools'); import capas, fichas; from PIL import Image
+            g = Image.radial_gradient('L'); im = Image.merge('RGB', (g, g.rotate(90), Image.linear_gradient('L'))); foto = fichas.ficha(im, FICHA); it = {}
+            for i, n in enumerate(sorted(b('/01 USA', 'CDEG', 100))):
+                if i % 4 < 3: it[capas.fnv(os.path.splitext(n)[0])] = [foto, fichas.ficha(None, FICHA), foto[:344] + fichas.ficha(None, ['', FICHA[1], '', '', FICHA[4]])[344:]][i % 4]
+            fichas.pack(it, tmp + '/f.dat'); sh('mcopy', '-i', out, tmp + '/f.dat', '::MEGA/FICHAS.DAT')
         if modo == 'cheio':
             raiz = tmp + '/r'; topo = set()
             for p in nomes:
@@ -47,4 +54,5 @@ def criar(out, modo):
             ps = []
             for n in fs: ps.append(tmp + '/' + n); open(ps[-1], 'wb').write(rom(n))
             sh('mcopy', '-i', out, *ps, '::' + dst + '/')
+        if modo == 'semcapas': open(tmp + '/Leia isto.txt', 'w').write('LEIA' * 200); sh('mcopy', '-i', out, tmp + '/Leia isto.txt', '::32X/')
     finally: shutil.rmtree(tmp)

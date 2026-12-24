@@ -1,14 +1,16 @@
-"""Gera os dados do site (docs/site). Uso: site.py menu [--refazer] | capas
+"""Gera os dados do site (docs/site). Uso: site.py menu [--refazer] | capas | fichas
 
 menu   docs/site/versoes/X.json e docs/site/versoes.json, para a versao mais nova de VERSOES. Uma versao ja gerada so muda com
        --refazer: depois de publicada, crie outra. Cada arquivo diz o que muda entre original/MEGAOS.bin e dist/MEGA/MEGAOS.bin. So entram bytes nossos; os que
        vem da fonte do fabricante (letras com acento) viram copias a partir do arquivo de quem usa o site.
-capas  docs/site/capas.json: nomes e tamanhos das capas do libretro-thumbnails (nenhuma imagem)."""
-import base64, hashlib, json, os, subprocess, sys, urllib.parse, urllib.request
+capas  docs/site/capas.json: nomes e tamanhos das capas do libretro-thumbnails (nenhuma imagem).
+fichas docs/site/fichas.json: dados dos jogos (libretro-database, CC BY-SA 4.0) e nomes das fotos de tela (libretro-thumbnails)."""
+import base64, collections, hashlib, json, os, re, subprocess, sys, unicodedata, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S = R + '/docs/site/'
 # a mais nova primeiro. Para lancar outra, acrescente uma linha no topo, rode make e make site, e crie a Release vX no GitHub
 VERSOES = [
+    {'versao': '1.2', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'novidades': ['Ficha do jogo: foto, ano, gênero, jogadores e produtora. Aperte A em um jogo e escolha Ficha do jogo']},
     {'versao': '1.1', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'novidades': ['A primeira tela mostra só os seus jogos: a pasta MEGA, o nome do cartão e itens ocultos não aparecem mais na lista']},
     {'versao': '1.0', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'novidades': ['Capas dos jogos ao lado da lista', 'Busca em todo o cartão', 'Favoritos e jogados recentemente',
         'Temas MEGA X7 PLUS, Hedgehog e Kombat, com sons no menu', 'Menu em português, com explicação das opções', 'Ao sair de um jogo, volta para a mesma pasta']},
@@ -70,4 +72,41 @@ def capas():
             if a in real: itens.append([n[:-4], real[a] // 1024 + 1, a[:-4]])
         out[k] = {'repo': r, 'commit': c, 'itens': sorted(itens)}; print(k, len(itens), 'capas,', len(links), 'atalhos')
     json.dump(out, open(S + 'capas.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('capas.json:', os.path.getsize(S + 'capas.json'), 'bytes')
-{'menu': menu, 'capas': capas}[sys.argv[1]]()
+GENEROS = {'Action': 'Ação', 'Sports': 'Esportes', 'Platform': 'Plataforma', 'Role-playing (RPG)': 'RPG', 'Racing': 'Corrida', 'Shooter': 'Tiro', "Shoot'em Up": 'Navinha', 'Strategy': 'Estratégia',
+    'Adventure': 'Aventura', 'Fighting': 'Luta', "Beat'em Up": 'Briga de rua', "Beat 'em up": 'Briga de rua', 'Puzzle': 'Quebra-cabeça', 'Simulation': 'Simulação', 'Board': 'Tabuleiro', 'Compilation': 'Coletânea',
+    'Educational': 'Educativo', 'Pinball': 'Pinball', 'Various': 'Variado', 'Lightgun Shooter': 'Tiro com pistola', 'Gambling': 'Cassino', 'Hunting and Fishing': 'Caça e pesca', 'Quiz': 'Perguntas', 'Music / Dancing': 'Música e dança', 'Casual Game': 'Casual'}
+def curto(s):      # cabe na tela: 28 letras, cortando em um espaco
+    s = ' '.join(re.sub(r'\?{2,}', '', s).split()); s = 'Sega' if s == 'SEGA' else s; return s if len(s) <= 28 else s[:29].rsplit(' ', 1)[0].rstrip(' /,&-')
+def fichas():
+    REPO = 'libretro/libretro-database'; c = subprocess.check_output(['git', 'ls-remote', 'https://github.com/' + REPO, 'HEAD'], text=True).split()[0]
+    fixo = json.load(open(S + 'capas.json', encoding='utf-8')); textos = {}; out = {'commit': c, 'textos': textos, 'sistemas': {}}     # fotos do mesmo commit das capas
+    limpa = lambda s: ''.join(x for x in unicodedata.normalize('NFC', s).lower().replace('&', '_') if x.isalnum()); titulo = lambda s: limpa(re.split(r'\s*[(\[]', s)[0])
+    ref = lambda s: textos.setdefault(s, len(textos)) if s else -1
+    for k, nome in (('md', 'Sega - Mega Drive - Genesis'), ('sms', 'Sega - Master System - Mark III'), ('32x', 'Sega - 32X')):
+        jogos = collections.defaultdict(lambda: [None] * 6)
+        for i, (pasta, campo) in enumerate((('releaseyear', 'releaseyear'), ('genre', 'genre'), ('maxusers', 'users'), ('developer', 'developer'), ('publisher', 'publisher'))):
+            t = baixa('https://raw.githubusercontent.com/%s/%s/metadat/%s/%s.dat' % (REPO, c, pasta, urllib.parse.quote(nome))).decode()
+            for b in re.split(r'\ngame \(', t)[1:]:
+                j = re.search(r'(?:comment|name) "([^"]+)"', b); v = re.search(campo + r' (?:"([^"]*)"|(\S+))', b)
+                if not j or not v: continue
+                v = v[1] or v[2]; v = [lambda: v if re.fullmatch(r'(19|20)\d\d', v) else None, lambda: GENEROS[v], lambda: v if v == '1' else 'até ' + v, lambda: curto(v), lambda: curto(v)][i]()
+                if v: jogos[j[1]][i] = v
+        r = fixo[k]; a = json.loads(baixa('https://api.github.com/repos/libretro-thumbnails/%s/git/trees/%s?recursive=1' % (r['repo'], r['commit']))); assert not a['truncated']
+        P = 'Named_Snaps/'; kb = {}
+        for x in a['tree']:
+            if x['path'].startswith(P) and x['path'].endswith('.png') and x['mode'] != '120000' and x['size'] >= 300: n = x['path'][len(P):-4]; kb[n] = x['size'] // 1024 + 1; jogos[n][5] = n
+        porchave = collections.defaultdict(list); grupos = collections.defaultdict(list)
+        for n, v in jogos.items(): porchave[limpa(n)].append(v); grupos[titulo(n)].append(v)
+        itens = []
+        for n in sorted(jogos):      # o que falta vem do mesmo jogo em outra regiao: o valor mais comum e, no empate, o menor
+            v = []
+            for i in range(6):
+                x = jogos[n][i] or next((w[i] for w in porchave[limpa(n)] if w[i]), None)
+                if not x and titulo(n):
+                    q = collections.Counter(w[i] for w in grupos[titulo(n)] if w[i]); x = min(q, key=lambda y: (-q[y], len(y), y)) if q else None
+                v.append(x)
+            itens.append([n, *map(ref, v[:5])] + ([kb[v[5]]] if v[5] else []) + ([v[5]] if v[5] and v[5] != n else []))
+        out['sistemas'][k] = {'repo': r['repo'], 'commit': r['commit'], 'itens': itens}; print(k, len(itens), 'fichas,', sum(len(x) > 6 for x in itens), 'com foto')
+    out['textos'] = list(textos)
+    json.dump(out, open(S + 'fichas.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('fichas.json:', os.path.getsize(S + 'fichas.json'), 'bytes')
+{'menu': menu, 'capas': capas, 'fichas': fichas}[sys.argv[1]]()

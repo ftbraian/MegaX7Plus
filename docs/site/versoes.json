@@ -4,6 +4,20 @@
  "shaBase": "c4dee7d85d3960520f6406fa1bee92863b20debeb80eae2154826388a08fe825",
  "versoes": [
   {
+   "versao": "1.2",
+   "data": "2026-12-24",
+   "temas": [
+    "MEGA X7 PLUS",
+    "Hedgehog",
+    "Kombat"
+   ],
+   "fichas": true,
+   "novidades": [
+    "Ficha do jogo: foto, ano, gênero, jogadores e produtora. Aperte A em um jogo e escolha Ficha do jogo"
+   ],
+   "sha": "42a9d3c3c9ef99f6f20765bc6ff849f035e3bfcbd903929eb4ea50201be17055"
+  },
+  {
    "versao": "1.1",
    "data": "2026-12-24",
    "temas": [

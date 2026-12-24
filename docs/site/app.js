@@ -1,10 +1,10 @@
-import { sha, jogo, Acervo, lerCapas, gravarCapas, desenhar, identificar, montar, favoritosVazios, lerPreferencias, mudarPreferencias, MAX_CAPAS } from './nucleo.js';
+import { sha, jogo, Acervo, acervoFichas, montarFicha, lerCapas, gravarCapas, desenhar, identificar, montar, favoritosVazios, lerPreferencias, mudarPreferencias, MAX_CAPAS } from './nucleo.js';
 const $ = id => document.getElementById(id), num = n => n.toLocaleString('pt-BR'), GRAVA = 'showDirectoryPicker' in window, BAK = 'MEGAOS-original.bak';
 const plural = (n, um, varios) => `${num(n)} ${n === 1 ? um : varios}`;
 const dados = n => fetch(`site/${n}.json`).then(r => { if (!r.ok) throw new Error('Não consegui carregar os dados do site. Recarregue a página.'); return r.json(); });
-let infoP, acervoP, info, acervo;
+let infoP, acervoP, info, acervo, dadosFichas;
 let cartao = null;        // { arquivos: Map nome minusculo -> {nome, ler()}, pasta?, jogos }
-let original = null, estado = null, prefs = null, capas = new Map(), mudancas = 0, ocupado = false, parou = false, tela = 'entrada';
+let original = null, estado = null, prefs = null, capas = new Map(), fichas = new Map(), mudancas = 0, ocupado = false, parou = false, tela = 'entrada';
 const baixar = new Map();  // arquivos prontos quando o navegador nao grava no cartao
 const nova = () => info.versoes[0], nosso = () => estado?.tipo === 'nosso', emDia = () => estado?.v === nova(), data = d => d.split('-').reverse().join('/');
 
@@ -36,7 +36,7 @@ document.querySelectorAll('#abas button').forEach(b => { b.onclick = () => naveg
 // barra de baixo: um caminho so. O vermelho fica em Avancar quando nao ha outra coisa a fazer na tela
 function passo() {
   const i = PASSOS.indexOf(tela); $('passo').hidden = i < 0 || i === 3 || !cartao; if ($('passo').hidden) return;
-  const resta = tela === 'menu' ? !emDia() : tela === 'capas' && faltam().length > 0 && !mudancas;
+  const resta = tela === 'menu' ? !emDia() : tela === 'capas' && faltam().length + semFicha().length > 0 && !mudancas;
   $('voltar').hidden = i !== 1 && i !== 2; $('trocar-cartao').hidden = i !== 0; $('avancar').hidden = !nosso(); $('avancar').className = resta ? 'botao leve' : 'botao';
   $('avancar').textContent = tela === 'temas' ? (mudancas ? 'Gravar e terminar' : 'Terminei') : mudancas ? 'Gravar e avançar' : tela === 'menu' && !emDia() ? 'Avançar sem atualizar' : 'Avançar';
   $('passo-texto').textContent = mudancas ? plural(mudancas, 'capa trocada, ainda não gravada', 'capas trocadas, ainda não gravadas') : '';
@@ -83,14 +83,15 @@ async function abrir(ler) {
   ocupar(true); avisar('aviso-cartao'); avisar('erro'); $('feito').hidden = true; $('copia').checked = false; if (tela !== 'entrada') { cartao = null; tela = 'entrada'; $('entrada').hidden = false; $('cartao').hidden = true; }
   cartao = original = estado = prefs = null; mudancas = 0; baixar.clear(); let destino = 'entrada', problema = '';
   try {
-    [info, acervo] = await Promise.all([carregarInfo(), acervoP ??= dados('capas').then(d => new Acervo(d))]);
+    [info, [acervo, dadosFichas]] = await Promise.all([carregarInfo(), acervoP ??= Promise.all([dados('capas').then(d => new Acervo(d)), dados('fichas').then(acervoFichas)])]);
     const c = await ler();
     if (!c.arquivos.has('megaos.bin')) throw new Error('Não achei MEGA/MEGAOS.bin. Abra o microSD inteiro do Mega X7, e não uma pasta dentro dele.');
     const vistos = new Map(); for (const j of c.jogos) if (!vistos.has(j.chave)) vistos.set(j.chave, j);
     c.total = c.jogos.length; c.jogos = [...vistos.values()].sort((a, b) => a.nome.localeCompare(b.nome));
-    for (const j of c.jogos) { const a = acervo.achar(j); j.achada = a?.capa; j.como = a?.como; }
-    capas = new Map();
+    for (const j of c.jogos) { const a = acervo.achar(j); j.achada = a?.capa; j.como = a?.como; j.ficha = dadosFichas.achar(j)?.capa; }
+    capas = new Map(); fichas = new Map();
     if (c.arquivos.has('covers.dat')) try { capas = lerCapas(await c.arquivos.get('covers.dat').ler()); } catch (e) { problema = e.message + ' Ele será substituído quando você gravar capas.'; }
+    if (c.arquivos.has('fichas.dat')) try { fichas = lerCapas(await c.arquivos.get('fichas.dat').ler(), 'FICHAS.DAT'); } catch (e) { problema = `${problema} ${e.message} Ele será refeito quando você buscar as fichas.`.trim(); }
     cartao = c; $('qual').textContent = `${c.nome ? `Cartão ${c.nome}, ` : ''}${plural(c.total, 'jogo', 'jogos')}`; await conferirMenu(); await lerPrefs(); $('filtro').value = ''; $('quais').value = 'todos'; limite = 60; destino = 'menu';
   } catch (e) { acervoP = cartao = estado = null; avisar('aviso-cartao', explicar(e), true); }
   modo(); ocupar(false); ir(destino); avisar('erro', problema, true);
@@ -198,24 +199,28 @@ function converter(pedido) {
   return new Promise(r => { espera.set(id, r); w.postMessage({ id, ...pedido }); });
 }
 const faltam = () => !cartao ? [] : cartao.jogos.filter(j => j.achada && !j.tirada && !capas.has(j.chave));
+// fichas: so para um menu que saiba mostra-las
+const semFicha = () => !cartao || !estado?.v?.fichas ? [] : cartao.jogos.filter(j => j.ficha && !fichas.has(j.chave));
 function verCapas() {
-  const f = faltam(), total = cartao.jogos.length, sem = cartao.jogos.filter(j => !capas.has(j.chave)).length, fora = sem - f.length;
-  const mb = [...new Map(f.map(j => [j.achada.url, j.achada.kb])).values()].reduce((a, b) => a + b, 0) / 1024;
+  const f = faltam(), g = semFicha(), falta = [f.length && plural(f.length, 'capa', 'capas'), g.length && plural(g.length, 'ficha', 'fichas')].filter(Boolean).join(' e '), total = cartao.jogos.length, sem = cartao.jogos.filter(j => !capas.has(j.chave)).length, fora = sem - f.length;
+  const mb = [...new Map([...f.map(j => j.achada), ...g.map(j => j.ficha)].filter(a => a.url).map(a => [a.url, a.kb])).values()].reduce((a, b) => a + b, 0) / 1024;
   const [titulo, texto] = !total ? ['Não há jogos neste cartão', 'Copie seus jogos para o cartão e volte aqui para buscar as capas.']
-    : f.length ? [sem === total ? 'Buscar as capas dos jogos' : `${plural(sem, 'jogo está', 'jogos estão')} sem capa`,
-      `Achei ${plural(f.length, 'capa', 'capas')} em um acervo público, cerca de ${num(Math.max(1, Math.round(mb)))} MB. ${cartao.pasta ? 'Elas vão direto para o cartão.' : 'Você baixa o arquivo pronto no fim.'}${fora ? ` ${plural(fora, 'jogo não foi encontrado', 'jogos não foram encontrados')}; dá para escolher a capa à mão, na lista.` : ''}`]
+    : falta ? [!f.length ? 'Buscar as fichas dos jogos' : sem === total ? `Buscar as capas${g.length ? ' e as fichas' : ''} dos jogos` : `${plural(sem, 'jogo está', 'jogos estão')} sem capa`,
+      `${g.length ? 'A ficha traz foto, ano, gênero, jogadores e produtora. ' : ''}Achei ${falta} em um acervo público, cerca de ${num(Math.max(1, Math.round(mb)))} MB. ${cartao.pasta ? 'Elas vão direto para o cartão.' : 'Você baixa o arquivo pronto no fim.'}${fora ? ` ${plural(fora, 'jogo não foi encontrado', 'jogos não foram encontrados')}; dá para escolher a capa à mão, na lista.` : ''}`]
     : fora ? [`${plural(total - sem, 'jogo com capa', 'jogos com capa')}`, `${plural(fora, 'jogo não está', 'jogos não estão')} no acervo com o nome que têm no cartão. Se quiser, escolha a capa à mão, na lista.`]
     : ['Todos os jogos têm capa', 'Se quiser, troque alguma na lista.'];
   $('capas-titulo').textContent = titulo; $('capas-texto').textContent = texto;
-  $('buscar').hidden = !f.length; $('buscar').textContent = `Buscar ${plural(f.length, 'capa', 'capas')}`;
+  $('buscar').hidden = !falta; $('buscar').textContent = `Buscar ${falta}`;
   $('lista').hidden = !total; passo(); grade();
 }
 $('buscar').onclick = async () => {
-  const grupos = new Map(); for (const j of faltam()) grupos.has(j.achada.url) ? grupos.get(j.achada.url).push(j) : grupos.set(j.achada.url, [j]);
-  const fila = [...grupos]; $('feito').hidden = true; if (new Set([...capas.keys(), ...faltam().map(j => j.chave)]).size > MAX_CAPAS) return avisar('erro', `O menu aceita no máximo ${num(MAX_CAPAS)} capas, e este cartão passaria disso.`, true);
+  const grupos = new Map(), por = (a, j) => grupos.has(a.url) ? grupos.get(a.url).push(j) : grupos.set(a.url, [j]);
+  for (const j of faltam()) por(j.achada, j);
+  const comFicha = semFicha(), fotos = new Set(comFicha.map(j => j.ficha.url)); for (const j of comFicha) if (j.ficha.url) por(j.ficha, j);
+  const fila = [...grupos]; $('feito').hidden = true; if (new Set([...capas.keys(), ...faltam().map(j => j.chave)]).size > MAX_CAPAS || new Set([...fichas.keys(), ...comFicha.map(j => j.chave)]).size > MAX_CAPAS) return avisar('erro', `O menu aceita no máximo ${num(MAX_CAPAS)} capas, e este cartão passaria disso.`, true);
   ocupar(true); parou = false; $('parar').hidden = false; $('parar').disabled = false; $('andamento').hidden = false; avisar('erro'); $('buscar').hidden = $('lista').hidden = true;
-  $('capas-titulo').textContent = 'Buscando as capas'; $('capas-texto').textContent = 'Deixe esta página aberta e não retire o cartão.';
-  let feitas = 0, falhas = 0, seguidas = 0, livre = 0; const total = fila.length, ini = Date.now(), dorme = ms => new Promise(r => setTimeout(r, ms));
+  $('capas-titulo').textContent = comFicha.length ? fila.length > fotos.size ? 'Buscando as capas e as fichas' : 'Buscando as fichas' : 'Buscando as capas'; $('capas-texto').textContent = 'Deixe esta página aberta e não retire o cartão.';
+  let feitas = 0, novasCapas = 0, falhas = 0, seguidas = 0, livre = 0; const total = fila.length, ini = Date.now(), dorme = ms => new Promise(r => setTimeout(r, ms));
   const mostrar = () => {
     const n = feitas + falhas, s = (Date.now() - ini) / 1000, r = n > 20 ? Math.ceil(s / n * (total - n) / 60) : 0, pausa = Math.ceil((livre - Date.now()) / 1000);
     $('barra').value = n / total; $('andamento-texto').textContent = pausa > 0 ? `O acervo pediu uma pausa. Continuo em ${pausa} s; o que já baixei está guardado.` : `${num(n)} de ${num(total)} imagens${r ? `, faltam uns ${r} min` : ''}${falhas ? `; ${plural(falhas, 'falhou', 'falharam')}` : ''}`;
@@ -224,23 +229,28 @@ $('buscar').onclick = async () => {
   async function linha() {
     while (fila.length && !parou) {
       if (Date.now() < livre) { await dorme(500); continue; }
-      const [url, js] = fila.shift(), r = await converter({ url });
+      const [url, js] = fila.shift(), foto = fotos.has(url), r = await converter({ url, foto });
       if (r.limite) { fila.unshift([url, js]); livre = Math.max(livre, Date.now() + Math.min(r.limite, 900) * 1000); continue; }
-      if (r.capa) { feitas++; seguidas = 0; for (const j of js) capas.set(j.chave, r.capa); }
+      if (r.capa) { feitas++; seguidas = 0; if (!foto) novasCapas++; for (const j of js) foto ? fichas.set(j.chave, montarFicha(r.capa, j.ficha.textos)) : capas.set(j.chave, r.capa); }
       else { falhas++; if (++seguidas >= 12) parou = true; }
       mostrar();
     }
   }
   try { await Promise.all(Array.from({ length: TRAB * 2 }, linha)); }
   finally { clearInterval(relogio); $('parar').hidden = true; }
-  const ok = !feitas || await gravarTudo();
+  let soTexto = 0; for (const j of comFicha) if (!j.ficha.url) { fichas.set(j.chave, montarFicha(null, j.ficha.textos)); soTexto++; }
+  const novas = comFicha.some(j => fichas.has(j.chave)), ok = (!novasCapas || await gravarTudo()) && (!novas || await gravarFichas());
   ocupar(false); $('andamento').hidden = true;
-  if (ok && feitas) feito(`${plural(feitas, 'imagem baixada', 'imagens baixadas')} e ${cartao.pasta ? 'gravadas no cartão' : 'prontas para baixar no fim'}.`);
+  if (ok && feitas + soTexto) feito(`${feitas ? plural(feitas, 'imagem baixada', 'imagens baixadas') : plural(soTexto, 'ficha feita', 'fichas feitas')} e ${cartao.pasta ? 'gravadas no cartão' : 'prontas para baixar no fim'}.`);
   verCapas(); $('capas-titulo').focus({ preventScroll: true }); scrollTo(0, 0);
   if (ok && seguidas >= 12) avisar('erro', 'Não consegui baixar várias imagens seguidas. Confira a internet e busque de novo: o que já veio está guardado.', true);
   else if (ok && falhas) avisar('erro', `${plural(falhas, 'imagem não pôde ser baixada', 'imagens não puderam ser baixadas')}. Você pode tentar de novo.`, true);
 };
 $('parar').onclick = () => { parou = true; $('parar').disabled = true; };
+async function gravarFichas() {
+  andar(cartao.pasta ? 'Gravando as fichas. Não retire o cartão...' : 'Preparando o arquivo de fichas...');
+  try { await entregar('FICHAS.DAT', gravarCapas(fichas, 'FICHAS.DAT')); return true; } catch (e) { avisar('erro', explicar(e), true); return false; } finally { andar(); }
+}
 async function gravarTudo() {        // true se gravou
   andar(cartao.pasta ? 'Gravando as capas. Não retire o cartão...' : 'Preparando o arquivo de capas...'); avisar('erro');
   try { await entregar('COVERS.DAT', gravarCapas(capas)); mudancas = 0; return true; }

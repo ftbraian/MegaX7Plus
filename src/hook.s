@@ -1,5 +1,5 @@
     .section .text.start,"ax"
-    .globl draw_stub, idle_stub, held_stub, launch_stub, about_stub, theme_stub, root_stub, vint_stub, opt_stub, back_stub
+    .globl draw_stub, idle_stub, held_stub, launch_stub, about_stub, theme_stub, root_stub, vint_stub, opt_stub, back_stub, opcoes_stub, ficha_stub
 /* 0x34000: chamado no fim do desenho da lista (a4 = linha escolhida) */
 draw_stub:
     move.l %a4,-(%sp)
@@ -61,6 +61,27 @@ opt_stub:
     addq.l #4,%sp
     moveq #0,%d2
     rts
+    .org 0xB0
+/* 0x340B0: janela do arquivo (a2 = linha escolhida), textos das opcoes */
+opcoes_stub:
+    move.l %a2,-(%sp)
+    jsr opcoes_c
+    addq.l #4,%sp
+    move.l %d0,-10(%fp)
+    clr.b %d3
+    rts
+    .org 0xD0
+/* 0x340D0: terceira opcao da janela: ficha do jogo; nos outros arquivos, ver em hexa */
+ficha_stub:
+    move.l 4(%sp),-(%sp)
+    jsr ficha_c
+    addq.l #4,%sp
+    tst.l %d0
+    beq.s 1f
+    addq.l #8,%sp                  /* o endereco de volta e a linha */
+    move.l %d0,%a0
+    jmp (%a0)
+1:  jmp 0x2b824
 /* o gcc troca copias por esta funcao: memcpy(destino, origem, n) */
     .globl memcpy
     .text

@@ -58,6 +58,8 @@ P(0x31f90, '4eb9000255a0', '4eb900034080')                     # abrir a pasta i
 P(0x3219e, '4eb9000255a0', '4eb900034088')                     # voltar para a pasta de cima -> back_stub
 P(0x2c4c2, '4eb90002dd10', '4eb900034090')                     # fim da rotina de video -> vint_stub
 P(0x2cd2a, '3439000f3e22', '4eb9000340a0')                     # opcoes desenhadas, antes de esperar o botao -> opt_stub
+P(0x2bab4, '42032d7c000339e4fff6', '4eb9000340b0' + NOP * 2)     # janela do arquivo, textos das opcoes -> opcoes_stub
+P(0x2bb9a, '4eb90002b824', '4eb9000340d0')                     # terceira opcao -> ficha_stub
 h = open(sys.argv[1], 'rb').read()
 TEMAS = 0x38800; assert len(h) <= TEMAS - 0x34000 and not any(d[0x34000:0x3F000]), 'hook maior que 18 KB invade os temas'
 d[0x34000:0x34000 + len(h)] = h

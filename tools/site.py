@@ -18,9 +18,9 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 def menu():
     from textos import ACENTOS, letra
     o, n = (open(R + p, 'rb').read() for p in ('/original/MEGAOS.bin', '/dist/MEGA/MEGAOS.bin')); assert len(o) == len(n)
-    h = open(R + '/src/hook.prebuilt.bin', 'rb').read(); assert n[0x34000:0x34000 + len(h)] == h and not any(n[0x34000 + len(h):0x38000]), 'src/hook.prebuilt.bin, usado por montar.py, nao e o deste menu: rode make'
+    h = open(R + '/src/hook.prebuilt.bin', 'rb').read(); assert n[0x34000:0x34000 + len(h)] == h and not any(n[0x34000 + len(h):0x38800]), 'src/hook.prebuilt.bin, usado por montar.py, nao e o deste menu: rode make'
     base = dict(zip('áàâãéêíóôõúç', 'aaaaeeiooouc')); copias = []; feito = set()
-    ini = 0x38000 + 4 + 4 * int.from_bytes(n[0x38000:0x38002], 'big')
+    ini = 0x38800 + 4 + 4 * int.from_bytes(n[0x38800:0x38802], 'big')
     for i, c in enumerate(ACENTOS):
         g = letra(c, o); b = base[c.lower()]; b = b.upper() if c.isupper() else b; src = 0x20690 + (ord(b) - 32) * 32
         assert n[ini + i * 32:ini + i * 32 + 32] == g, c

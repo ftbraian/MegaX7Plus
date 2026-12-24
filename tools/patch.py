@@ -59,12 +59,12 @@ P(0x3219e, '4eb9000255a0', '4eb900034088')                     # voltar para a p
 P(0x2c4c2, '4eb90002dd10', '4eb900034090')                     # fim da rotina de video -> vint_stub
 P(0x2cd2a, '3439000f3e22', '4eb9000340a0')                     # opcoes desenhadas, antes de esperar o botao -> opt_stub
 h = open(sys.argv[1], 'rb').read()
-assert len(h) <= 0x4000 and not any(d[0x34000:0x3F000]), 'hook maior que 16 KB invade os temas em 0x38000'
+TEMAS = 0x38800; assert len(h) <= TEMAS - 0x34000 and not any(d[0x34000:0x3F000]), 'hook maior que 18 KB invade os temas'
 d[0x34000:0x34000 + len(h)] = h
 t = bytearray(open(R + '/src/temas.bin', 'rb').read()); i = 4 + 4 * int.from_bytes(t[:2], 'big')
 t[i:i + 32 * len(ACENTOS)] = b''.join(letra(c, bytes(d)) for c in ACENTOS)
-assert len(t) <= 0x7000 and not any(d[0x38000:0x3F000]), 'temas grandes demais (28 KB) ou area ocupada'
-d[0x38000:0x38000 + len(t)] = t
+assert len(t) <= 0x3F000 - TEMAS and not any(d[TEMAS:0x3F000]), 'temas grandes demais (26 KB) ou area ocupada'
+d[TEMAS:TEMAS + len(t)] = t
 os.makedirs(R + '/dist/MEGA', exist_ok=True)
 open(R + '/dist/MEGA/MEGAOS.bin', 'wb').write(d)
 if os.path.exists(R + '/data/COVERS.DAT'): shutil.copy(R + '/data/COVERS.DAT', R + '/dist/MEGA/COVERS.DAT')
@@ -72,4 +72,4 @@ if os.path.exists(R + '/data/COVERS.DAT'): shutil.copy(R + '/data/COVERS.DAT', R
 open(R + '/dist/MEGA/FAVORITO.DAT', 'wb').write((b'MDFV' + bytes(508)) * 16)
 n = int.from_bytes(open(R + '/data/COVERS.DAT', 'rb').read(8)[6:], 'big') if os.path.exists(R + '/data/COVERS.DAT') else 0
 assert n <= 16384, 'o indice das capas so comporta 16384'
-print('dist/MEGA pronto; hook com', len(h), 'bytes de 16384')
+print('dist/MEGA pronto; hook com', len(h), 'bytes de', TEMAS - 0x34000)

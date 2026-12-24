@@ -4,7 +4,13 @@ import asyncio, functools, hashlib, http.server, os, sys, tempfile, threading
 from playwright.async_api import async_playwright
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, R + '/tools'); import capas
 F = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(); rd = lambda p: open(p, 'rb').read(); sha = lambda b: hashlib.sha256(b).hexdigest()
-OR, NV = rd(R + '/original/MEGAOS.bin'), rd(R + '/dist/MEGA/MEGAOS.bin')
+OR = rd(R + '/original/MEGAOS.bin')
+def publicado(v=None):      # o menu como a receita do site manda, e nao o que esta em desenvolvimento em dist/
+    import base64, json; S = R + '/docs/site/versoes'; v = v or json.load(open(S + '.json'))['versoes'][0]['versao']; r = json.load(open(S + '/%s.json' % v)); t = bytearray(OR)
+    for a, b in r['trechos']: b = base64.b64decode(b); t[a:a + len(b)] = b
+    for d, s, k in r['copias']: t[d:d + k] = OR[s:s + k]
+    assert sha(t) == r['shaNovo']; return bytes(t)
+NV = publicado()
 JOGOS = ['01 USA/Columns (World).bin', '01 USA/Castle of Illusion Starring Mickey Mouse (USA, Europe).bin', '01 USA/sub/Doom (Japan, USA).32x', 'Master/Alex Kidd in Miracle World (USA, Europe).sms', '01 USA/Jogo Inexistente (Brazil).bin', '01 USA/leia.txt']
 BIOS = '01 USA/[BIOS] 32X M68000 (USA).32x'
 class H(http.server.SimpleHTTPRequestHandler):

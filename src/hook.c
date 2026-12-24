@@ -30,7 +30,7 @@ struct ext_s { u32 sec, lba; };
 #define ext ((struct ext_s*)0xA4000)   /* trechos do COVERS.DAT no cartao */
 static u16 next=0;
 static u16 state=0, count=0, idxs=0, shown=0;
-static u16 tmap[W*H];
+#define tmap ((u16*)0xD1100)             /* mapa da capa na tela, W*H; fora do arquivo para poupar espaco. cold() zera */
 
 static u32 hash(const u8*s){
     const u8*p=s,*dot=0; u32 h=0x811C9DC5UL;

@@ -13,8 +13,8 @@ O carregador gravado no cartucho pode diferir da cópia do arquivo; testamos a c
 |---|---|
 | 0x00000-0x203FF | carregador e dados da FPGA. Não mexer |
 | 0x20400-0x33BFF | código e dados do menu |
-| 0x34000-0x37FFF | **nosso hook** |
-| 0x38000-0x3EFFF | **temas** (`src/temas.bin`, até 28 KB), usados ali mesmo |
+| 0x34000-0x387FF | **nosso hook** (até 18 KB) |
+| 0x38800-0x3EFFF | **temas** (`src/temas.bin`, até 26 KB), usados ali mesmo |
 | 0x3F000-0x3FFFF | **textos traduzidos** que não cabem no lugar do original |
 | 0x40000-0x7FFFF | áreas temporárias do sistema (trapaças, áudio etc.). Só navegando, ele usa apenas o primeiro 1 KB |
 | 0x41000-0x7FFFF | **índice da busca**, protegido por soma: se algo escrever ali, é refeito |
@@ -24,6 +24,7 @@ O carregador gravado no cartucho pode diferir da cópia do arquivo; testamos a c
 | 0xA4000-0xA4FFF | **trechos do COVERS.DAT** {setor, LBA}; fila de pastas, tabela de letras e setor da FAT |
 | 0xD0000-0xD0FFF | **favoritos em uso** |
 | 0xD1000 | marca "a memória não foi zerada" (`ALIVE`) |
+| 0xD1100-0xD139F | mapa da capa na tela (`tmap`) |
 | resto de 0x89000-0xEFFFF | livre. O sistema zera 0x80000-0xFFFFF ao ligar **e ao voltar de um jogo**; o que está abaixo continua como estava |
 | 0xF0000-0xFFFFF | variáveis do sistema |
 

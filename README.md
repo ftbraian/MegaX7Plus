@@ -43,6 +43,7 @@ As imagens foram feitas no simulador do projeto, com arquivos de teste no lugar 
 |---|:---:|:---:|
 | Capas, busca, favoritos e recentes | ✅ | ✅ |
 | Tema do menu (com o visual antigo, Noite), menu em português, tela *Como usar* | ✅ | ✅ |
+| Primeira tela sem a pasta `MEGA`, o nome do cartão e itens ocultos (1.1) | ✅ | ainda não |
 | Temas MEGA X7 PLUS, Hedgehog e Kombat, sons, voltar à pasta do jogo, explicação das opções | ✅ | ainda não |
 
 O site foi testado no Chrome com um cartão simulado, ainda não com um microSD de verdade.

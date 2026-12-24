@@ -55,6 +55,7 @@ P(0x32050, '3839000f3e22660a', '4eb900034030' + NOP)            # lista desenhad
 P(0x2d84c, '4eb90002a5d6', '4eb900034040')                     # abrindo um jogo -> launch_stub
 P(0x2bcf4, '4eb90002b5be', '4eb900034050')                     # menu principal > Sobre -> about_stub
 P(0x31f90, '4eb9000255a0', '4eb900034080')                     # abrir a pasta inicial -> root_stub
+P(0x3219e, '4eb9000255a0', '4eb900034088')                     # voltar para a pasta de cima -> back_stub
 P(0x2c4c2, '4eb90002dd10', '4eb900034090')                     # fim da rotina de video -> vint_stub
 P(0x2cd2a, '3439000f3e22', '4eb9000340a0')                     # opcoes desenhadas, antes de esperar o botao -> opt_stub
 h = open(sys.argv[1], 'rb').read()

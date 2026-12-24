@@ -11,7 +11,9 @@ def navegar(so, img, ks):
     from emu import Emu
     e = Emu(so, img); e.frame(150); r = []
     for k in ks:
+        if so == OR and not e.r.r16(0xF000A): e.r.w_block(e.r.r32(0xF01A2), b'\0\3')     # o novo esconde MEGA, a ultima das 4 pastas da raiz
         e.press(k, 4, 40)
+        if so == OR and not e.r.r16(0xF000A): e.r.w_block(e.r.r32(0xF01A2), b'\0\3')
         if e.map != 0x321F: r.append('jogo'); break
         n = e.r.r32(0xF01A2); nome = bytes(e.r.r_block(0xF3E38, 16)).split(b'\0')[0]
         r.append((0 if nome in (b'SAVE',) else e.r.r16(n), e.r.r16(0xF0008), e.r.r16(0xF000A), nome))
@@ -49,7 +51,7 @@ def boot():        # o carregador do proprio arquivo le o MEGAOS.bin inteiro do 
     for _ in range(40):
         e.frame(60)
         if e.sd_reads > 2000: break
-    e.frame(150); assert bytes(e.r.r_block(0x20400, 0x13000)) == full[:0x13000]; assert e.r.r16(e.r.r32(0xF01A2)) == 4, 'a lista nao abriu'
+    e.frame(150); assert bytes(e.r.r_block(0x20400, 0x13000)) == full[:0x13000]; assert e.r.r16(e.r.r32(0xF01A2)) == 3, 'a lista nao abriu'
 def simples(n):    # mesma regra de busca.h: sem extensao, so letras e numeros, sem acento
     acc = 'aaaaaaaceeeeiiiidnooooo.ouuuuypy'; n = os.path.splitext(n)[0].lower()
     return ''.join(c if c.isascii() and c.isalnum() else acc[ord(c) & 31] if ord(c) >= 0xC0 else '' for c in n).replace('.', '')
@@ -238,6 +240,24 @@ def tema():         # o fundo volta inteiro depois de cada tela do menu
     segura_c(e); fundo(e, 99, 0); digitar(e, 'chase'); ver(e); e.frame(60); fundo(e, 0, 23)
     segura(e, 'A'); segura(e, 'B'); e.frame(60); fundo(e, 0, 23); e.press('B', 4, 60); e.press('B', 4, 60); fundo(e, 0, 40)
     a = tela(e, 26); e.frame(300); b = tela(e, 26); assert a != b and 'Favoritos' in a + b, (a, b)
+def oculta():       # raiz sem MEGA, sem o nome do cartao e sem itens ocultos; tambem ao voltar de pasta, de jogo e no cartao so com MEGA
+    def poe(modo, so_mega=False):
+        from emu import Emu
+        e = Emu(NV, sd(modo)); m = e.img; o = next(o for o in range(0, 80 << 20, 512) if m[o:o + 11] == b'MEGA       ')
+        if so_mega: m[o + 32:o + 512] = bytes(480); return e
+        livre = o
+        while m[livre]: livre += 32
+        for n, a in ((b'MEGA X7    ', 8), (b'SYSTEM~1   ', 0x16), (b'OCULTO  BIN', 0x22), (b'MEGA2      ', 0x10)): m[livre:livre + 32] = n + bytes([a]) + bytes(20); livre += 32
+        return e
+    for modo in ('completo', 'fat16'):
+        def raiz():
+            l = e.r.r32(0xF01A2); assert e.r.r16(0xF000A) == 0; s = [tela(e, 3 + y) for y in range(6)]; assert e.r.r16(l) == 4 and s == ['01 USA Games (A-M)', '32X', 'Master Games', 'MEGA2', '', ''], (e.r.r16(l), s)
+        e = poe(modo); e.frame(210); raiz(); assert not e.wrote; e.press('U', 4, 40); raiz(); e.press('D', 4, 40); e.press('A', 4, 60); assert e.r.r16(0xF000A) == 1
+        e.press('B', 4, 60); raiz(); assert e.r.r16(0xF0008) == 0; segura(e, 'B'); e.press('B', 4, 60); raiz(); e.press('A', 4, 60); segura(e, 'A'); assert e.wrote; e.press('B', 4, 60); raiz()     # favoritos seguem funcionando
+        [e.press(k, 4, 60) for k in 'AAA']; espera_jogo(e); e.setmap(0x321F); reinicia(e); assert e.r.r16(0xF000A) == 1; e.press('B', 4, 60); raiz()
+    e = poe('completo', True); e.frame(210); assert e.r.r16(e.r.r32(0xF01A2)) == 1 and tela(e, 3) == 'MEGA'     # nada mais para mostrar: fica como antes
+    for k in 'DUABLRB': e.press(k, 4, 40)
+    e.press('C', 4, 60); assert any('Menu principal' in tela(e, y) for y in range(28))
 def reinicia(e):    # o que acontece ao voltar de um jogo: a memoria abaixo de 0x80000 fica, a de cima e a de video se perdem
     e.vram[:] = bytes(65536); e.cram[:] = [0] * 64; e.c.w_sr(0x2700); e.c.w_pc(0x20400); e.frame(260)
 def volta():        # tema, capas, favoritos e busca voltam; favoritar depois disso grava uma copia valida
@@ -331,7 +351,7 @@ CASOS = {**{'navegar%d' % s: (lambda s=s: igual(s)) for s in range(4)}, 'jogo-md
          'busca': lambda: busca('completo', ['chase', 'ga me', 'c'], 'AD'), 'busca-raiz': lambda: busca('completo', ['chase']), 'busca-trechos': lambda: busca('trechos', ['c', 'de'], 'AD'),
          'busca-fat16': lambda: busca('fat16', ['co', 'alex'], 'AD'), 'busca-cheio': lambda: busca('cheio', ['sonic 2', 'street of rage', 'pokemon', 'a'], 'AD'), 'busca-teclas': busca_teclas, 'busca-jogo': busca_jogo,
          'favoritos': lambda: favoritos('completo'), 'favoritos-fat16': lambda: favoritos('fat16'), 'favoritos-trechos': lambda: favoritos('trechos'), 'fav-energia': fav_energia, 'fav-protege': fav_protege,
-         'fav-mudou': fav_mudou, 'recentes': recentes, 'segurado': segurado, 'fav-cheio': fav_cheio, 'tema': tema, 'volta': volta, 'janelas': janelas, 'sobre': sobre, 'troca': troca, 'retorno': retorno, 'som': som, 'explica': explica}
+         'fav-mudou': fav_mudou, 'recentes': recentes, 'segurado': segurado, 'fav-cheio': fav_cheio, 'tema': tema, 'volta': volta, 'janelas': janelas, 'sobre': sobre, 'troca': troca, 'retorno': retorno, 'som': som, 'explica': explica, 'oculta': oculta}
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == '--um': CASOS[sys.argv[2]](); sys.exit()
     if not os.path.exists(NV): sys.exit('rode make ou make patch antes')

@@ -77,6 +77,7 @@ O espaço 0x000000-0x3FFFFF são 4 janelas de 1 MB sobre 16 MB de PSRAM. Cada 4 
 
 ## Ganchos
 - 0x31D20, fim do desenho da lista -> `draw_c(linha)`: calcula a chave do nome e limpa ou mostra a capa.
+- 0x31F90 e 0x3219E, abertura da raiz e volta para a pasta de cima -> `root_c()` e `back_c()`: na raiz, `hide()` tira da lista a pasta MEGA, o nome do cartão (item 8 do FAT, que o original mostra como arquivo) e itens ocultos ou de sistema.
 - 0x32058, espera por botão -> `idle_c()`: após 5 quadros parado, lê e mostra a capa. Devolve 0 (segue o original) ou o endereço para onde ir. A (em jogo), B, C e START agem ao soltar; segurar 25 quadros faz a função longa. Em pasta, A entra na hora.
 - 0x32050, lista desenhada com botão ainda apertado -> `held_c()`: só as direções repetem.
 - 0x2D84C, abrindo um jogo -> `launch_c()`: registra nos recentes.

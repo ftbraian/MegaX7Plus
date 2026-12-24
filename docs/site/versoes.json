@@ -4,6 +4,19 @@
  "shaBase": "c4dee7d85d3960520f6406fa1bee92863b20debeb80eae2154826388a08fe825",
  "versoes": [
   {
+   "versao": "1.1",
+   "data": "2026-12-24",
+   "temas": [
+    "MEGA X7 PLUS",
+    "Hedgehog",
+    "Kombat"
+   ],
+   "novidades": [
+    "A primeira tela mostra só os seus jogos: a pasta MEGA, o nome do cartão e itens ocultos não aparecem mais na lista"
+   ],
+   "sha": "d7df38f66ce3b3a3065608a87044b01d5112c4c83135b750c10d255292091ba7"
+  },
+  {
    "versao": "1.0",
    "data": "2026-12-24",
    "temas": [

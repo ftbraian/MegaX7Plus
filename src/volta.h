@@ -15,14 +15,27 @@ static void nav_save(void){
     if(d>NIV){ cand=0; return; }
     vd=d; for(i=0;i<d;i++){ vc[i]=V32(0xF000C+((u32)i<<2)); vp[i]=V16(0xF010C+((u32)i<<1)); }
 }
+/* tira da raiz a pasta MEGA, o nome do cartao (o FAT guarda como um item) e o que esta marcado como oculto ou de sistema.
+ * So sai da lista: o sistema continua abrindo os arquivos de /MEGA, que ele procura por outra rotina */
+static void hide(void){
+    u32 l=V32(0xF01A2), at=0, *p=(u32*)(l+0x6012); struct rec*r=(struct rec*)(l+0x12); u16 n=V16(l), i, k=0;
+    for(i=0;i<n;i++,r++){                        /* na ordem do cartao: cada setor e lido uma vez */
+        const u8*e=BUF+((u32)r->idx<<5);
+        if(r->lba!=at){ at=r->lba; if((u8)os_disk(at,BUF,1)) return; }
+        if((e[11]&0x0E)||(r->dir&&*(const u32*)e==0x4D454741UL&&e[4]==' ')) r->name=1;      /* as letras so servem para ordenar, e isso ja foi feito */
+    }
+    for(i=0;i<n;i++) if(((struct rec*)p[i])->name!=1) p[k++]=p[i];
+    if(k) V16(l)=k;                              /* nunca vazia: o menu original trava com as direcoes numa lista sem nada */
+}
+u32 back_c(u32 c){ u32 r=os_dir(c); if(!(u8)r&&!V16(0xF000A)) hide(); return r; }      /* B na lista */
 u32 root_c(void){
     u32 r=os_dir(0), l=V32(0xF01A2), e; u16 i, k=again;
     again=0;
     if((u8)r) return r;
     if(ALIVE!=0x56495645UL) cold();
     son=!(favok&&F_MUDO);
-    if(!k) return r;
-    if((u8)os_dir(vdir)) return os_dir(0);
+    if(!k||(vd&&(u8)os_dir(vdir))){ if(k) os_dir(0); hide(); return r; }
+    if(!vd) hide();
     if(vpos>=V16(l)) vpos=0;
     else if(vlba){ e=V32(l+0x6012+((u32)vpos<<2)); if(V32(e)!=vlba||V16(e+8)!=vidx) vpos=0; }
     for(i=0;i<vd;i++){ V32(0xF000C+((u32)i<<2))=vc[i]; V16(0xF010C+((u32)i<<1))=vp[i]; }

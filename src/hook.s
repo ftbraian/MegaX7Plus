@@ -1,5 +1,5 @@
     .section .text.start,"ax"
-    .globl draw_stub, idle_stub, held_stub, launch_stub, about_stub, theme_stub, root_stub, vint_stub, opt_stub
+    .globl draw_stub, idle_stub, held_stub, launch_stub, about_stub, theme_stub, root_stub, vint_stub, opt_stub, back_stub
 /* 0x34000: chamado no fim do desenho da lista (a4 = linha escolhida) */
 draw_stub:
     move.l %a4,-(%sp)
@@ -44,6 +44,10 @@ theme_stub:
 /* 0x34080: abertura da pasta inicial */
 root_stub:
     jmp root_c
+    .org 0x88
+/* 0x34088: B na lista, volta para a pasta de cima */
+back_stub:
+    jmp back_c
     .org 0x90
 /* 0x34090: fim da rotina de video, a cada quadro */
 vint_stub:

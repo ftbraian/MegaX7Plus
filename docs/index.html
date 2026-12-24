@@ -44,22 +44,11 @@
   <div id="cartao" class="corpo" hidden>
     <p class="luz" aria-hidden="true">POWER <i></i> ON</p>
     <div class="barra">
-      <div id="abas"><button data-tela="painel">Meu cartão</button><button data-tela="menu">Menu</button><button data-tela="capas">Capas</button><button data-tela="temas">Temas</button></div>
-      <button id="terminar" class="botao">Terminei</button>
+      <div id="abas"><button data-tela="menu">1. Menu</button><button data-tela="capas">2. Capas</button><button data-tela="temas">3. Temas</button></div>
     </div>
     <p id="feito" class="feito" role="status" hidden></p>
     <div id="andamento" hidden><progress id="barra" max="1" value="0"></progress><p id="andamento-texto" class="nota" aria-live="polite"></p></div>
     <p id="erro" class="aviso erro" role="alert" hidden></p>
-
-    <section class="tela" data-tela="painel" hidden>
-      <h2 tabindex="-1">Meu cartão</h2>
-      <p id="p-texto"></p>
-      <div class="itens">
-        <article><h3>Menu</h3><p id="p-menu"></p><button id="p-menu-ir" class="botao"></button></article>
-        <article><h3>Capas</h3><p id="p-capas"></p><button id="p-capas-ir" class="botao"></button></article>
-        <article><h3>Temas e sons</h3><p id="p-temas"></p><button id="p-temas-ir" class="botao leve">Trocar</button></article>
-      </div>
-    </section>
 
     <section class="tela" data-tela="menu" hidden>
       <h2 id="menu-titulo" tabindex="-1"></h2>
@@ -102,6 +91,7 @@
       <dl class="teclas"><div><dt>A</dt><dd>marcar favorito</dd></div><div><dt>B</dt><dd>ver favoritos</dd></div><div><dt>C</dt><dd>buscar</dd></div><div><dt>START</dt><dd>jogos recentes</dd></div></dl></div>
       <p class="acoes"><button id="outro" class="botao leve">Abrir outro cartão</button></p>
     </section>
+    <div id="passo" hidden><button id="voltar" class="botao leve">Voltar</button><span id="passo-texto" role="status"></span><button id="avancar" class="botao grande"></button></div>
   </div>
   <input id="pasta" type="file" webkitdirectory hidden>
 
@@ -112,7 +102,7 @@
       <table><thead><tr><th>Botão</th><th>Toque</th><th>Segurando</th></tr></thead><tbody>
       <tr><td>A</td><td>abre a pasta ou o jogo</td><td>marca ou tira dos favoritos</td></tr><tr><td>B</td><td>volta</td><td>mostra os favoritos</td></tr>
       <tr><td>C</td><td>menu principal</td><td>busca em todo o cartão</td></tr><tr><td>START</td><td>abre o último jogo</td><td>jogos recentes</td></tr></tbody></table></details>
-    <details><summary>Saiu uma versão nova. Como atualizo?</summary><p>Abra o cartão aqui: se houver versão nova, ela aparece em Meu cartão, com as novidades. Capas, favoritos, tema e saves continuam como estão.</p></details>
+    <details><summary>Saiu uma versão nova. Como atualizo?</summary><p>Abra o cartão aqui: se houver versão nova, ela aparece no primeiro passo, com as novidades. Capas, favoritos, tema e saves continuam como estão.</p></details>
     <details><summary>O que é gravado no cartão?</summary><p>Só arquivos da pasta <code>MEGA</code>: o menu (<code>MEGAOS.bin</code>), uma cópia do original (<code>MEGAOS-original.bak</code>), as capas (<code>COVERS.DAT</code>) e, a lista de favoritos com o tema e os sons (<code>FAVORITO.DAT</code>). Jogos e saves não são alterados, e seus favoritos são mantidos quando você troca o tema ou atualiza.</p></details>
     <details><summary>De onde vêm as capas?</summary><p>Do <a href="https://github.com/libretro-thumbnails">libretro-thumbnails</a>, um acervo público. Seu navegador baixa cada imagem direto de lá e a converte para as cores do Mega Drive. O acervo só recebe o pedido da imagem. A arte das capas pertence aos seus donos.</p></details>
     <details><summary>Meu navegador não grava no cartão</summary><p>Só o Chrome e o Edge para computador gravam direto. Nos outros, o site lê o cartão e oferece os arquivos para baixar; você os copia para a pasta <code>MEGA</code>.</p></details>
@@ -120,8 +110,6 @@
   </section>
 </main>
 <footer><p>Projeto de fã, gratuito, de código aberto (<a href="https://github.com/ftbraian/MegaX7/blob/main/LICENSE">GPL-2.0</a>), sem garantia e sem ligação com a Sega, a Krikzz ou a KYTECH. Este site não distribui jogos, capas nem o sistema do fabricante.</p></footer>
-
-<div id="pendente" hidden><p><b id="pendente-texto"></b></p><button id="gravar" class="botao">Gravar agora</button></div>
 
 <dialog id="trocar">
   <form method="dialog"><h3 id="trocar-nome"></h3><button class="fechar" aria-label="Fechar">×</button></form>

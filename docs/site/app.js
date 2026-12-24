@@ -14,38 +14,39 @@ const explicar = e => e.name === 'NotAllowedError' ? 'O navegador não teve perm
   : e.name === 'QuotaExceededError' ? 'Falta espaço no cartão.' : e.message || String(e);
 function ocupar(v) {
   ocupado = v; document.querySelectorAll('.botao:not(a), #abas button, #temas button, #sons, #outras button').forEach(b => { if (b.id !== 'parar' && !b.closest('dialog')) b.disabled = v; });
-  if (!v) { abas(); botaoInstalar(); } pendente();
+  if (!v) { abas(); botaoInstalar(); } passo();
 }
 addEventListener('beforeunload', e => { if (ocupado || mudancas) e.preventDefault(); });
 const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (classe) e.className = classe; return e; };
 
-// ---- telas: entrada -> painel (ou menu, na primeira vez) -> pronto
+// ---- telas: entrada -> menu -> capas -> temas -> pronto
+const PASSOS = ['menu', 'capas', 'temas', 'pronto'];
 function ir(t) {
   tela = t; const inicio = t === 'entrada'; $('entrada').hidden = !inicio; $('cartao').hidden = inicio; document.body.classList.toggle('no-cartao', !inicio);
   document.querySelectorAll('.tela').forEach(e => { e.hidden = e.dataset.tela !== t; });
-  ({ painel: verPainel, menu: verMenu, capas: verCapas, temas: verTemas, pronto: verPronto })[t]?.(); abas(); pendente(); scrollTo(0, 0);
+  ({ menu: verMenu, capas: verCapas, temas: verTemas, pronto: verPronto })[t]?.(); abas(); passo(); scrollTo(0, 0);
   document.querySelector(`.tela[data-tela="${t}"] h2`)?.focus({ preventScroll: true });
 }
 function navegar(t) { $('feito').hidden = true; avisar('erro'); ir(t); }
 function abas() {      // sem o nosso menu no cartao, so a aba Menu serve
   document.querySelectorAll('#abas button').forEach(b => { const a = b.dataset.tela === tela; a ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); b.disabled = ocupado || (!nosso() && b.dataset.tela !== 'menu'); });
-  $('terminar').hidden = tela === 'pronto' || (!nosso() && !baixar.size); $('terminar').className = tela === 'painel' && emDia() && !faltam().length ? 'botao' : 'botao leve';
 }
 document.querySelectorAll('#abas button').forEach(b => { b.onclick = () => navegar(b.dataset.tela); });
-$('p-menu-ir').onclick = () => navegar('menu'); $('p-capas-ir').onclick = () => navegar('capas'); $('p-temas-ir').onclick = () => navegar('temas');
-$('terminar').onclick = async () => { if (!mudancas || await gravarTrocas()) navegar('pronto'); };
-function pendente() { $('pendente').hidden = !mudancas || tela === 'entrada' || tela === 'pronto' || ocupado; $('pendente-texto').textContent = plural(mudancas, 'capa trocada, ainda não gravada', 'capas trocadas, ainda não gravadas'); }
+// barra de baixo: um caminho so. O vermelho fica em Avancar quando nao ha outra coisa a fazer na tela
+function passo() {
+  const i = PASSOS.indexOf(tela); $('passo').hidden = i < 0 || i === 3 || !nosso(); if ($('passo').hidden) return;
+  const resta = tela === 'menu' ? !emDia() : tela === 'capas' && faltam().length > 0 && !mudancas;
+  $('voltar').hidden = i === 0; $('avancar').className = resta ? 'botao leve' : 'botao';
+  $('avancar').textContent = tela === 'temas' ? (mudancas ? 'Gravar e terminar' : 'Terminei') : mudancas ? 'Gravar e avançar' : tela === 'menu' && !emDia() ? 'Avançar sem atualizar' : 'Avançar';
+  $('passo-texto').textContent = mudancas ? plural(mudancas, 'capa trocada, ainda não gravada', 'capas trocadas, ainda não gravadas') : '';
+}
+$('voltar').onclick = () => navegar(PASSOS[PASSOS.indexOf(tela) - 1]);
+$('avancar').onclick = async () => {
+  const proxima = PASSOS[PASSOS.indexOf(tela) + 1], tinha = mudancas; if (tinha && !await gravarTrocas()) return;
+  navegar(proxima); if (tinha && proxima !== 'pronto') feito(cartao.pasta ? 'Capas gravadas no cartão.' : 'Capas prontas para baixar no fim.');
+};
 function feito(t) { $('feito').textContent = t; $('feito').hidden = false; }
 function andar(t) { $('andamento').hidden = !t; $('barra').removeAttribute('value'); $('andamento-texto').textContent = t || ''; }
-function verPainel() {
-  const f = faltam().length, com = cartao.jogos.filter(j => capas.has(j.chave)).length, v = estado.v?.versao;
-  $('p-texto').textContent = `Mude só o que quiser. ${cartao.pasta ? 'Cada mudança é gravada na hora; quando' : 'Quando'} acabar, clique em Terminei.`;
-  $('p-menu').textContent = emDia() ? `Versão ${v}, a mais nova.` : `A versão ${nova().versao} está disponível. ${v ? `Você tem a ${v}.` : 'Você tem outra versão.'}`;
-  $('p-menu-ir').textContent = emDia() ? 'Ver detalhes' : `Atualizar para a ${nova().versao}`; $('p-menu-ir').className = emDia() ? 'botao leve' : 'botao';
-  $('p-capas').textContent = `${num(com)} de ${plural(cartao.jogos.length, 'jogo tem', 'jogos têm')} capa.` + (f ? ` Achei mais ${num(f)}.` : '');
-  $('p-capas-ir').textContent = f ? 'Buscar capas' : 'Ver e trocar'; $('p-capas-ir').className = f && emDia() ? 'botao' : 'botao leve';
-  $('p-temas').textContent = prefs ? `Tema ${temas()[prefs.tema] ?? temas()[0]}, sons ${prefs.sons ? 'ligados' : 'desligados'}.` : 'A lista de favoritos está danificada.';
-}
 function novidades(v) { const d = el('div', '', 'versao'), u = el('ul'); d.append(el('h3', `Versão ${v.versao}`), el('p', data(v.data), 'nota'), u); u.append(...v.novidades.map(t => el('li', t))); return d; }
 const carregarInfo = () => infoP ??= dados('versoes').catch(e => { infoP = null; throw e; });
 carregarInfo().then(i => $('versoes-lista').replaceChildren(...i.versoes.map(novidades))).catch(() => { $('versoes').hidden = true; });
@@ -89,7 +90,7 @@ async function abrir(ler) {
     for (const j of c.jogos) { const a = acervo.achar(j); j.achada = a?.capa; j.como = a?.como; }
     capas = new Map();
     if (c.arquivos.has('covers.dat')) try { capas = lerCapas(await c.arquivos.get('covers.dat').ler()); } catch (e) { problema = e.message + ' Ele será substituído quando você gravar capas.'; }
-    cartao = c; await conferirMenu(); await lerPrefs(); $('filtro').value = ''; $('quais').value = 'todos'; limite = 60; destino = nosso() ? 'painel' : 'menu';
+    cartao = c; await conferirMenu(); await lerPrefs(); $('filtro').value = ''; $('quais').value = 'todos'; limite = 60; destino = 'menu';
   } catch (e) { acervoP = cartao = estado = null; avisar('aviso-cartao', explicar(e), true); }
   modo(); ocupar(false); ir(destino); avisar('erro', problema, true);
 }
@@ -123,8 +124,8 @@ function verMenu() {
   const t = estado.tipo, n = nova(), dia = emDia(), falta = !original && t === 'nosso';
   const [titulo, texto] = t === 'original' ? [`Instalar o menu ${n.versao}`, `Achei ${plural(cartao.total, 'jogo', 'jogos')} e o menu original, que é compatível. Seus jogos e saves não são alterados.`]
     : t === 'outro' ? ['Este menu não é compatível', `O menu do seu cartão não é da versão que este projeto conhece, e instalar nele poderia impedir o cartucho de abrir. Nada foi alterado. Código do arquivo: ${estado.sha}`]
-    : dia ? [`Menu ${n.versao}`, 'Seu cartão tem a versão mais nova.']
-    : [`Atualizar para o menu ${n.versao}`, 'Capas, favoritos, tema e saves continuam como estão.' + (falta ? ' Para atualizar, preciso do MEGAOS.bin original: ele está na pasta MEGA da cópia que você fez do cartão.' : '')];
+    : dia ? [`Menu ${n.versao}`, 'Seu cartão tem a versão mais nova. Avance para cuidar das capas e do tema.']
+    : [`Atualizar para o menu ${n.versao}`, (estado.v ? `Você tem a versão ${estado.v.versao}. ` : 'Você tem outra versão deste menu. ') + 'Capas, favoritos, tema e saves continuam como estão.' + (falta ? ' Para atualizar, preciso do MEGAOS.bin original: ele está na pasta MEGA da cópia que você fez do cartão.' : '')];
   $('menu-titulo').textContent = titulo; $('menu-texto').textContent = texto;
   $('novidades').replaceChildren(...(t === 'outro' ? [] : [novidades(n)]));
   $('escolher-original').hidden = !falta || dia; $('instalar').hidden = !original || dia || t === 'outro'; $('instalar').textContent = t === 'original' ? 'Instalar o menu' : `Atualizar para a ${n.versao}`;
@@ -153,7 +154,7 @@ async function trocarMenu(v) {       // null = voltar ao original
     await entregar('MEGAOS.bin', novo); estado = await identificar(novo, info); await lerPrefs(); ok = true;
   } catch (e) { avisar('erro', explicar(e), true); } finally { andar(); ocupar(false); }
   if (!ok) return; if (!v) return ir('pronto');
-  feito(`Menu ${v.versao} ${cartao.pasta ? (antes === 'original' ? 'instalado' : 'gravado') : 'preparado: você baixa tudo junto no fim'}.`); ir('painel');
+  feito(`Menu ${v.versao} ${cartao.pasta ? (antes === 'original' ? 'instalado' : 'gravado') : 'preparado: você baixa tudo junto no fim'}.`); ir('menu');
 }
 $('instalar').onclick = () => trocarMenu(nova());
 
@@ -206,7 +207,7 @@ function verCapas() {
     : ['Todos os jogos têm capa', 'Se quiser, troque alguma na lista.'];
   $('capas-titulo').textContent = titulo; $('capas-texto').textContent = texto;
   $('buscar').hidden = !f.length; $('buscar').textContent = `Buscar ${plural(f.length, 'capa', 'capas')}`;
-  $('lista').hidden = !total; pendente(); grade();
+  $('lista').hidden = !total; passo(); grade();
 }
 $('buscar').onclick = async () => {
   const grupos = new Map(); for (const j of faltam()) grupos.has(j.achada.url) ? grupos.get(j.achada.url).push(j) : grupos.set(j.achada.url, [j]);
@@ -245,7 +246,6 @@ async function gravarTudo() {        // true se gravou
   catch (e) { mudancas ||= 1; avisar('erro', explicar(e), true); return false; } finally { andar(); }
 }
 async function gravarTrocas() { ocupar(true); $('feito').hidden = true; const ok = await gravarTudo(); ocupar(false); if (ok) feito(cartao.pasta ? 'Capas gravadas no cartão.' : 'Capas prontas para baixar no fim.'); if (tela === 'capas') verCapas(); scrollTo(0, 0); return ok; }
-$('gravar').onclick = gravarTrocas;
 
 // ---- lista de jogos
 let limite = 60;

@@ -60,7 +60,7 @@ Na busca: **A** digita, **B** apaga (ou sai, se não houver letras), **C** põe 
 
 ## Instalar pelo navegador
 
-O jeito mais fácil: **[ftbraian.github.io/MegaX7](https://ftbraian.github.io/MegaX7/)**. Ao abrir o cartão, o site mostra a versão do menu e deixa você cuidar só do que quiser:
+O jeito mais fácil: **[ftbraian.github.io/MegaX7](https://ftbraian.github.io/MegaX7/)**. Depois de abrir o cartão, são três passos, e você pode pular os que não quiser:
 
 - **Menu:** instalar, atualizar quando sair uma versão nova, trocar de versão ou voltar ao original.
 - **Capas:** buscar as que faltam, trocar a de um jogo ou usar uma imagem sua.

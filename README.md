@@ -43,6 +43,8 @@ As imagens foram feitas no simulador do projeto, com arquivos de teste no lugar 
 | Tema Noite, menu em português, tela *Como usar* | ✅ | ✅ |
 | Temas Poente e Colinas, sons, voltar à pasta do jogo, explicação das opções | ✅ | ainda não |
 
+O site foi testado no Chrome com um cartão simulado, ainda não com um microSD de verdade.
+
 ## Botões
 
 | Botão | Toque | Segurando |
@@ -56,7 +58,13 @@ As imagens foram feitas no simulador do projeto, com arquivos de teste no lugar 
 
 Na busca: **A** digita, **B** apaga (ou sai, se não houver letras), **C** põe espaço e **START** mostra a lista.
 
-## Instalar
+## Instalar pelo navegador
+
+O jeito mais fácil: **[ftbraian.github.io/MegaX7](https://ftbraian.github.io/MegaX7/)**. O site confere o menu do seu cartão, instala, atualiza ou volta ao original, e busca as capas que faltam. Os arquivos do cartão não saem do seu computador.
+
+No Chrome e no Edge para computador, ele grava direto no microSD. Nos outros navegadores, ele prepara os arquivos para você baixar e copiar. **Copie o microSD inteiro para o computador antes.**
+
+## Instalar pelo terminal
 
 Você precisa de um computador (Windows, macOS ou Linux) com [Python](https://www.python.org/downloads/) 3.9 ou mais novo.
 
@@ -104,6 +112,7 @@ O sistema original não tem código-fonte aberto. `tools/patch.py` altera poucos
 |---|---|
 | `src/` | código que roda no console, já compilado em `hook.prebuilt.bin` |
 | `tools/` | aplicar as mudanças, criar capas, desenhar temas, desmontar o original |
+| `docs/` | o site, sem servidor nem dependências, e as anotações sobre o sistema |
 | `sim/` | simulador do cartucho: 68000, vídeo e microSD |
 | `tests/` | testes automáticos no simulador |
 
@@ -116,6 +125,8 @@ make                # compila e monta dist/MEGA
 make test           # testes no simulador
 make temas          # redesenha os temas (precisa da fonte Arial Black do macOS)
 ```
+`make site` atualiza os dados do site depois de mudar o menu (mude antes a `VERSAO` em `tools/site.py`), e `python3 tools/site.py capas` atualiza o índice de capas. Os testes do site ficam em `tests/site.py` e precisam do `playwright` e do Chrome.
+
 Os testes usam também `data/COVERS.DAT` e `data/lista-do-pacote.tsv`, uma lista de nomes de jogos. Nenhum dos dois é distribuído, e os testes esperam nomes de jogos específicos: com outra lista, precisam de ajuste.
 
 ## Ideias para o futuro
@@ -130,4 +141,4 @@ Se você tem este cartucho com **outra versão** do sistema, abra uma *issue* co
 - Inspiração: [sd2snes+](https://github.com/ludufre/sd2snes), de ludufre. Nenhum código dele foi usado
 - Sistema original do cartucho: KYTECH / KY cart
 
-Licença [MIT](LICENSE) para o código deste repositório. Mega Drive, Genesis e os nomes e capas de jogos que aparecem nas imagens pertencem aos seus donos. Projeto sem ligação com a Sega, a Krikzz ou a KYTECH.
+Licença [GPL-2.0](LICENSE) para o código deste repositório: você pode usar, mudar e distribuir, desde que publique o código das suas mudanças com a mesma licença. Mega Drive, Genesis e os nomes e capas de jogos que aparecem nas imagens pertencem aos seus donos. Projeto sem ligação com a Sega, a Krikzz ou a KYTECH.

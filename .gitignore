@@ -27,4 +27,7 @@ PROMPT.md
 docs/*
 !docs/img/
 !docs/sistema.md
+!docs/index.html
+!docs/site/
+!docs/.nojekyll
 tools/previa_temas.py

@@ -2,6 +2,7 @@
 # make patch   igual, mas usa src/hook.prebuilt.bin (nao precisa do gcc 68000)
 # make test    roda os testes no simulador
 # make ferramentas  baixa e prepara mtools, mkfs.fat e Python 3.12 dentro do projeto
+# make site    atualiza docs/site/menu.json com o menu de dist/MEGA
 # make temas   redesenha src/temas.bin
 # make compilador   compila o gcc do 68000 dentro do projeto (alguns minutos)
 # make tela K=_,A,D,D   aperta botoes no simulador e grava build/tela.png
@@ -33,8 +34,10 @@ ferramentas:
 	tools/ferramentas.sh
 temas:
 	$(PY) tools/temas.py
+site:
+	$(PY) tools/site.py menu
 compilador:
 	tools/compilador.sh
 clean:
 	rm -rf build dist
-.PHONY: all patch test tela ferramentas compilador temas clean
+.PHONY: site all patch test tela ferramentas compilador temas clean

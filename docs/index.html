@@ -12,20 +12,24 @@
 </head>
 <body>
 <header class="topo">
-  <a class="logo" href="./">MEGA X7</a>
+  <a class="logo" href="./"><img src="site/placa.svg" width="1200" height="200" alt="MEGA X7"></a>
   <nav><a href="#ajuda">Ajuda</a><a href="https://github.com/ftbraian/MegaX7">GitHub</a></nav>
 </header>
 <main>
   <div id="entrada">
-    <section class="abre">
-      <div>
+    <img class="placa" src="site/placa.svg" width="1200" height="200" alt="MEGA X7">
+    <section class="abre corpo">
+      <div class="texto">
         <h1>Um menu melhor para o seu Mega&nbsp;X7&nbsp;Ultra</h1>
         <p>Instale ou atualize o menu, busque as capas dos seus jogos e escolha o tema. Tudo pelo navegador, com o microSD no computador.</p>
         <p><button id="abrir" class="botao grande">Abrir o microSD</button></p>
         <p id="modo" class="nota" role="status"></p>
         <p id="aviso-cartao" class="aviso erro" role="alert" hidden></p>
       </div>
-      <img class="tv" src="img/demo.gif" width="640" height="448" alt="O menu em uso: lista com capas, busca, favoritos e troca de tema">
+      <div class="disco">
+        <img class="tv" src="img/demo.gif" width="640" height="448" alt="O menu em uso: lista com capas, busca, favoritos e troca de tema">
+        <p class="luz" aria-hidden="true">POWER <i></i> ON</p>
+      </div>
     </section>
     <p class="atencao"><b>Só para o clone Mega X7 Ultra Colorful (KYTECH).</b> Não use em um EverDrive original da Krikzz nem em outros clones.</p>
     <section class="conheca" aria-label="O que o menu novo faz">
@@ -37,7 +41,8 @@
     <section class="versoes" id="versoes"><h2>Versões do menu</h2><div id="versoes-lista"></div><p><a href="https://github.com/ftbraian/MegaX7/releases">Ver no GitHub</a></p></section>
   </div>
 
-  <div id="cartao" hidden>
+  <div id="cartao" class="corpo" hidden>
+    <p class="luz" aria-hidden="true">POWER <i></i> ON</p>
     <div class="barra">
       <div id="abas"><button data-tela="painel">Meu cartão</button><button data-tela="menu">Menu</button><button data-tela="capas">Capas</button><button data-tela="temas">Temas</button></div>
       <button id="terminar" class="botao">Terminei</button>

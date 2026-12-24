@@ -87,7 +87,7 @@ input[type=search], select { font: inherit; color: var(--texto); background: #0b
 #grade button:hover canvas, #grade button:hover .vazia { outline: 3px solid var(--etiqueta); } #grade small { color: var(--fraco); }
 canvas, .vazia { width: 100%; aspect-ratio: 128 / 184; background: #000; } canvas { image-rendering: pixelated; }
 .vazia { display: grid; place-items: center; color: var(--fraco); background: repeating-linear-gradient(#26272b 0 1px, transparent 1px 16px), repeating-linear-gradient(90deg, #26272b 0 1px, #0b0b0d 1px 16px); }
-#passo { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .8rem; padding: 1rem .6rem; margin: 0 -.6rem; background: var(--plastico); border-top: 2px solid #0c0c0e; box-shadow: 0 -1px #3c3d42; } #voltar { grid-column: 1; justify-self: start; } #passo-texto { grid-column: 2; font-weight: 600; text-align: center; } #avancar { grid-column: 3; justify-self: end; }
+#passo { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .8rem; padding: 1rem .6rem; margin: 0 -.6rem; background: var(--plastico); border-top: 2px solid #0c0c0e; box-shadow: 0 -1px #3c3d42; } #voltar, #trocar-cartao { grid-column: 1; justify-self: start; } #qual { margin: 0; overflow-wrap: anywhere; } #passo-texto { grid-column: 2; font-weight: 600; text-align: center; } #avancar { grid-column: 3; justify-self: end; }
 
 /* pronto */
 #baixar-lista { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .8rem; margin: 0 0 1.5rem; } #baixar-lista:empty { display: none; }

@@ -56,9 +56,13 @@ async def t_temas(nav):
     await cartao_de_novo(p, sd(NV, FAVORITO_DAT=b'x' * 8192)); await aba(p, 'temas'); await tem(p, '#erro', 'danificada'); assert await p.is_disabled('#sons') and await ler(p, 'FAVORITO.DAT') == b'x' * 8192; assert not p.erros, p.erros
 async def cartao_de_novo(p, a): await p.click('#avancar'); await cartao(p, a)
 async def t_recusa(nav):
-    p = await pagina(nav, FALSO); z = b'z' * len(OR); await cartao(p, sd(z)); assert await p.is_hidden('#instalar') and await p.is_hidden('#mais-menu') and await p.is_hidden('#passo') and sha(z) in await p.inner_text('#menu-texto')
+    p = await pagina(nav, FALSO); z = b'z' * len(OR); await cartao(p, sd(z)); assert await p.is_hidden('#instalar') and await p.is_hidden('#mais-menu') and await p.is_hidden('#avancar') and await p.is_visible('#trocar-cartao') and sha(z) in await p.inner_text('#menu-texto')
     outro = bytearray(NV); outro[0x100] ^= 1; await p.reload(); await cartao(p, sd(bytes(outro))); assert await p.is_hidden('#instalar') and 'não é da versão' in await p.inner_text('#menu-texto')
     await p.reload(); await cartao(p, {'jogos/a.bin': b'x'}, True); assert 'microSD inteiro' in await p.inner_text('#aviso-cartao') and await p.is_enabled('#abrir'); assert not p.erros, p.erros
+async def t_trocar_cartao(nav):      # desistir da escolha mantem o cartao aberto; escolher outro troca tudo
+    p = await pagina(nav, FALSO); await cartao(p, sd(b'z' * len(OR))); await p.evaluate("window.bom = window.showDirectoryPicker; window.showDirectoryPicker = async () => { throw new DOMException('', 'AbortError') }; 0")
+    await p.click('#trocar-cartao'); await p.wait_for_timeout(200); await tem(p, '#menu-titulo', 'não é compatível'); await p.evaluate("window.showDirectoryPicker = window.bom; 0"); await p.evaluate(POR, [[a, b64(b)] for a, b in sd(NV).items()])
+    await p.click('#trocar-cartao'); await tem(p, '#menu-titulo', 'Menu 1.0'); await tem(p, '#qual', 'Cartão sd, 5 jogos'); await foto(p, 'trocar-cartao'); await p.click('#avancar'); assert await p.is_hidden('#trocar-cartao') and await p.is_visible('#voltar'); assert not p.erros, p.erros
 async def t_capas(nav):
     velha = {capas.fnv('Outro Jogo (USA)'): bytes(22 * 512)}; q = F + '/velho.dat'; capas.pack(velha, q)
     p = await pagina(nav, FALSO); await cartao(p, sd(NV, COVERS_DAT=rd(q))); await p.click('#avancar'); await foto(p, 'antes'); await p.click('#buscar'); await tem(p, '#feito', 'gravadas', timeout=60000)

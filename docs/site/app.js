@@ -34,9 +34,9 @@ function abas() {      // sem o nosso menu no cartao, so a aba Menu serve
 document.querySelectorAll('#abas button').forEach(b => { b.onclick = () => navegar(b.dataset.tela); });
 // barra de baixo: um caminho so. O vermelho fica em Avancar quando nao ha outra coisa a fazer na tela
 function passo() {
-  const i = PASSOS.indexOf(tela); $('passo').hidden = i < 0 || i === 3 || !nosso(); if ($('passo').hidden) return;
+  const i = PASSOS.indexOf(tela); $('passo').hidden = i < 0 || i === 3 || !cartao; if ($('passo').hidden) return;
   const resta = tela === 'menu' ? !emDia() : tela === 'capas' && faltam().length > 0 && !mudancas;
-  $('voltar').hidden = i === 0; $('avancar').className = resta ? 'botao leve' : 'botao';
+  $('voltar').hidden = i !== 1 && i !== 2; $('trocar-cartao').hidden = i !== 0; $('avancar').hidden = !nosso(); $('avancar').className = resta ? 'botao leve' : 'botao';
   $('avancar').textContent = tela === 'temas' ? (mudancas ? 'Gravar e terminar' : 'Terminei') : mudancas ? 'Gravar e avançar' : tela === 'menu' && !emDia() ? 'Avançar sem atualizar' : 'Avançar';
   $('passo-texto').textContent = mudancas ? plural(mudancas, 'capa trocada, ainda não gravada', 'capas trocadas, ainda não gravadas') : '';
 }
@@ -90,7 +90,7 @@ async function abrir(ler) {
     for (const j of c.jogos) { const a = acervo.achar(j); j.achada = a?.capa; j.como = a?.como; }
     capas = new Map();
     if (c.arquivos.has('covers.dat')) try { capas = lerCapas(await c.arquivos.get('covers.dat').ler()); } catch (e) { problema = e.message + ' Ele será substituído quando você gravar capas.'; }
-    cartao = c; await conferirMenu(); await lerPrefs(); $('filtro').value = ''; $('quais').value = 'todos'; limite = 60; destino = 'menu';
+    cartao = c; $('qual').textContent = `${c.nome ? `Cartão ${c.nome}, ` : ''}${plural(c.total, 'jogo', 'jogos')}`; await conferirMenu(); await lerPrefs(); $('filtro').value = ''; $('quais').value = 'todos'; limite = 60; destino = 'menu';
   } catch (e) { acervoP = cartao = estado = null; avisar('aviso-cartao', explicar(e), true); }
   modo(); ocupar(false); ir(destino); avisar('erro', problema, true);
 }
@@ -98,12 +98,12 @@ function modo() {
   $('modo').textContent = GRAVA ? 'Abra o cartão inteiro, não uma pasta dentro dele. O navegador vai pedir permissão para alterar os arquivos; nada sai do seu computador.'
     : 'Este navegador só lê o cartão: no fim, você baixa os arquivos e os copia. Para gravar direto, use o Chrome ou o Edge no computador. Se aparecer um aviso de envio de arquivos, pode aceitar: nada sai do seu computador.';
 }
-$('abrir').onclick = $('outro').onclick = async () => {
+$('abrir').onclick = $('outro').onclick = $('trocar-cartao').onclick = async () => {
   if (!GRAVA) return $('pasta').click();
   let h; try { h = await showDirectoryPicker({ id: 'megax7', mode: 'readwrite' }); } catch (e) { if (e.name !== 'AbortError') avisar('aviso-cartao', explicar(e), true); return; }
-  abrir(() => lerPorPasta(h));
+  abrir(async () => Object.assign(await lerPorPasta(h), { nome: h.name.replace(/[\\/]+$/, '') }));
 };
-$('pasta').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) abrir(async () => lerPorLista(fs)); };
+$('pasta').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) abrir(async () => Object.assign(lerPorLista(fs), { nome: fs[0].webkitRelativePath.split('/')[0] })); };
 
 // ---- gravar
 async function gravar(nome, bytes) {

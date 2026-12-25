@@ -13,9 +13,9 @@ O carregador gravado no cartucho pode diferir da cópia do arquivo; testamos a c
 |---|---|
 | 0x00000-0x203FF | carregador e dados da FPGA. Não mexer |
 | 0x20400-0x33BFF | código e dados do menu |
-| 0x34000-0x387FF | **nosso hook** (até 18 KB) |
-| 0x38800-0x3EFFF | **temas** (`src/temas.bin`, até 26 KB), usados ali mesmo |
-| 0x3F000-0x3FFFF | **textos traduzidos** que não cabem no lugar do original |
+| 0x34000-0x397FF | **nosso hook** (até 22 KB) |
+| 0x39800-0x3FBFF | **temas** (`src/temas.bin`, até 26 KB), usados ali mesmo |
+| 0x3FC00-0x3FFFF | **textos traduzidos** que não cabem no lugar do original |
 | 0x40000-0x7FFFF | áreas temporárias do sistema (trapaças, áudio etc.). Só navegando, ele usa apenas o primeiro 1 KB |
 | 0x41000-0x7FFFF | **índice da busca**, protegido por soma: se algo escrever ali, é refeito |
 | 0x80000-0x88FFF | alocações do sistema (lista de arquivos, setores da FAT) |
@@ -115,9 +115,16 @@ O gcc 15 gera `move (a0)+,(a0,d1)`, que o 68000 executa errado. `-fno-strict-ali
 - Ficha: 14 + 15 cores; byte 58 = 1 se há foto; no byte 64, uma paleta (0/1) para cada um dos 280 blocos (20 x 14); no 344, cinco textos de 32 bytes terminados em zero (ano, gênero, jogadores, produtora, editora), nas letras do menu; no 512, os blocos.
 - `ficha_c` usa o índice, a tabela de trechos e os blocos de vídeo das capas; ao sair, `state=0` faz a lista ler as capas de novo.
 
+## TRAPACAS.DAT (big-endian)
+- Setor 0 e índice iguais aos do COVERS.DAT, com a marca "MDTR" e 1 no lugar dos setores por item. Depois do índice, um u16 por jogo: setor onde ele começa, contado do primeiro jogo.
+- Jogo: u16 trapaças (até 128), setores (até 32), códigos mestres e 0. Por trapaça, 84 bytes: u8 quantos códigos, 0, u16 primeiro código, texto de até 77 letras com zero no fim. Por código, u32 endereço e u16 valor, com os mestres no começo.
+- `trapaca_c` guarda a escolha em variáveis do hook, que resistem à volta do jogo. `tapply`, chamada por `launch_c`, põe os códigos nas 16 vagas da configuração (ponteiro em 0xF3D1C: endereço em +0x0C, valor em +0x4C, ligado em +0x6C) **depois** que o sistema gravou o OSCFG.BIN: nada fica no cartão. Quem os escreve no jogo é o sistema (0x2D9E0), que ignora endereços acima de 0x3FFFFF.
+- Sem escolha para o jogo, as vagas ficam como o usuário as deixou na tela Trapaças original.
+
 ## Janela do arquivo (A em um jogo)
 - `0x2BA90(linha)`: textos na lista de ponteiros 0x339E4 (3 itens), posta em -10(fp); resposta decidida pela tabela em 0x2BB06. 0x2BB20 abre o jogo e 0x2BB4A fecha a janela.
 - `opcoes_stub` (0x2BAB4) troca o terceiro texto por "Ficha do jogo" quando a extensão é de jogo, e `ficha_stub` (0x2BB9A) abre a ficha. Nos outros arquivos segue "Ver em hexa" (0x2B824).
+- A quantidade de opções vem de `opn` (era fixa em 3, em 0x2BABE). A quarta, "Trapaças", só existe se o jogo está no TRAPACAS.DAT e usa o mesmo desvio da terceira (0x2BB0C).
 
 ## Simulador
 Dois simuladores no mesmo processo se atrapalham: um de cada vez.

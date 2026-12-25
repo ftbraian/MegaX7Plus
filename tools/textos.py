@@ -1,5 +1,5 @@
 """Traducao do menu. Cada texto: endereco -> (original, novo). Se o novo nao cabe no lugar do antigo, patch.py
-o guarda em 0x3F000 e troca todos os ponteiros. Acentos (ACENTOS, em ordem, viram 0xA0, 0xA1...) so existem depois
+o guarda em 0x3FC00 e troca todos os ponteiros. Acentos (ACENTOS, em ordem, viram 0xA0, 0xA1...) so existem depois
 que a lista aparece: mensagens de partida, erros do sistema e o menu dentro do jogo ficam sem acento."""
 ACENTOS = 'áàâãéêíóôõúçÁÂÃÉÊÍÓÔÕÚÇ'
 def cod(s): return bytes(0xA0 + ACENTOS.index(c) if c in ACENTOS else ord(c) for c in s)

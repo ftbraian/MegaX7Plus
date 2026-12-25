@@ -18,7 +18,7 @@ K   ?= _,A,D,D
 
 all: build/hook.bin src/temas.bin
 	$(PY) tools/patch.py build/hook.bin
-build/hook.bin: src/hook.s src/hook.c src/busca.h src/favoritos.h src/tema.h src/sobre.h src/troca.h src/som.h src/volta.h src/ficha.h src/link.ld
+build/hook.bin: src/hook.s src/hook.c src/busca.h src/favoritos.h src/tema.h src/sobre.h src/troca.h src/som.h src/volta.h src/ficha.h src/trapaca.h src/link.ld
 	@test -n "$(GCC)" || { echo "falta o compilador: make compilador (ou use make patch)"; exit 1; }
 	@mkdir -p build
 	$(GCC) $(CF) -Wl,--build-id=none,--no-warn-rwx-segments -T src/link.ld src/hook.s src/hook.c -o build/hook.elf

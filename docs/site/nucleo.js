@@ -61,9 +61,10 @@ export function acervoFichas(d) {
   return r;
 }
 const ACENTOS = 'áàâãéêíóôõúçÁÂÃÉÊÍÓÔÕÚÇ';      // na ordem de tools/textos.py; o menu usa os codigos a partir de 0xA0
+const letras = (t, n) => [...t.replaceAll('ø', 'o')].map(c => { const a = ACENTOS.indexOf(c); return a >= 0 ? 0xA0 + a : c.normalize('NFD').charCodeAt(0); }).map(c => c > 126 && c < 0xA0 || c > 0xB6 ? 63 : c).slice(0, n);
 export function montarFicha(foto, textos) {      // foto: ficha sem textos, feita por codificar.js, ou null. Espelha tools/fichas.py
   const b = foto ? foto.slice() : new Uint8Array(FICHA); b[58] = foto ? 1 : 0;
-  textos.forEach((t, i) => [...t.replaceAll('ø', 'o')].map(c => { const a = ACENTOS.indexOf(c); return a >= 0 ? 0xA0 + a : c.normalize('NFD').charCodeAt(0); }).map(c => c > 126 && c < 0xA0 || c > 0xB6 ? 63 : c).slice(0, 28).forEach((c, j) => { b[344 + i * 32 + j] = c; }));
+  textos.forEach((t, i) => letras(t, 28).forEach((c, j) => { b[344 + i * 32 + j] = c; }));
   return b;
 }
 
@@ -85,6 +86,34 @@ export function gravarCapas(m, nome = 'COVERS.DAT') {
   v.setUint32(0, marca); [1, k.length, CAPA / 512, s].forEach((x, i) => v.setUint16(4 + 2 * i, x)); b.fill(255, 512, 512 * (1 + s));
   k.forEach((h, i) => { v.setUint32(512 + 4 * i, h); b.set(m.get(h), 512 * (1 + s) + i * CAPA); });
   return b;
+}
+
+// ---- trapacas: trapacas.json -> TRAPACAS.DAT. Espelha tools/trapacas.py
+export function acervoTrapacas(d) {      // so o nome identico: os codigos valem para uma versao exata do jogo
+  const m = new Map(d.itens.map(i => [limpa(i[0]), i]));
+  return { achar: ({ nome, sistema }) => sistema === 'md' && m.get(limpa(nome)) || null, textos: d.textos };
+}
+function montarTrapacas([, mestre, ...r], textos) {
+  const n = r.length / 2, pares = h => h.match(/.{10}/g) ?? []; let c = pares(mestre).length; const total = c + r.reduce((a, x, i) => i % 2 ? a + x.length / 10 : a, 0);
+  const s = Math.ceil((8 + 84 * n + 6 * total) / 512), b = new Uint8Array(512 * s), v = new DataView(b.buffer); [n, s, c].forEach((x, i) => v.setUint16(2 * i, x));
+  const por = (h, i) => pares(h).forEach((x, k) => { const p = 8 + 84 * n + 6 * (i + k); v.setUint32(p, parseInt(x.slice(0, 6), 16)); v.setUint16(p + 4, parseInt(x.slice(6), 16)); });
+  por(mestre, 0);
+  for (let i = 0; i < n; i++) { const h = r[2 * i + 1], p = 8 + 84 * i; b[p] = h.length / 10; v.setUint16(p + 2, c); b.set(letras(textos[r[2 * i]], 77), p + 4); por(h, c); c += h.length / 10; }
+  return b;
+}
+export function gravarTrapacas(m, textos) {      // m: chave do jogo -> item do acervo
+  const k = [...m.keys()].sort((a, b) => a - b), n = k.length, s = Math.ceil(n * 4 / 512), t = Math.ceil(n * 2 / 512), js = k.map(h => montarTrapacas(m.get(h), textos)), ini = 512 * (1 + s + t);
+  const b = new Uint8Array(ini + js.reduce((a, j) => a + j.length, 0)), v = new DataView(b.buffer); v.setUint32(0, 0x4D445452); [1, n, 1, s].forEach((x, i) => v.setUint16(4 + 2 * i, x)); b.fill(255, 512, 512 * (1 + s));
+  if (!n || n > MAX_CAPAS || b.length - ini > 65535 * 512) throw new Error('Há jogos demais para o arquivo de trapaças.');
+  let p = 0; js.forEach((j, i) => { v.setUint32(512 + 4 * i, k[i]); v.setUint16(512 * (1 + s) + 2 * i, p / 512); b.set(j, ini + p); p += j.length; });
+  return b;
+}
+export function lerTrapacas(b) {      // as chaves dos jogos que o arquivo tem; vazio se ele nao servir
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), n = b.length < 1536 || v.getUint32(0) !== 0x4D445452 || v.getUint16(4) !== 1 ? 0 : v.getUint16(6), s = n && v.getUint16(10);
+  if (!n || s !== Math.ceil(n * 4 / 512)) return new Set();
+  const t = 512 * (1 + s), u = 512 * (1 + s + Math.ceil(n * 2 / 512)); if (b.length < u) return new Set();
+  const f = u + 512 * v.getUint16(t + 2 * n - 2); if (b.length < f + 512 || b.length !== f + 512 * v.getUint16(f + 2)) return new Set();      // incompleto
+  return new Set(Array.from({ length: n }, (_, i) => v.getUint32(512 + 4 * i)));
 }
 export function desenhar(c, canvas) {     // a capa como o console mostra
   const v = new DataView(c.buffer, c.byteOffset, c.byteLength), x = canvas.getContext('2d'); canvas.width = 128; canvas.height = 168;

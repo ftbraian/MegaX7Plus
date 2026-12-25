@@ -66,13 +66,18 @@ opcoes_stub:
     jsr opcoes_c
     addq.l #4,%sp
     move.l %d0,-10(%fp)
+    move.w opn,%d0
+    move.b %d0,-2(%fp)
     clr.b %d3
     rts
     .org 0xD0
-/* 0x340D0: terceira opcao da janela: ficha do jogo; nos outros arquivos, ver em hexa */
+/* 0x340D0: terceira opcao da janela (d0 = 4): ficha do jogo; nos outros arquivos, ver em hexa. Quarta (d0 = 6): trapacas */
 ficha_stub:
     move.l 4(%sp),-(%sp)
+    cmp.w #6,%d0
+    beq.s 3f
     jsr ficha_c
+2:
     addq.l #4,%sp
     tst.l %d0
     beq.s 1f
@@ -80,6 +85,8 @@ ficha_stub:
     move.l %d0,%a0
     jmp (%a0)
 1:  jmp 0x2b824
+3:  jsr trapaca_c
+    bra.s 2b
 /* o gcc troca copias por esta funcao: memcpy(destino, origem, n) */
     .globl memcpy
     .text

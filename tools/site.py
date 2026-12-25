@@ -1,15 +1,17 @@
-"""Gera os dados do site (docs/site). Uso: site.py menu [--refazer] | capas | fichas
+"""Gera os dados do site (docs/site). Uso: site.py menu [--refazer] | capas | fichas | trapacas
 
 menu   docs/site/versoes/X.json e docs/site/versoes.json, para a versao mais nova de VERSOES. Uma versao ja gerada so muda com
        --refazer: depois de publicada, crie outra. Cada arquivo diz o que muda entre original/MEGAOS.bin e dist/MEGA/MEGAOS.bin. So entram bytes nossos; os que
        vem da fonte do fabricante (letras com acento) viram copias a partir do arquivo de quem usa o site.
 capas  docs/site/capas.json: nomes e tamanhos das capas do libretro-thumbnails (nenhuma imagem).
-fichas docs/site/fichas.json: dados dos jogos (libretro-database, CC BY-SA 4.0) e nomes das fotos de tela (libretro-thumbnails)."""
+fichas docs/site/fichas.json: dados dos jogos (libretro-database, CC BY-SA 4.0) e nomes das fotos de tela (libretro-thumbnails).
+trapacas docs/site/trapacas.json: trapacas de Mega Drive que mudam a ROM (libretro-database, CC BY-SA 4.0), com as descricoes comuns traduzidas."""
 import base64, collections, hashlib, json, os, re, subprocess, sys, unicodedata, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S = R + '/docs/site/'
 # a mais nova primeiro. Para lancar outra, acrescente uma linha no topo, rode make e make site, e crie a Release vX no GitHub
 VERSOES = [
+    {'versao': '1.4', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'trapacas': True, 'novidades': ['Trapaças por jogo: vidas infinitas, invencível e outras. Aperte A em um jogo e escolha Trapaças']},
     {'versao': '1.3', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'novidades': ['Jogos recentes no menu principal: os últimos jogos abertos, com o mais novo em cima']},
     {'versao': '1.2', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'novidades': ['Ficha do jogo: foto, ano, gênero, jogadores e produtora. Aperte A em um jogo e escolha Ficha do jogo']},
     {'versao': '1.1', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'novidades': ['A primeira tela mostra só os seus jogos: a pasta MEGA, o nome do cartão e itens ocultos não aparecem mais na lista']},
@@ -21,9 +23,9 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 def menu():
     from textos import ACENTOS, letra
     o, n = (open(R + p, 'rb').read() for p in ('/original/MEGAOS.bin', '/dist/MEGA/MEGAOS.bin')); assert len(o) == len(n)
-    h = open(R + '/src/hook.prebuilt.bin', 'rb').read(); assert n[0x34000:0x34000 + len(h)] == h and not any(n[0x34000 + len(h):0x38800]), 'src/hook.prebuilt.bin, usado por montar.py, nao e o deste menu: rode make'
+    h = open(R + '/src/hook.prebuilt.bin', 'rb').read(); assert n[0x34000:0x34000 + len(h)] == h and not any(n[0x34000 + len(h):0x39800]), 'src/hook.prebuilt.bin, usado por montar.py, nao e o deste menu: rode make'
     base = dict(zip('áàâãéêíóôõúç', 'aaaaeeiooouc')); copias = []; feito = set()
-    ini = 0x38800 + 4 + 4 * int.from_bytes(n[0x38800:0x38802], 'big')
+    ini = 0x39800 + 4 + 4 * int.from_bytes(n[0x39800:0x39802], 'big')
     for i, c in enumerate(ACENTOS):
         g = letra(c, o); b = base[c.lower()]; b = b.upper() if c.isupper() else b; src = 0x20690 + (ord(b) - 32) * 32
         assert n[ini + i * 32:ini + i * 32 + 32] == g, c
@@ -110,4 +112,44 @@ def fichas():
         out['sistemas'][k] = {'repo': r['repo'], 'commit': r['commit'], 'itens': itens}; print(k, len(itens), 'fichas,', sum(len(x) > 6 for x in itens), 'com foto')
     out['textos'] = list(textos)
     json.dump(out, open(S + 'fichas.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('fichas.json:', os.path.getsize(S + 'fichas.json'), 'bytes')
-{'menu': menu, 'capas': capas, 'fichas': fichas}[sys.argv[1]]()
+GG = 'ABCDEFGHJKLMNPRSTVWXYZ0123456789'
+def codigo(p):     # Game Genie ou Action Replay -> (endereco, valor); None se nao der para usar
+    p = p.strip().upper(); m = re.fullmatch(r'([0-9A-F]{6}):?([0-9A-F]{4})', p)
+    if m: r = int(m[1], 16), int(m[2], 16)
+    elif re.fullmatch('[%s]{4}-?[%s]{4}' % (GG, GG), p):
+        v = 0
+        for x in p.replace('-', ''): v = v << 5 | GG.index(x)
+        q = dict(zip('ijklmnopIJKLMNOPABCDEFGHdefghabcQRSTUVWX', format(v, '040b'))); r = tuple(int(''.join(map(q.get, x)), 2) for x in ('ABCDEFGHIJKLMNOPQRSTUVWX', 'abcdefghijklmnop'))
+    else: return None
+    return r if r[0] < 0x400000 and r[0] % 2 == 0 else None        # o cartucho so aplica codigos da ROM
+def trapacas():
+    import glob, html, tempfile; from textos import ACENTOS; from traduz import traduz
+    P = 'cht/Sega - Mega Drive - Genesis'; D = tempfile.mkdtemp(); git = lambda *a: subprocess.check_output(['git', '-C', D, *a], text=True)      # so a pasta das trapacas
+    git('clone', '-q', '--depth', '1', '--filter=blob:none', '--sparse', 'https://github.com/libretro/libretro-database', '.'); git('sparse-checkout', 'set', P); c = git('rev-parse', 'HEAD').strip(); jogos = collections.defaultdict(list); T = collections.Counter(); textos = {}; nomes = {}
+    for a in sorted(glob.glob(glob.escape(D + '/' + P) + '/*.cht')):
+        nome = re.sub(r' \((Action Replay|Game ?Genie)\)$', '', os.path.basename(a)[:-4]); t = open(a, encoding='utf-8', errors='replace').read()
+        nome = nomes.setdefault(''.join(x for x in nome.lower().replace('&', '_') if x.isalnum()), nome)      # a fonte repete jogos com outra pontuacao
+        ds, cs = ({int(k): v for k, v in re.findall(r'cheat(\d+)_%s\s*=\s*"([^"\n]*)"' % w, t)} for w in ('desc', 'code'))
+        for k in sorted(cs):
+            v = [codigo(x) for x in re.split(r'[+;, ]+', cs[k]) if x]; T['na fonte'] += 1
+            if not v or None in v: continue
+            v = list(dict.fromkeys(v)); d = html.unescape(html.unescape(ds.get(k, ''))); tit = re.escape(nome.split(' (')[0]); d = re.sub(r'\s+- +%s(?: \(.*)?$' % tit, '', d)
+            d = ' '.join(''.join(x if ' ' <= x <= '~' else ' ' for x in unicodedata.normalize('NFKD', d.replace('\u2019', "'")) if not unicodedata.combining(x)).split())
+            if d and len({x for x, _ in v}) == len(v): jogos[nome].append((d, v))
+    itens = []
+    for nome, l in sorted(jogos.items()):
+        ms = [(d, v) for d, v in l if re.fullmatch(r'master code\W*(\(improved\).*|(must be entered|only necessary).*)?', d.lower())]; m = next((v for d, v in ms if 'improved' in d.lower()), ms[0][1] if ms else [])
+        fim = []; vistos = set()
+        for d, v in l:
+            if any(d is x for x, _ in ms) or len(v) + len(m) > 16 or tuple(v) in vistos: continue
+            vistos.add(tuple(v)); p = traduz(d); T['traduzidas'] += bool(p); fim.append((not (p and re.search('nfinit|nvenc|ntoc|parado', p)), p is None, (p or d[0].upper() + d[1:])[:77].strip(), v))
+        fim.sort(key=lambda x: x[0]); fim = fim if len(fim) <= 128 else sorted(sorted(fim, key=lambda x: x[:2])[:128], key=lambda x: x[0])       # as mais procuradas primeiro; cabem 128
+        while fim and 8 + sum(84 + 6 * len(x[3]) for x in fim) + 6 * len(m) > 32 * 512: fim.pop()
+        if not fim: continue
+        vez = collections.Counter(); novo = []                      # nomes repetidos no mesmo jogo: "Invencivel (2)"
+        for a, b, d, v in fim: vez[d] += 1; novo.append((a, b, d if vez[d] == 1 else '%s (%d)' % (d[:71].strip(), vez[d]), v))
+        fim = novo; h = lambda v: ''.join('%06X%04X' % x for x in v); T['jogos'] += 1; T['trapacas'] += len(fim); T['com mestre'] += bool(m)
+        itens.append([nome, h(m), *(y for x in fim for y in (textos.setdefault(x[2], len(textos)), h(x[3])))])
+    assert all(' ' <= x <= '~' or x in ACENTOS for t in textos for x in t)
+    json.dump({'commit': c, 'textos': list(textos), 'itens': itens}, open(S + 'trapacas.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print(dict(T), 'trapacas.json:', os.path.getsize(S + 'trapacas.json'), 'bytes')
+{'menu': menu, 'capas': capas, 'fichas': fichas, 'trapacas': trapacas}[sys.argv[1]]()

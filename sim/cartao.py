@@ -4,6 +4,8 @@ cheio (todos os jogos do pacote, com arquivos minimos), fat16"""
 import os, random, shutil, subprocess as sp, tempfile
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FICHA = ['1992', 'Ação', 'até 2', 'Estúdio de Teste', 'Sega']
+TRAPACAS = ([(0x202, 0x4E75)], [('Vidas infinitas', [(0x300, 0x4E71)]), ('Energia infinita', [(0x400, 0x6002), (0x1F000, 0x1234)]), ('Começa com 5 vidas', [(0x500, 5)]), ('Começa com 9 vidas', [(0x500, 9)]),
+    ('Uma descrição bem comprida, que não cabe em uma linha só e vai para o rodapé', [(0x600 + 2 * i, i) for i in range(12)])] + [('Trapaça %d' % i, [(0x800 + 2 * i, i)]) for i in range(6, 41)])
 def sh(*a): sp.run(a, check=True, stdout=sp.DEVNULL)
 def mkfs():
     for n in ('mkfs.fat', 'mkfs.vfat'):
@@ -42,6 +44,10 @@ def criar(out, modo):
             g = Image.radial_gradient('L'); im = Image.merge('RGB', (g, g.rotate(90), Image.linear_gradient('L'))); foto = fichas.ficha(im, FICHA); it = {}
             for i, n in enumerate(sorted(b('/01 USA', 'CDEG', 100))):
                 if i % 4 < 3: it[capas.fnv(os.path.splitext(n)[0])] = [foto, fichas.ficha(None, FICHA), foto[:344] + fichas.ficha(None, ['', FICHA[1], '', '', FICHA[4]])[344:]][i % 4]
+            import trapacas; tr = {capas.fnv('Jogo %d (USA)' % i): trapacas.jogo([], [('Nada', [(2, 3)])]) for i in range(700)}      # enche o indice: varios setores
+            for i, n in enumerate(sorted(b('/01 USA', 'CDEG', 100))):
+                if i % 2 == 0: tr[capas.fnv(os.path.splitext(n)[0])] = trapacas.jogo(*TRAPACAS)
+            trapacas.pack(tr, tmp + '/t.dat'); sh('mcopy', '-i', out, tmp + '/t.dat', '::MEGA/TRAPACAS.DAT')
             fichas.pack(it, tmp + '/f.dat'); sh('mcopy', '-i', out, tmp + '/f.dat', '::MEGA/FICHAS.DAT')
         if modo == 'cheio':
             raiz = tmp + '/r'; topo = set()

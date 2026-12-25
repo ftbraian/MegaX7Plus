@@ -26,12 +26,14 @@ class Emu:
     def bank(s,w):
         b=(s.map>>(4*w))&15; return s.ph[b<<20:(b+1)<<20]
     def setmap(s,v):
+        antes={}; lido={}                  # duas janelas podem mostrar o mesmo banco: vale a que foi alterada
         for w in range(4):
-            o=(s.map>>(4*w))&15; n=(v>>(4*w))&15
-            if o!=n: s.ph[o<<20:(o+1)<<20]=bytes(s.r.r_block(w<<20,1<<20))
-        old=s.map; s.map=v
+            o=(s.map>>(4*w))&15; n=(v>>(4*w))&15; a=antes.setdefault(o,bytes(s.ph[o<<20:(o+1)<<20])); d=lido[w]=bytes(s.r.r_block(w<<20,1<<20))
+            if d!=a: s.ph[o<<20:(o+1)<<20]=d
+        s.map=v
         for w in range(4):
-            if (old>>(4*w))&15!=(v>>(4*w))&15: s.r.w_block(w<<20,bytes(s.bank(w)))
+            b=bytes(s.bank(w))
+            if b!=lido[w]: s.r.w_block(w<<20,b)
     # --- sd spi
     def spi(s,b):
         if s.wr is not None and not s.q:

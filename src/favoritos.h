@@ -85,10 +85,11 @@ static u16 fav_toggle(const u8*row){
     }
     ver++; return 0;
 }
+static void tapply(const u8*name);
 /* chamado quando um jogo vai ser aberto: vai para o topo dos recentes */
 void launch_c(void){
     const u8*row=(const u8*)V32(0xF3D1C)+0x7C; u32 lba=*(u32*)(row+8), key; u16 idx=*(u16*)(row+12), i, n=F_NR;
-    snd_off(); again=cand;
+    snd_off(); again=cand; tapply(row+14);
     if(!favok||!lba||!row[14]) return;
     key=nkey(row+14);
     for(i=0;i<n;i++) if(rec_at(i)->lba==lba&&rec_at(i)->idx==idx) break;

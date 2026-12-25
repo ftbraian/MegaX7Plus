@@ -47,6 +47,7 @@ As imagens foram feitas no simulador do projeto, com arquivos de teste no lugar 
 | Temas MEGA X7 PLUS, Hedgehog e Kombat, sons, voltar à pasta do jogo | ✅ | ✅ |
 | Ficha do jogo (1.2) | ✅ | ✅ |
 | Jogos recentes no menu principal (1.3) | ✅ | ✅ |
+| Trapaças por jogo (1.4) | ✅ | ainda não |
 | Explicação das opções no rodapé | ✅ | ainda não |
 
 O site é testado no Chrome com um cartão simulado, e já instalou o menu em um microSD de verdade.
@@ -57,7 +58,7 @@ O site é testado no Chrome com um cartão simulado, e já instalou o menu em um
 |---|---|---|
 | Cima / baixo | escolhe | rola rápido |
 | Esquerda / direita | muda a página | |
-| **A** | abre a pasta; em um jogo, mostra as opções: abrir, só carregar e ficha | marca ou tira dos favoritos |
+| **A** | abre a pasta; em um jogo, mostra as opções: abrir, só carregar, ficha e trapaças | marca ou tira dos favoritos |
 | **B** | volta | mostra os favoritos |
 | **C** | menu principal | busca em todo o cartão |
 | **START** | abre o último jogo | lista os últimos 21 jogos |
@@ -73,7 +74,7 @@ Na busca: **A** digita, **B** apaga (ou sai, se não houver letras), **C** põe 
 O jeito mais fácil: **[ftbraian.github.io/MegaX7Plus](https://ftbraian.github.io/MegaX7Plus/)**. Depois de abrir o cartão, são três passos, e você pode pular os que não quiser:
 
 - **Menu:** instalar, atualizar quando sair uma versão nova, trocar de versão ou voltar ao original.
-- **Capas e fichas:** buscar as que faltam, trocar a de um jogo ou usar uma imagem sua.
+- **Capas, fichas e trapaças:** buscar as que faltam, trocar a de um jogo ou usar uma imagem sua.
 - **Temas e sons:** escolher o tema e ligar ou desligar os sons.
 
 Favoritos e saves são mantidos. Os arquivos do cartão não saem do seu computador. Dúvidas? Veja as [perguntas frequentes](https://ftbraian.github.io/MegaX7Plus/ajuda/).
@@ -124,6 +125,19 @@ Aperte **A** em um jogo e escolha **Ficha do jogo**: aparecem uma foto da tela, 
 
 Os dados vêm do [libretro-database](https://github.com/libretro/libretro-database), licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br); `docs/site/fichas.json` é uma adaptação deles, com gêneros traduzidos e lacunas preenchidas com os dados de outra região do mesmo jogo, sob a mesma licença. As fotos vêm da pasta `Named_Snaps` do libretro-thumbnails.
 
+## Trapaças
+
+Aperte **A** em um jogo e escolha **Trapaças** (a opção só aparece nos jogos que têm). Na lista, **A** liga ou desliga, **START** abre o jogo e **B** volta. As ligadas ficam com `*`.
+
+- Valem para um jogo só: ao abrir outro, a escolha é esquecida. Ao desligar o console, também.
+- Cabem 16 códigos por vez, e algumas trapaças usam mais de um. O código mestre, quando o jogo precisa, entra sozinho.
+- São só as feitas para a **versão exata** do jogo: o nome do arquivo tem de ser o mesmo da fonte. Só Mega Drive, e só códigos que mudam a ROM, os únicos que o cartucho aplica a partir do menu.
+- As descrições mais comuns estão em português; as demais, em inglês, como na fonte. Nem todas foram conferidas: se um jogo travar, abra-o de novo sem trapaças.
+
+O arquivo `MEGA/TRAPACAS.DAT` é criado pelo site, no passo **2. Capas**. Os códigos vêm do [libretro-database](https://github.com/libretro/libretro-database), licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br); `docs/site/trapacas.json` é uma adaptação deles, filtrada e com parte das descrições traduzida, sob a mesma licença.
+
+![Trapaças do jogo](docs/img/trapacas.png)
+
 ## Limitações
 - O nome na lista mostra 20 letras; o nome completo fica no rodapé.
 - O menu de dentro do jogo usa sempre as cores do tema MEGA X7 PLUS e não tem acentos.
@@ -149,13 +163,11 @@ make                # compila e monta dist/MEGA
 make test           # testes no simulador
 make temas          # redesenha os temas
 ```
-Para lançar uma versão do menu, acrescente-a em `VERSOES` (`tools/site.py`), rode `make && make test && make site`, envie e crie no GitHub uma *Release* com a etiqueta `v` mais o número. O site passa a oferecer a atualização. O comando `python3 tools/site.py capas` atualiza o índice de capas. Os testes do site ficam em `tests/site.py` e precisam do `playwright` e do Chrome.
+Para lançar uma versão do menu, acrescente-a em `VERSOES` (`tools/site.py`), rode `make && make test && make site`, envie e crie no GitHub uma *Release* com a etiqueta `v` mais o número. O site passa a oferecer a atualização. O comando `python3 tools/site.py capas` atualiza o índice de capas; com `fichas` ou `trapacas`, atualiza esses dados. Os testes do site ficam em `tests/site.py` e precisam do `playwright` e do Chrome.
 
 Os testes usam também `data/COVERS.DAT` e `data/lista-do-pacote.tsv`, uma lista de nomes de jogos. Nenhum dos dois é distribuído, e os testes esperam nomes de jogos específicos: com outra lista, precisam de ajuste.
 
 ## Ideias para o futuro
-- Ficha do jogo, com ano, gênero e número de jogadores
-- Trapaças prontas por jogo
 - Temas a partir de uma imagem
 
 Se você tem este cartucho com **outra versão** do sistema, abra uma *issue* com o SHA-256 do seu `MEGAOS.bin`. Por favor, não anexe o arquivo nem jogos.

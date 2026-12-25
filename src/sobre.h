@@ -6,7 +6,7 @@ static const struct ajuda aj[]={
     {3,0,"Na lista",""},
     {4,1,"Cima/baixo","escolhe; segure para rolar"},
     {5,1,"Esq./dir.","muda a p\240gina"},
-    {6,1,"A","abre pasta, jogo ou ficha"},
+    {6,1,"A","abre, ficha ou trapa\253as"},
     {7,1,"B","volta"},
     {8,1,"C","menu principal"},
     {9,1,"START","abre o \252ltimo jogo"},

@@ -47,11 +47,11 @@ def com_capa(modo, tem):
         assert n > 3, n
 def boot():        # o carregador do proprio arquivo le o MEGAOS.bin inteiro do cartao e entra no menu
     from emu import Emu
-    e = Emu(NV, sd('completo')); full = bytes(e.r.r_block(0x20400, 0x14000)); e.r.w_block(0x20400, b'\x11' * (0x100000 - 0x20400)); e.c.w_pc(0x200)
+    e = Emu(NV, sd('completo')); full = bytes(e.r.r_block(0x20400, 0x1FC00)); e.r.w_block(0x20400, b'\x11' * (0x100000 - 0x20400)); e.c.w_pc(0x200)
     for _ in range(40):
         e.frame(60)
         if e.sd_reads > 2000: break
-    e.frame(150); assert bytes(e.r.r_block(0x20400, 0x13000)) == full[:0x13000]; assert e.r.r16(e.r.r32(0xF01A2)) == 3, 'a lista nao abriu'
+    e.frame(150); assert bytes(e.r.r_block(0x39800, 0x6800)) == full[0x19400:] and bytes(e.r.r_block(0x20400, 0x13000)) == full[:0x13000]; assert e.r.r16(e.r.r32(0xF01A2)) == 3, 'a lista nao abriu'
 def simples(n):    # mesma regra de busca.h: sem extensao, so letras e numeros, sem acento
     acc = 'aaaaaaaceeeeiiiidnooooo.ouuuuypy'; n = os.path.splitext(n)[0].lower()
     return ''.join(c if c.isascii() and c.isalnum() else acc[ord(c) & 31] if ord(c) >= 0xC0 else '' for c in n).replace('.', '')
@@ -399,6 +399,66 @@ def menu_recentes(): # menu principal > Jogos recentes: a mesma lista de segurar
     e.press('A', 4, 60); M(e); e.press('D', 4, 40); e.press('D', 4, 40); roda(e); e.setmap(0x321F); reinicia(e); assert titulo(e) == 'Recentes' and lista(e)[0] == n[3] and len(lista(e)) == 6, lista(e); so_nosso(e, 'completo', oscfg('completo'))
     e.press('B', 4, 60); assert lista(e) == n, 'B volta para a pasta'
     e = liga('semcapas'); e.press('A', 4, 60); M(e); assert 'Falta o arquivo' in tela(e, 25) + tela(e, 24)
+def rom_na_memoria(e): return bytes(e.r.r_block(0, 1 << 20))
+def roda_ja(e, ks):  # aperta e espera o jogo
+    for k in ks[:-1]: e.press(k, 4, 40)
+    e.press(ks[-1], 4, 0); esperar(e, lambda: e.map == 0x3210, 1200); e.frame(3); return rom_na_memoria(e)
+def abre_trapacas(e):
+    for k in 'ADDD': e.press(k, 4, 40)
+    e.press('A', 4, 60); assert tela(e, 1).startswith('Trapaças'), [tela(e, y) for y in range(28)]
+def trapacas_jogo(modo):  # os codigos entram so no jogo escolhido, com o mestre, e nada deles vai para o cartao
+    from cartao import rom, TRAPACAS as T
+    limpa = lambda n: bytes(rom(n))
+    def com_codigos(n, quais):
+        b = bytearray(rom(n))
+        for a, v in T[0] * bool(quais) + [c for q in quais for c in T[1][q][1]]: b[a:a + 2] = v.to_bytes(2, 'big')
+        return bytes(b)
+    volta = lambda e: (e.setmap(0x321F), reinicia(e))
+    e = liga(modo); e.press('A', 4, 60); n = lista(e); assert modo != 'completo' or len(n) > 5
+    assert roda_ja(e, 'AA')[:131072] == limpa(n[0]), 'sem escolher nada, o jogo tem de abrir limpo'
+    volta(e); abre_trapacas(e); e.press('A', 4, 40); e.press('D', 4, 40); e.press('A', 4, 40); assert tela(e, 6).startswith('*') and tela(e, 7).startswith('*')
+    assert roda_ja(e, 'S')[:131072] == com_codigos(n[0], [0, 1]); so_nosso(e, modo, oscfg(modo))
+    assert not any(b'\x4e\x71\0\0' in d[0x4C:0x6C] or d[0x0C:0x10] == b'\0\0\x03\0' for a, d in e.wrote if a in oscfg(modo)), 'codigo gravado no OSCFG'
+    volta(e); assert roda_ja(e, 'S')[:131072] == com_codigos(n[0], [0, 1]), 'START abre o mesmo jogo com as mesmas trapacas'
+    volta(e); abre_trapacas(e); assert tela(e, 6).startswith('*') and tela(e, 7).startswith('*'); e.press('A', 4, 40); e.press('B', 4, 90)       # so a energia; sai com B e abre pela janela
+    assert lista(e) == n and capa(e); assert roda_ja(e, 'AA')[:131072] == com_codigos(n[0], [1])
+    volta(e); e.press('D', 4, 40); assert roda_ja(e, 'AA')[:131072] == limpa(n[1]), 'codigo passou para outro jogo'
+    volta(e); e.press('U', 4, 40); assert roda_ja(e, 'AA')[:131072] == limpa(n[0]), 'a escolha tinha de ser esquecida'
+    volta(e); abre_trapacas(e); assert not tela(e, 6).startswith('*'); e.press('A', 4, 40); assert roda_ja(e, 'S')[:131072] == com_codigos(n[0], [0]); volta(e); abre_trapacas(e); e.press('A', 4, 40); assert roda_ja(e, 'S')[:131072] == limpa(n[0]), 'desligar tudo'
+    volta(e); abre_trapacas(e); e.press('A', 4, 40); e.press('B', 4, 60); roda_ja(e, 'AA'); g = list(e.wrote); e = liga(modo, g); assert roda_ja(e, 'S')[:131072] == limpa(n[0]), 'depois de desligar o console, comeca limpo'
+def cartao_real():   # o cartao de teste com as trapacas de verdade, de docs/site/trapacas.json
+    import json, capas, trapacas; d = json.load(open(R + '/docs/site/trapacas.json')); cs = lambda h: [(int(h[i:i + 6], 16), int(h[i + 6:i + 10], 16)) for i in range(0, len(h), 10)]
+    a = R + '/build/t-real%d' % os.getpid(); subprocess.run(['cp', '-c', sd('completo'), a + '.img'], check=True)
+    trapacas.pack({capas.fnv(i[0]): trapacas.jogo(cs(i[1]), [(d['textos'][x], cs(h)) for x, h in zip(i[2::2], i[3::2])]) for i in d['itens']}, a + '.dat')
+    subprocess.run(['mcopy', '-o', '-i', a + '.img', a + '.dat', '::MEGA/TRAPACAS.DAT'], check=True); os.remove(a + '.dat'); return a + '.img', {i[0]: (cs(i[1]), [(d['textos'][x], cs(h)) for x, h in zip(i[2::2], i[3::2])]) for i in d['itens']}
+def trapacas_reais():
+    from cartao import rom; from emu import Emu; img, T = cartao_real(); e = Emu(NV, img); os.remove(img); e.frame(400); e.press('A', 4, 60); n = lista(e); vistos = 0
+    for i, g in enumerate(n[:12]):
+        t = T.get(os.path.splitext(g)[0]); e.press('A', 4, 50); j = [tela(e, y) for y in range(28)]; assert any('Trapaças' in x for x in j) == bool(t), (g, bool(t)); e.press('B', 4, 50)
+        if t and vistos < 3:
+            vistos += 1; abre_trapacas(e); ls = [x[0] for x in t[1]]; assert [tela(e, 6 + y).strip() for y in range(min(16, len(ls)))] == [x[:37].strip() for x in ls[:16]], g; e.press('A', 4, 40)
+            b = bytearray(rom(g)); [b.__setitem__(slice(a, a + 2), v.to_bytes(2, 'big')) for a, v in t[0] + t[1][0][1] if a < len(b)]
+            assert roda_ja(e, 'S')[:len(b)] == bytes(b), g; e.setmap(0x321F); reinicia(e)
+        e.press('D', 4, 40)
+    assert vistos == 3, vistos
+def trapacas_tela():  # limite, conflito, paginas, janela sem trapacas, 32X e cartao sem o arquivo
+    from cartao import TRAPACAS as T
+    N = len(T[1]); e = liga('completo'); e.press('A', 4, 60); n = lista(e); abre_trapacas(e); assert tela(e, 1).split()[1:] == ['1/' + str(N)] and tela(e, 6) == T[1][0][0] and tela(e, 26) == 'A liga     START abre o jogo  B volta', tela(e, 26)
+    for k in 'DDA': e.press(k, 4, 30)
+    e.press('D', 4, 30); e.press('A', 4, 30); assert [tela(e, y)[0] == '*' for y in (8, 9)] == [False, True], 'conflito'
+    e.press('D', 4, 30); assert T[1][4][0][:39] in tela(e, 24) and tela(e, 25) == T[1][4][0][39:].strip(); e.press('A', 4, 30); assert tela(e, 10)[0] == '*'      # 1 mestre + 1 + 12 = 14
+    for k in 'DADADA': e.press(k, 4, 30)
+    assert '16 códigos' in tela(e, 25) or '16 códigos' in tela(e, 24); e.frame(150); assert [tela(e, y)[0] for y in (11, 12)] == ['*', '*'] and tela(e, 13)[0] != '*'
+    e.press('R', 4, 30); assert tela(e, 6) == T[1][16][0]; e.press('R', 4, 30); e.press('R', 4, 30); assert tela(e, 1).split()[1] == '%d/%d' % (N, N); e.press('D', 4, 30); assert tela(e, 1).split()[1] == '1/%d' % N; e.press('U', 4, 30); assert tela(e, 1).split()[1] == '%d/%d' % (N, N)
+    e.press('B', 4, 90); assert lista(e) == n and capa(e) and e.r.r16(0xF0008) == 0; fundo(e, 0, 23); assert not e.wrote
+    j = lambda: any('Trapaças' == tela(e, y).split('  ')[-1].strip() or 'Trapaças' in tela(e, y) for y in range(28)); tem = []
+    for i in range(6):
+        e.press('A', 4, 50); tem.append(j()); e.press('B', 4, 50); e.press('D', 4, 40)
+    assert True in tem and False in tem, tem; e.press('B', 4, 60)
+    for m, ks in (('completo', 'DAA'), ('semcapas', 'AA')):
+        e = liga(m); [e.press(k, 4, 50) for k in ks]; assert not j() and any('Ficha do jogo' in tela(e, y) for y in range(28)), (m, ks)
+        for k in 'DDD': e.press(k, 4, 30)
+        s = [tela(e, y) for y in range(28)]; assert any('Abrir o jogo' in x for x in s); assert not e.wrote
 def explica():      # uma explicacao por opcao, a janela inteira, e o rodape volta ao sair
     e = liga('completo'); e.press('A', 4, 60); r = [tela(e, y) for y in (24, 25)]
     for k in 'CA': e.press(k, 4, 60)
@@ -410,7 +470,7 @@ CASOS = {**{'navegar%d' % s: (lambda s=s: igual(s)) for s in range(4)}, 'jogo-md
          'busca': lambda: busca('completo', ['chase', 'ga me', 'c'], 'AD'), 'busca-raiz': lambda: busca('completo', ['chase']), 'busca-trechos': lambda: busca('trechos', ['c', 'de'], 'AD'),
          'busca-fat16': lambda: busca('fat16', ['co', 'alex'], 'AD'), 'busca-cheio': lambda: busca('cheio', ['sonic 2', 'street of rage', 'pokemon', 'a'], 'AD'), 'busca-teclas': busca_teclas, 'busca-jogo': busca_jogo,
          'favoritos': lambda: favoritos('completo'), 'favoritos-fat16': lambda: favoritos('fat16'), 'favoritos-trechos': lambda: favoritos('trechos'), 'fav-energia': fav_energia, 'fav-protege': fav_protege,
-         'fav-mudou': fav_mudou, 'recentes': recentes, 'segurado': segurado, 'fav-cheio': fav_cheio, 'tema': tema, 'volta': volta, 'janelas': janelas, 'sobre': sobre, 'troca': troca, 'retorno': retorno, 'som': som, 'explica': explica, 'oculta': oculta, 'terminal': terminal, 'menu-recentes': menu_recentes, 'ficha': lambda: ficha('completo'), 'ficha-fat16': lambda: ficha('fat16'), 'ficha-trechos': lambda: ficha('trechos'), 'ficha-jogo': ficha_jogo, 'ficha-outros': ficha_outros}
+         'fav-mudou': fav_mudou, 'recentes': recentes, 'segurado': segurado, 'fav-cheio': fav_cheio, 'tema': tema, 'volta': volta, 'janelas': janelas, 'sobre': sobre, 'troca': troca, 'retorno': retorno, 'som': som, 'explica': explica, 'oculta': oculta, 'terminal': terminal, 'menu-recentes': menu_recentes, 'trapacas': lambda: trapacas_jogo('completo'), 'trapacas-fat16': lambda: trapacas_jogo('fat16'), 'trapacas-trechos': lambda: trapacas_jogo('trechos'), 'trapacas-tela': trapacas_tela, 'trapacas-reais': trapacas_reais, 'ficha': lambda: ficha('completo'), 'ficha-fat16': lambda: ficha('fat16'), 'ficha-trechos': lambda: ficha('trechos'), 'ficha-jogo': ficha_jogo, 'ficha-outros': ficha_outros}
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == '--um': CASOS[sys.argv[2]](); sys.exit()
     if not os.path.exists(NV): sys.exit('rode make ou make patch antes')

@@ -28,7 +28,7 @@ P(0x21730, '0000000000000000440000004444000033444000333344003333344033333440', '
 P(0x21650, '4411111144111111044111110441111100441111000444110000444400000044', '44111111' * 6 + '44444444' * 2)
 P(0x21670, '1111114411111144111114401111144011114400114440004444000044000000', '11111144' * 6 + '44444444' * 2)
 # traducao
-livre = 0x3F000; assert not any(d[livre:0x40000])
+livre = 0x3FC00; assert not any(d[livre:0x40000])
 for a, (velho, novo) in TEXTOS.items():
     v, n = velho.encode() + b'\0', cod(novo) + b'\0'; assert d[a:a + len(v)] == v, (hex(a), velho)
     for i in range(0x20400, 0x34000, 2):                       # o menu usa o fim de alguns textos em outro lugar ('.', 'CD', 'error')
@@ -59,13 +59,15 @@ P(0x3219e, '4eb9000255a0', '4eb900034088')                     # voltar para a p
 P(0x2c4c2, '4eb90002dd10', '4eb900034090')                     # fim da rotina de video -> vint_stub
 P(0x2cd2a, '3439000f3e22', '4eb9000340a0')                     # opcoes desenhadas, antes de esperar o botao -> opt_stub
 P(0x2bab4, '42032d7c000339e4fff6', '4eb9000340b0' + NOP * 2)     # janela do arquivo, textos das opcoes -> opcoes_stub
+P(0x2babe, '1d7c0003fffe', NOP * 3)                            # quantas opcoes: opcoes_stub decide
+P(0x2bb0c, '0044', '0092')                                     # quarta opcao: mesmo caminho da terceira, separadas em ficha_stub
 P(0x2bb9a, '4eb90002b824', '4eb9000340d0')                     # terceira opcao -> ficha_stub
 h = open(sys.argv[1], 'rb').read()
-TEMAS = 0x38800; assert len(h) <= TEMAS - 0x34000 and not any(d[0x34000:0x3F000]), 'hook maior que 18 KB invade os temas'
+TEMAS = 0x39800; assert len(h) <= TEMAS - 0x34000 and not any(d[0x34000:0x3FC00]), 'hook maior que 22 KB invade os temas'
 d[0x34000:0x34000 + len(h)] = h
 t = bytearray(open(R + '/src/temas.bin', 'rb').read()); i = 4 + 4 * int.from_bytes(t[:2], 'big')
 t[i:i + 32 * len(ACENTOS)] = b''.join(letra(c, bytes(d)) for c in ACENTOS)
-assert len(t) <= 0x3F000 - TEMAS and not any(d[TEMAS:0x3F000]), 'temas grandes demais (26 KB) ou area ocupada'
+assert len(t) <= 0x3FC00 - TEMAS and not any(d[TEMAS:0x3FC00]), 'temas grandes demais (26 KB) ou area ocupada'
 d[TEMAS:TEMAS + len(t)] = t
 os.makedirs(R + '/dist/MEGA', exist_ok=True)
 open(R + '/dist/MEGA/MEGAOS.bin', 'wb').write(d)

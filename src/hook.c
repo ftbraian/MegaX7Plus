@@ -166,6 +166,7 @@ static void load(void){
 #include "favoritos.h"
 #include "sobre.h"
 #include "ficha.h"
+#include "trapaca.h"
 #include "troca.h"
 static void cold(void);
 #include "volta.h"

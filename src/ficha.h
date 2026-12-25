@@ -17,9 +17,13 @@ static u16 game(const u8*s){                /* pela extensao */
     }
     return 0;
 }
-u32 opcoes_c(const u8*row){                 /* textos da janela */
-    static u32 t[3];
+static u16 cheats(const u8*s);
+extern u16 opn;
+u32 opcoes_c(const u8*row){                 /* textos da janela; opn = quantos */
+    static u32 t[4];
+    opn=3;
     if(!game(row+14)) return 0x339E4;
+    if(cheats(row+14)){ opn=4; t[3]=(u32)"Trapa\253as"; }
     t[0]=V32(0x339E4); t[1]=V32(0x339E8); t[2]=(u32)"Ficha do jogo";
     return (u32)t;
 }

@@ -1,6 +1,6 @@
-/* Fundo, barra, icones e legenda. src/temas.bin fica em 0x38800 (TEMAS em tools/patch.py) no MEGAOS.bin e e usado ali mesmo:
+/* Fundo, barra, icones e legenda. src/temas.bin fica em 0x39800 (TEMAS em tools/patch.py) no MEGAOS.bin e e usado ali mesmo:
  * essa area continua intacta quando o menu volta de um jogo. */
-#define T_FILE ((const u32*)0x38800)
+#define T_FILE ((const u32*)0x39800)
 #define T_TILE 0x190
 struct tema { u16 tiles, bar, icon[4], c0, c1, pal[14], win[3], map[28*40]; };
 static const struct tema*tm=0;

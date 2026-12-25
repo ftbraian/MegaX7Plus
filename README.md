@@ -47,7 +47,7 @@ As imagens foram feitas no simulador do projeto, com arquivos de teste no lugar 
 | Temas MEGA X7 PLUS, Hedgehog e Kombat, sons, voltar à pasta do jogo | ✅ | ✅ |
 | Ficha do jogo (1.2) | ✅ | ✅ |
 | Jogos recentes no menu principal (1.3) | ✅ | ✅ |
-| Trapaças por jogo (1.4) | ✅ | ainda não |
+| Trapaças por jogo (1.4) | ✅ | ✅ |
 | Explicação das opções no rodapé | ✅ | ainda não |
 
 O site é testado no Chrome com um cartão simulado, e já instalou o menu em um microSD de verdade.

@@ -46,7 +46,7 @@ As imagens foram feitas no simulador do projeto, com arquivos de teste no lugar 
 | Primeira tela sem a pasta `MEGA`, o nome do cartão e itens ocultos (1.1) | ✅ | ✅ |
 | Temas MEGA X7 PLUS, Hedgehog e Kombat, sons, voltar à pasta do jogo | ✅ | ✅ |
 | Ficha do jogo (1.2) | ✅ | ✅ |
-| Jogos recentes no menu principal (1.3) | ✅ | ainda não |
+| Jogos recentes no menu principal (1.3) | ✅ | ✅ |
 | Explicação das opções no rodapé | ✅ | ainda não |
 
 O site é testado no Chrome com um cartão simulado, e já instalou o menu em um microSD de verdade.
@@ -63,6 +63,8 @@ O site é testado no Chrome com um cartão simulado, e já instalou o menu em um
 | **START** | abre o último jogo | lista os últimos 21 jogos |
 
 Os jogos recentes também estão em menu principal > *Jogos recentes*.
+
+**Menu dentro do jogo** (*In-game Menu*): durante o jogo, segure **L + R + baixo** e aperte **START**. Ele salva e carrega o ponto do jogo e sai para o menu. Precisa de *Menu no jogo: SIM* em menu principal > *Opções*. A combinação foi testada em um controle com L e R; em controles sem esses botões, ainda não confirmamos qual é.
 
 Na busca: **A** digita, **B** apaga (ou sai, se não houver letras), **C** põe espaço e **START** mostra a lista.
 

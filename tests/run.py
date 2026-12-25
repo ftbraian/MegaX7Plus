@@ -292,7 +292,7 @@ def janelas():      # titulo branco (paleta 2), textos traduzidos e cores da jan
 def sobre():        # instrucoes com o fundo do tema; A abre os creditos; B volta ao menu e a lista fica inteira
     e = liga('completo'); e.press('A', 4, 60); n = lista(e)
     for k in 'CDDDDDDA': e.press(k, 4, 50)
-    s = [tela(e, y) for y in range(28)]; assert s[1] == 'Como usar' and 'busca em todo o cartão' in s[14] and 'favoritos' in s[13] and s[15].startswith('START') and s[15].endswith('lista os últimos 21 jogos') and s[23] == 'No jogo    L+R+baixo+START abre menu' and 'créditos' in s[26], s; fundo(e, 99, 0)
+    s = [tela(e, y) for y in range(28)]; assert s[1] == 'Como usar' and 'busca em todo o cartão' in s[14] and 'favoritos' in s[13] and s[15].startswith('START') and s[15].endswith('lista os últimos 21 jogos') and s[23] == 'No jogo    baixo + START: abre menu' and 'créditos' in s[26], s; fundo(e, 99, 0)
     e.press('A', 4, 60); s = [tela(e, y) for y in range(28)]; assert any('KY Technology' in l for l in s) and 'ftbraian' in s and not any('Botões' in l or 'START' in l for l in s), s
     e.press('B', 4, 60); assert tela(e, 1) == 'Como usar'; fundo(e, 99, 0)
     e.press('B', 4, 60); assert any('Menu principal' in tela(e, y) for y in range(28)) and tela(e, 1).startswith('Pág.')

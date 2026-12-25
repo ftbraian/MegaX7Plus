@@ -64,7 +64,7 @@ O site é testado no Chrome com um cartão simulado, e já instalou o menu em um
 
 Os jogos recentes também estão em menu principal > *Jogos recentes*.
 
-**Menu dentro do jogo** (*In-game Menu*): durante o jogo, segure **L + R + baixo** e aperte **START**. Ele salva e carrega o ponto do jogo e sai para o menu. Precisa de *Menu no jogo: SIM* em menu principal > *Opções*. A combinação foi testada em um controle com L e R; em controles sem esses botões, ainda não confirmamos qual é.
+**Menu dentro do jogo** (*In-game Menu*): durante o jogo, segure **baixo** e aperte **START**. Ele salva e carrega o ponto do jogo e sai para o menu. Precisa de *Menu no jogo: SIM* em menu principal > *Opções*.
 
 Na busca: **A** digita, **B** apaga (ou sai, se não houver letras), **C** põe espaço e **START** mostra a lista.
 

@@ -20,7 +20,7 @@ static const struct ajuda aj[]={
     {19,1,"B","apaga; sem letras, sai"},
     {20,1,"C","espa\253o"},
     {21,1,"START","mostra a lista"},
-    {23,1,"No jogo","L+R+baixo+START abre menu"},
+    {23,1,"No jogo","baixo + START: abre menu"},
     {26,2,"A","cr\244ditos"},
     {26,3,"B","volta"},
 };

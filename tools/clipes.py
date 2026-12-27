@@ -1,0 +1,55 @@
+"""Demonstracoes da pagina inicial do site: docs/img/demo/*.png (tiras de telas) e docs/site/demo.json (botao, tempo e legenda).
+Uso: clipes.py   (no simulador; precisa das imagens de teste, make test, e de internet para as fotos das fichas)"""
+import io, json, os, subprocess, sys, urllib.parse, urllib.request
+from multiprocessing import Pool
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [R + '/sim', R + '/tests', R + '/tools']; os.environ['PATH'] = R + '/.ferramentas/bin:' + os.environ['PATH']
+import run, capas, fichas
+from PIL import Image
+D = R + '/docs/img/demo/'; FICHAS = R + '/build/clipes-fichas.dat'
+def baixa_fichas(nomes):        # foto e dados de verdade, como o site faz
+    d = json.load(open(R + '/docs/site/fichas.json')); s = d['sistemas']['md']; it = {i[0]: i for i in s['itens']}; r = {}
+    for n in nomes:
+        i = it.get(n)
+        if not i or not i[6]: continue
+        u = 'https://raw.githubusercontent.com/libretro-thumbnails/%s/%s/Named_Snaps/%s.png' % (s['repo'], s['commit'], urllib.parse.quote(i[7] if len(i) > 7 and i[7] else n))
+        r[capas.fnv(n)] = fichas.ficha(Image.open(io.BytesIO(urllib.request.urlopen(u, timeout=60).read())), [d['textos'][x] if x is not None and x >= 0 else '' for x in i[1:6]])
+    fichas.pack(r, FICHAS); return len(r)
+class Filme:
+    def __init__(s):
+        from emu import Emu
+        img, s.trap = run.cartao_real(); subprocess.run(['mcopy', '-o', '-i', img, FICHAS, '::MEGA/FICHAS.DAT'], check=True); s.e = Emu(run.NV, img); os.remove(img); s.e.frame(400); s.q = []; s.p = R + '/build/clipe-%d.png' % os.getpid()
+    def foto(s, t, txt, b='', seg=0): s.e.shot(s.p, 1); q = {'t': t, 'b': b, 'txt': txt}; s.q.append((Image.open(s.p).convert('RGB'), {**q, 'seg': 1} if seg else q))
+    def tecla(s, k, t, txt, n=70): s.e.press(k, 4, n); s.foto(t, txt, k)
+    def segura(s, k, t, txt): run.segura(s.e, k); s.foto(t, txt, k, 1)
+    def muda(s, ks, n=60): [s.e.press(k, 4, n) for k in ks]      # sem fotografar
+def capa(f):
+    f.muda('A'); f.muda('', 60); f.foto(1300, 'A capa aparece ao lado do jogo')
+    for _ in range(5): f.tecla('D', 1000, 'A capa aparece ao lado do jogo', 90)
+    f.tecla('R', 1500, 'Os lados mudam de página', 120); f.tecla('L', 1500, 'Os lados mudam de página', 120)
+def ficha(f):
+    f.muda('ADDDDD'); f.foto(1000, 'Escolha um jogo'); f.tecla('A', 1200, 'A abre as opções'); f.tecla('D', 600, 'Desça até Ficha do jogo'); f.tecla('D', 1300, 'Desça até Ficha do jogo'); f.tecla('A', 3400, 'Foto, ano, gênero e produtora', 150)
+    f.tecla('B', 1000, 'B volta para a lista', 120); f.tecla('D', 900, 'Escolha outro jogo', 90); f.muda('ADD'); f.tecla('A', 3400, 'Cada jogo com a sua ficha', 150)
+def trapacas(f):
+    f.muda('A'); i = next(i for i, g in enumerate(run.lista(f.e)) if len(f.trap.get(os.path.splitext(g)[0], ([], []))[1]) > 8); f.muda('D' * i); f.foto(1000, 'Escolha um jogo'); f.tecla('A', 1200, 'A abre as opções')
+    for _ in 'xx': f.tecla('D', 450, 'Desça até Trapaças')
+    f.tecla('D', 1200, 'Desça até Trapaças'); f.tecla('A', 2200, 'Só as feitas para a versão exata', 120); f.tecla('A', 1500, 'A liga ou desliga'); f.tecla('D', 700, 'Escolha outra'); f.tecla('D', 700, 'Escolha outra'); f.tecla('A', 2400, 'Ligue mais de uma, se quiser')
+def busca(f):
+    f.muda('A'); f.foto(1000, 'Muitos jogos no cartão?'); run.segura_c(f.e); f.foto(1500, 'Segure C para buscar', 'C', 1)
+    for i, c in enumerate('cha'): run.digitar(f.e, c, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.index('cha'[i - 1].upper()) if i else 0); f.e.frame(40); f.foto(1500, ('Escreva parte do nome', 'Os jogos já vão aparecendo', 'Mais letras, menos jogos')[i], 'A')
+    f.tecla('S', 1600, 'START mostra a lista', 120); f.tecla('D', 1100, 'É só escolher', 90); f.tecla('D', 1500, 'É só escolher', 90)
+def favoritos(f):
+    e = f.e; f.muda('A')
+    for _ in 'xx':      # dois jogos abertos antes, para a lista de recentes
+        f.muda('DD'); e.press('A', 4, 60); e.press('A', 4, 0); run.espera_jogo(e); e.setmap(0x321F); run.reinicia(e); e.frame(120)
+    f.muda('D'); f.foto(1000, 'Escolha um jogo'); f.segura('A', 1800, 'Segure A para marcar'); f.tecla('D', 700, 'Escolha outro', 90); f.tecla('D', 700, 'Escolha outro', 90); f.segura('A', 1600, 'Cabem 252 favoritos')
+    f.segura('B', 2200, 'Segure B para ver os favoritos'); f.tecla('D', 1200, 'Todos em um lugar só', 90); f.tecla('B', 900, 'B volta para a lista', 120); f.segura('S', 2600, 'Segure START para ver os jogos recentes')
+def temas(f):
+    f.muda('CDDDDDA'); f.foto(1600, 'Menu principal, em Tema e som'); f.tecla('D', 2200, 'O tema muda na hora: Hedgehog', 120); f.tecla('D', 2200, 'E o Kombat', 120); f.tecla('A', 1000, 'A guarda a escolha', 120); f.muda('B'); f.muda('A', 120); f.foto(2400, 'O menu inteiro muda junto', 'A')
+C = [capa, ficha, trapacas, busca, favoritos, temas]
+def grava(i):
+    f = Filme(); C[i](f); n = len(f.q); t = Image.new('RGB', (320, 224 * n)); [t.paste(im, (0, 224 * k)) for k, (im, _) in enumerate(f.q)]
+    t.quantize(256, dither=0).save(D + C[i].__name__ + '.png', optimize=True); return C[i].__name__, [q for _, q in f.q]
+if __name__ == '__main__':
+    os.makedirs(D, exist_ok=True); from emu import Emu; e = run.liga('completo'); e.press('A', 4, 60); print(baixa_fichas([os.path.splitext(x)[0] for x in run.lista(e)[:12]]), 'fichas')
+    with Pool(4) as p: json.dump(dict(p.map(grava, range(len(C)), 1)), open(R + '/docs/site/demo.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    print(sum(os.path.getsize(D + x) for x in os.listdir(D)) >> 10, 'KB')

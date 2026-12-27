@@ -27,6 +27,7 @@ import base64; b64 = lambda b: base64.b64encode(b).decode()
 async def pagina(nav, extra=None, **k):
     c = await nav.new_context(viewport={'width': k.pop('larg', 1200), 'height': 900}, **k); p = await c.new_page(); p.erros = []
     p.on('pageerror', lambda e: p.erros.append(str(e))); p.on('console', lambda m: p.erros.append(m.text) if m.type == 'error' else None); p.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+    await p.add_init_script("window.contaTeste = ''")      # nunca somar no contador de verdade, nem na pagina publicada
     if extra: await p.add_init_script(extra)
     await p.goto(U); return p
 async def cartao(p, arqs, erro=False):
@@ -117,6 +118,70 @@ async def t_sem_gravacao(nav):
     await aba(p, 'temas'); await p.click('#temas button:has-text("Hedgehog")'); await tem(p, '#feito', 'Hedgehog'); await aba(p, 'capas'); await p.click('#buscar'); await tem(p, '#feito', 'prontos', timeout=60000); await p.click('#avancar'); await p.click('#avancar'); await foto(p, 'baixar')
     async with p.expect_download() as e: await p.click('#baixar-lista a:has-text("MEGAOS")')
     assert rd(await (await e.value).path()) == NV and await p.locator('#baixar-lista a').count() == 5; assert not p.erros, p.erros
+async def publicada(nav, serv, extra=FALSO, **k):      # a pagina no endereco publicado, servida desta pasta, com um contador de mentira; o resto da internet fica fechado
+    import mimetypes; c = await nav.new_context(viewport={'width': k.pop('larg', 1200), 'height': 900}); p = await c.new_page(); p.erros = []; p.on('pageerror', lambda e: p.erros.append(str(e))); p.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+    async def rota(r):
+        u = r.request.url.split('?')[0].split('#')[0]; base = 'https://ftbraian.github.io/MegaX7Plus/'; conta = 'https://abacus.jasoncameron.dev/'
+        if u.startswith(base):
+            a = R + '/docs/' + (u[len(base):] or 'index.html'); return await r.fulfill(body=rd(a), content_type=mimetypes.guess_type(a)[0] or 'text/plain') if os.path.isfile(a) else await r.fulfill(status=404)
+        if not u.startswith(conta): return await r.abort()
+        que, chave = u[len(conta):].split('/', 1); assert chave == 'ftbraian-mega-x7-plus/instalacoes' and r.request.method == 'GET' and not r.request.post_data and 'referer' not in r.request.headers and 'cookie' not in r.request.headers, u
+        serv['pedidos'].append(que)
+        if serv.get('fora') == 'erro': return await r.abort()
+        if serv.get('fora') == 'mudo': return                  # nunca responde
+        if que == 'hit': serv['n'] += 1
+        ok = serv['n'] > 0; await r.fulfill(status=200 if ok else 404, headers={'access-control-allow-origin': '*'}, json={'value': serv['n']} if ok else {'error': 'Key not found'})
+    await c.route('**/*', rota); await p.add_init_script(extra); await p.goto('https://ftbraian.github.io/MegaX7Plus/'); await p.wait_for_selector('#versoes-lista li'); return p
+async def t_contador(nav):
+    s = {'n': 0, 'pedidos': []}; p = await publicada(nav, s); hits = lambda: s['pedidos'].count('hit')
+    async def quer(n): await p.wait_for_timeout(300); assert hits() == n, (hits(), n)
+    await p.wait_for_timeout(300); assert s['pedidos'] == ['get']; await tem(p, '#conta', '47 instalações feitas')
+    await cartao(p, sd(OR)); await p.check('#copia'); await quer(0); await p.click('#instalar'); await tem(p, '#feito', 'instalado'); await quer(1)      # instalacao nova
+    await aba(p, 'temas'); await p.click('#temas button:has-text("Kombat")'); await tem(p, '#feito', 'Kombat'); await p.click('#sons'); await tem(p, '#feito', 'Sons'); await quer(1)
+    async def outra(t): await aba(p, 'menu'); await p.evaluate("document.getElementById('mais-menu').open = true"); await p.click('#outras li:has-text("%s") button' % t)
+    await outra('Versão 1.3'); await tem(p, '#feito', 'Menu 1.3'); await quer(2)                    # troca de versao
+    await p.click('#instalar'); await tem(p, '#feito', 'Menu 1.4'); await quer(3)                  # atualizacao
+    await outra('original'); await tem(p, '#pronto-titulo', 'original'); await quer(3)             # voltar ao original nao soma
+    await aba(p, 'menu'); await p.check('#copia'); await p.click('#instalar'); await tem(p, '#feito', 'instalado'); await quer(4)      # gravar de novo
+    from PIL import Image; Image.new('RGB', (300, 420), (0, 200, 0)).save(F + '/conta.png'); await aba(p, 'capas'); await p.click('#grade button >> nth=0'); await p.set_input_files('#trocar-arquivo', F + '/conta.png'); await tem(p, '#trocar-estado', 'Nova capa')
+    await p.click('#trocar-ok'); await p.click('#avancar'); await tem(p, '#feito', 'Capas gravadas'); await quer(4)      # so capas
+    await p.reload(); await tem(p, '#conta', '51 instalações feitas'); assert not p.erros, p.erros
+    for n, t in ((1, '48 instalações feitas'), (1234, '1.281 instalações feitas')):
+        s['n'] = n; await p.reload(); await tem(p, '#conta', t); assert (await p.inner_text('#conta')).split() == t.split()
+    await foto(p, 'contador'); s['n'] = 123; p = await publicada(nav, s, larg=375); await tem(p, '#conta', '170'); assert await p.evaluate('document.documentElement.scrollWidth') <= 375; await foto(p, 'contador-celular')
+async def t_contador_baixar(nav):      # soma ao baixar o MEGAOS.bin, uma vez por preparacao
+    d = tempfile.mkdtemp() + '/sd'
+    for a, b in sd(OR).items(): os.makedirs(os.path.dirname(d + '/' + a), exist_ok=True); open(d + '/' + a, 'wb').write(b)
+    s = {'n': 0, 'pedidos': []}; p = await publicada(nav, s, 'delete window.showDirectoryPicker')
+    async def baixa(nome, n):
+        async with p.expect_download(): await p.click('#baixar-lista a:has-text("%s")' % nome)
+        await p.wait_for_timeout(300); assert s['pedidos'].count('hit') == n, (nome, s, n)
+    await p.set_input_files('#pasta', d); await p.wait_for_selector('#instalar'); await p.check('#copia'); await p.click('#instalar'); await tem(p, '#feito', 'preparado'); await p.click('#avancar'); await p.click('#avancar'); await p.click('#avancar')
+    await baixa('FAVORITO', 0); await baixa('MEGAOS', 1); await baixa('MEGAOS', 1)
+    await aba(p, 'temas'); await p.click('#temas button:has-text("Kombat")'); await tem(p, '#feito', 'Kombat'); await p.click('#avancar'); await baixa('MEGAOS', 1)
+    async def outra(t): await aba(p, 'menu'); await p.evaluate("document.getElementById('mais-menu').open = true"); await p.click('#outras li:has-text("%s") button' % t)
+    await outra('Versão 1.3'); await tem(p, '#feito', 'preparado'); await outra('original'); await tem(p, '#pronto-titulo', 'Falta copiar'); await baixa('MEGAOS', 1); assert not p.erros, p.erros
+async def t_contador_fora_do_ar(nav):
+    for fora in ('erro', 'mudo'):
+        s = {'n': 5, 'pedidos': [], 'fora': fora}; p = await publicada(nav, s); await cartao(p, sd(OR)); await p.check('#copia'); await p.click('#instalar'); await tem(p, '#feito', 'Menu 1.4 instalado'); await p.wait_for_timeout(300)
+        assert await ler(p, 'MEGAOS.bin') == NV and s['pedidos'] == ['get', 'hit'] and await p.is_hidden('#aviso-cartao') and await p.is_hidden('#erro') and not p.erros, (fora, s, p.erros)
+        assert await p.evaluate("document.getElementById('conta').hidden")
+async def t_contador_so_no_site(nav):      # neste computador, sem desligar nada, nenhum pedido sai
+    p = await pagina(nav, FALSO + '; delete window.contaTeste'); assert await p.evaluate("!('contaTeste' in window)"); vi = []; p.context.on('request', lambda r: vi.append(r.url)); await p.reload(); await cartao(p, sd(OR)); await p.check('#copia'); await p.click('#instalar'); await tem(p, '#feito', 'instalado'); await p.wait_for_timeout(300)
+    assert vi and all(u.startswith(U) for u in vi), vi; assert await p.evaluate("document.getElementById('conta').hidden") and not p.erros, p.erros
+async def t_demonstracao(nav):      # cada funcao mostra a sua tela; pausa; teclado; sem o arquivo, fica a foto
+    import json; d = json.load(open(R + '/docs/site/demo.json')); from PIL import Image
+    p = await pagina(nav, FALSO); await p.locator('#demo').scroll_into_view_if_needed(); await p.wait_for_selector('#pe:not([hidden])'); nomes = await p.eval_on_selector_all('#funcoes [role=tab]', 'x => x.map(b => b.dataset.clipe)'); assert nomes == list(d)
+    for n in nomes: assert Image.open(R + '/docs/img/demo/%s.png' % n).size == (320, 224 * len(d[n])), n
+    await p.click('#pausar'); await tem(p, '#pausar', 'Tocar'); vistos = set()
+    for n in nomes: await p.click('#fn-' + n); await tem(p, '#legenda-texto', d[n][0]['txt']); await p.wait_for_timeout(150); vistos.add(await p.evaluate("document.getElementById('visor').toDataURL().slice(-3000)")); assert await p.get_attribute('#fn-' + n, 'aria-selected') == 'true'
+    assert len(vistos) >= 3; a = await p.inner_text('#legenda'); await p.wait_for_timeout(2000); assert await p.inner_text('#legenda') == a      # parado mesmo
+    await p.click('#fn-busca'); await p.click('#pausar'); await tem(p, '#legenda', 'segure C'); await foto(p, 'demonstracao'); await tem(p, '#legenda', 'Escreva', timeout=4000); await p.focus('#fn-busca'); await p.keyboard.press('ArrowDown'); await tem(p, '#fn-favoritos[aria-selected=true]', 'Favoritos')
+    await p.locator('#serve').scroll_into_view_if_needed(); await p.wait_for_timeout(300); assert await p.eval_on_selector_all('.foto img', 'x => x.length === 2 && x.every(i => i.naturalWidth > 0)'); assert not p.erros, p.erros
+    c = await nav.new_context(viewport={'width': 1200, 'height': 900}); p = await c.new_page(); await p.add_init_script("window.contaTeste = ''"); await p.route('**/demo.json', lambda r: r.abort()); await p.goto(U); await p.locator('#demo').scroll_into_view_if_needed(); await p.wait_for_timeout(400); assert await p.is_visible('#visor-reserva') and await p.is_hidden('#pe')
+async def t_inicio_larguras(nav):
+    for w in (375, 800, 1200):
+        p = await pagina(nav, FALSO, larg=w); await p.locator('#demo').scroll_into_view_if_needed(); await p.wait_for_selector('#pe:not([hidden])'); await p.locator('#serve').scroll_into_view_if_needed(); await p.wait_for_timeout(500); l, b = [await p.locator(q).bounding_box() for q in ('#legenda-texto', '#pausar')]; assert l['x'] + l['width'] <= b['x'] or l['y'] >= b['y'] + b['height'], (w, 'legenda por baixo do botao'); assert await p.evaluate('document.documentElement.scrollWidth') <= w, w; await foto(p, 'inicio-%d' % w, full_page=True)
 async def t_ajuda(nav):
     p = await pagina(nav, FALSO); await foto(p, 'inicio-ajuda', full_page=True); await p.click('nav a:has-text("Ajuda")'); await p.wait_for_url('**/ajuda/'); await p.wait_for_selector('#assuntos button'); await foto(p, 'ajuda')
     vis = lambda: p.locator('.assunto details:visible').count(); n = await vis(); assert n == await p.locator('.assunto details').count() > 25 and f'Todas {n}' in await p.inner_text('#assuntos')
@@ -134,7 +199,8 @@ async def t_celular(nav):
     await foto(p, 'celular2'); assert not p.erros, p.erros
 async def main():
     async with async_playwright() as pw:
-        nav = await pw.chromium.launch(channel='chrome'); ts = [(n, f) for n, f in globals().items() if n.startswith('t_')]; vez = asyncio.Semaphore(3)
+        # segunda trava: o endereco do contador de verdade nem e encontrado
+        nav = await pw.chromium.launch(channel='chrome', args=['--host-resolver-rules=MAP abacus.jasoncameron.dev ~NOTFOUND']); ts = [(n, f) for n, f in globals().items() if n.startswith('t_')]; vez = asyncio.Semaphore(3)
         async def um(n, f):
             async with vez:
                 try: await asyncio.wait_for(f(nav), 110); print('ok   ', n); return 0

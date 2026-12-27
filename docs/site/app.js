@@ -19,6 +19,18 @@ function ocupar(v) {
 addEventListener('beforeunload', e => { if (ocupado || mudancas) e.preventDefault(); });
 const el = (tag, texto, classe) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (classe) e.className = classe; return e; };
 
+// ---- contador de instalacoes: so soma 1, sem dizer nada da pessoa, do cartao nem dos jogos. Nao espera resposta; se falhar, nada muda
+// So conta no site publicado. Nos testes, window.contaTeste troca o endereco ('' desliga)
+const CONTA = 'contaTeste' in window ? window.contaTeste : location.hostname === 'ftbraian.github.io' ? 'https://abacus.jasoncameron.dev/' : '';
+const CHAVE = 'ftbraian-mega-x7-plus/instalacoes', ANTES = 47;      // ANTES: instalacoes de antes do contador, contadas pelo autor em 27/12/2026
+let aContar = false;      // ha um menu gravado, ou preparado para baixar, que ainda nao foi somado
+const pedeConta = async que => { const r = await fetch(`${CONTA}${que}/${CHAVE}`, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }); return r.ok ? r.json() : r.status === 404 ? { value: 0 } : null; };      // 404: ninguem instalou ainda
+function contaInstalacao() { if (!CONTA || !aContar) return; aContar = false; pedeConta('hit').catch(() => {}); }
+async function mostraConta() {
+  if (!CONTA) return;
+  try { const j = await pedeConta('get'), n = ANTES + Number(j?.value ?? NaN); if (!(n > 0)) return; $('conta-numero').textContent = num(n); $('conta').hidden = false; } catch {}
+}
+
 // ---- telas: entrada -> menu -> capas -> temas -> pronto
 const PASSOS = ['menu', 'capas', 'temas', 'pronto'];
 function ir(t) {
@@ -81,7 +93,7 @@ function lerPorLista(fs) {
 async function abrir(ler) {
   if (mudancas && !confirm('Há capas trocadas que ainda não foram gravadas. Abrir outro cartão e perder essas trocas?')) return;
   ocupar(true); avisar('aviso-cartao'); avisar('erro'); $('feito').hidden = true; $('copia').checked = false; if (tela !== 'entrada') { cartao = null; tela = 'entrada'; $('entrada').hidden = false; $('cartao').hidden = true; }
-  cartao = original = estado = prefs = null; mudancas = 0; baixar.clear(); let destino = 'entrada', problema = '';
+  cartao = original = estado = prefs = null; mudancas = 0; aContar = false; baixar.clear(); let destino = 'entrada', problema = '';
   try {
     [info, [acervo, dadosFichas, dadosTrapacas]] = await Promise.all([carregarInfo(), acervoP ??= Promise.all([dados('capas').then(d => new Acervo(d)), dados('fichas').then(acervoFichas), dados('trapacas').then(acervoTrapacas)])]);
     const c = await ler();
@@ -97,8 +109,8 @@ async function abrir(ler) {
   modo(); ocupar(false); ir(destino); avisar('erro', problema, true);
 }
 function modo() {
-  $('modo').textContent = GRAVA ? 'Abra o cartão inteiro, não uma pasta dentro dele. O navegador vai pedir permissão para alterar os arquivos; nada sai do seu computador.'
-    : 'Este navegador só lê o cartão: no fim, você baixa os arquivos e os copia. Para gravar direto, use o Chrome ou o Edge no computador. Se aparecer um aviso de envio de arquivos, pode aceitar: nada sai do seu computador.';
+  $('modo').textContent = GRAVA ? 'Abra o cartão inteiro, não uma pasta dentro dele. O navegador vai pedir permissão para alterar os arquivos; nenhum arquivo sai do seu computador.'
+    : 'Este navegador só lê o cartão: no fim, você baixa os arquivos e os copia. Para gravar direto, use o Chrome ou o Edge no computador. Se aparecer um aviso de envio de arquivos, pode aceitar: nenhum arquivo sai do seu computador.';
 }
 $('abrir').onclick = $('outro').onclick = $('trocar-cartao').onclick = async () => {
   if (!GRAVA) return $('pasta').click();
@@ -155,7 +167,7 @@ async function trocarMenu(v) {       // null = voltar ao original
     if (v && !cartao.arquivos.has('favorito.dat')) await entregar('FAVORITO.DAT', favoritosVazios());      // so quando nao existe: nunca apaga os favoritos
     await entregar('MEGAOS.bin', novo); estado = await identificar(novo, info); await lerPrefs(); ok = true;
   } catch (e) { avisar('erro', explicar(e), true); } finally { andar(); ocupar(false); }
-  if (!ok) return; if (!v) return ir('pronto');
+  if (!ok) return; aContar = !!v; if (cartao.pasta) contaInstalacao(); if (!v) return ir('pronto');
   feito(`Menu ${v.versao} ${cartao.pasta ? (antes === 'original' ? 'instalado' : 'gravado') : 'preparado: você baixa tudo junto no fim'}.`); ir('menu');
 }
 $('instalar').onclick = () => trocarMenu(nova());
@@ -184,7 +196,7 @@ function verPronto() {
   $('pronto-titulo').textContent = baixar.size ? 'Falta copiar para o cartão' : o ? 'O menu original está de volta' : 'Pronto para jogar';
   $('pronto-texto').textContent = baixar.size ? 'Baixe os arquivos e copie todos para a pasta MEGA do cartão, substituindo os que já existirem. Depois:' : o ? 'Seus jogos, saves e favoritos continuam no cartão.' : 'Está tudo gravado no cartão.';
   $('botoes-novos').hidden = o; $('baixar-lista').querySelectorAll('a').forEach(a => URL.revokeObjectURL(a.href));
-  $('baixar-lista').replaceChildren(...[...baixar].map(([nome, b]) => { const e = el('li'), a = el('a', `Baixar ${nome}`, 'botao'); a.href = URL.createObjectURL(new Blob([b])); a.download = nome; e.append(a); return e; }));
+  $('baixar-lista').replaceChildren(...[...baixar].map(([nome, b]) => { const e = el('li'), a = el('a', `Baixar ${nome}`, 'botao'); a.href = URL.createObjectURL(new Blob([b])); a.download = nome; if (nome === 'MEGAOS.bin') a.onclick = contaInstalacao; e.append(a); return e; }));
 }
 
 // ---- converter imagens
@@ -316,4 +328,4 @@ $('trocar-ok').onclick = () => {
   else { capas.delete(atual.chave); atual.tirada = true; if (capas.size) mudancas++; }
   $('feito').hidden = true; $('trocar').close(); verCapas();
 };
-modo();
+modo(); mostraConta();

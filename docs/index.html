@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MEGA X7 Plus: menu, capas e temas</title>
 <meta name="description" content="MEGA X7 Plus: instale e atualize o menu do cartucho Mega X7 Ultra, busque capas e escolha temas, direto do navegador.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' blob: data:; style-src 'self'; font-src 'self'; script-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://abacus.jasoncameron.dev; img-src 'self' blob: data:; style-src 'self'; font-src 'self'; script-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="site/icone.svg">
 <link rel="stylesheet" href="site/estilo.css">
 <script type="module" src="site/app.js"></script>
+<script type="module" src="site/demo.js"></script>
 </head>
 <body>
 <header class="topo">
   <a class="logo" href="./"><img src="site/placa.svg" width="1760" height="200" alt="MEGA X7 Plus"></a>
-  <nav><a href="ajuda/">Ajuda</a><a href="https://github.com/ftbraian/MegaX7Plus">GitHub</a></nav>
+  <nav><a class="so-inicio" href="#serve">Meu cartucho serve?</a><a class="so-inicio" href="#funcoes">Funções</a><a href="ajuda/">Ajuda</a><a href="https://github.com/ftbraian/MegaX7Plus">GitHub</a></nav>
 </header>
 <main>
   <div id="entrada">
@@ -25,20 +26,49 @@
         <p><button id="abrir" class="botao grande">Abrir o microSD</button></p>
         <p id="modo" class="nota" role="status"></p>
         <p id="aviso-cartao" class="aviso erro" role="alert" hidden></p>
+        <p id="conta" hidden><b id="conta-numero"></b> instalações feitas</p>
       </div>
       <div class="disco">
         <img class="tv" src="img/demo.gif" width="640" height="448" alt="O menu em uso: lista com capas, busca, favoritos e troca de tema">
         <p class="luz" aria-hidden="true">POWER <i></i> ON</p>
       </div>
     </section>
-    <p class="atencao"><b>Só para o clone Mega X7 Ultra Colorful (KYTECH).</b> Não use em um EverDrive original da Krikzz nem em outros clones.</p>
-    <section class="conheca" aria-label="O que o menu novo faz">
-      <figure><img src="img/lista.png" width="640" height="448" loading="lazy" alt="Lista de jogos com a capa ao lado"><figcaption><b>Capas</b> ao lado da lista</figcaption></figure>
-      <figure><img src="img/ficha.png" width="640" height="448" loading="lazy" alt="Ficha do jogo com foto da tela, gênero, jogadores e produtora"><figcaption><b>Ficha</b> com foto e dados do jogo</figcaption></figure>
-      <figure><img src="img/busca.png" width="640" height="448" loading="lazy" alt="Teclado de busca com resultados"><figcaption><b>Busca</b> em todo o cartão</figcaption></figure>
-      <figure><img src="img/favoritos.png" width="640" height="448" loading="lazy" alt="Lista de favoritos"><figcaption><b>Favoritos</b> e jogados recentemente</figcaption></figure>
-      <figure><img src="img/hedgehog.png" width="640" height="448" loading="lazy" alt="Menu com o tema Hedgehog"><figcaption><b>Três temas</b> com sons</figcaption></figure>
-      <figure><img src="img/kombat.png" width="640" height="448" loading="lazy" alt="Menu com o tema Kombat"><figcaption><b>Em português</b>, com ajuda na tela</figcaption></figure>
+    <section class="serve" id="serve">
+      <h2>Meu cartucho serve?</h2>
+      <p>O MEGA X7 Plus é para o clone <b>Mega X7 Ultra</b>, de caixa vermelha ou preta.</p>
+      <div class="cartuchos">
+        <figure><div class="foto"><img src="img/cartucho-vermelho.webp" width="720" height="525" loading="lazy" alt="Cartucho vermelho transparente, com a etiqueta Mega X7 Ultra"></div><figcaption><b>Caixa vermelha</b><span class="selo">Compatível</span></figcaption></figure>
+        <figure><div class="foto"><img src="img/cartucho-preto.webp" width="597" height="429" loading="lazy" alt="Cartucho preto transparente, com a etiqueta Mega X7 Ultra"></div><figcaption><b>Caixa preta</b><span class="selo">Compatível</span></figcaption></figure>
+        <div class="certeza">
+          <h3>Como ter certeza</h3>
+          <p>A foto só ajuda a reconhecer. Ao abrir o microSD, o site confere o menu que está nele. Se for outra versão, ele avisa e não altera nada.</p>
+          <h3>Não use em</h3>
+          <ul><li>EverDrive original da Krikzz</li><li>Outros clones</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="funcoes" id="funcoes">
+      <h2>Veja o menu funcionando</h2>
+      <div class="vitrine">
+        <div class="escolha" role="tablist" aria-label="Funções do menu" aria-orientation="vertical">
+          <button role="tab" id="fn-capa" data-clipe="capa" aria-controls="demo" aria-selected="true"><b>Capas</b><span>A capa do jogo escolhido, ao lado da lista.</span></button>
+          <button role="tab" id="fn-ficha" data-clipe="ficha" aria-controls="demo" aria-selected="false" tabindex="-1"><b>Ficha do jogo</b><span>Foto da tela, ano, gênero, jogadores e produtora.</span></button>
+          <button role="tab" id="fn-trapacas" data-clipe="trapacas" aria-controls="demo" aria-selected="false" tabindex="-1"><b>Trapaças</b><span>1.092 jogos, só com as feitas para a versão exata.</span></button>
+          <button role="tab" id="fn-busca" data-clipe="busca" aria-controls="demo" aria-selected="false" tabindex="-1"><b>Busca</b><span>Procura em todo o cartão enquanto você escreve.</span></button>
+          <button role="tab" id="fn-favoritos" data-clipe="favoritos" aria-controls="demo" aria-selected="false" tabindex="-1"><b>Favoritos e recentes</b><span>252 favoritos e os 21 últimos jogos abertos.</span></button>
+          <button role="tab" id="fn-temas" data-clipe="temas" aria-controls="demo" aria-selected="false" tabindex="-1"><b>Três temas</b><span>A escolha fica guardada no cartão.</span></button>
+        </div>
+        <div id="demo" role="tabpanel" aria-labelledby="fn-capa">
+          <div class="visor"><img id="visor-reserva" src="img/lista.png" width="640" height="448" loading="lazy" alt="Lista de jogos com a capa ao lado"><canvas id="visor" width="320" height="224" role="img" hidden></canvas></div>
+          <div id="pe" hidden>
+            <svg id="controle" viewBox="0 0 220 112" aria-hidden="true"><path class="ct-corpo" d="M56 8Q110 0 164 8C196 12 216 34 216 62C216 90 200 108 180 108C160 108 152 90 138 86Q110 80 82 86C68 90 60 108 40 108C20 108 4 90 4 62C4 34 24 12 56 8Z"/><circle class="ct-base" cx="52" cy="52" r="30"/>
+              <path class="ct-cruz" d="M44 28h16v16h16v16H60v16H44V60H28V44h16z"/><path data-b="U" d="M44 28h16v16H44z"/><path data-b="D" d="M44 60h16v16H44z"/><path data-b="L" d="M28 44h16v16H28z"/><path data-b="R" d="M60 44h16v16H60z"/>
+              <rect data-b="S" x="95" y="30" width="30" height="11" rx="5.5"/><text class="ct-start" x="110" y="55">START</text><circle data-b="A" cx="144" cy="66" r="12"/><circle data-b="B" cx="167" cy="54" r="12"/><circle data-b="C" cx="191" cy="44" r="12"/><text x="144" y="70">A</text><text x="167" y="58">B</text><text x="191" y="48">C</text></svg>
+            <p id="legenda"><b id="legenda-tecla"></b><span id="legenda-texto"></span></p><button id="pausar" class="botao leve">Pausar</button>
+          </div>
+        </div>
+      </div>
+      <p class="nota">E ainda: tudo em português, sons que dá para desligar e uma tela com todos os botões. Ao sair de um jogo, o menu volta para onde você estava. Jogos, capas e fotos pertencem aos seus donos e aparecem só para mostrar o menu.</p>
     </section>
     <section class="versoes" id="versoes"><h2>Versões do menu</h2><div id="versoes-lista"></div><p><a href="https://github.com/ftbraian/MegaX7Plus/releases">Ver no GitHub</a></p></section>
   </div>

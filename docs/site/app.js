@@ -1,7 +1,7 @@
 import { sha, jogo, Acervo, acervoFichas, montarFicha, acervoTrapacas, gravarTrapacas, lerTrapacas, lerCapas, gravarCapas, desenhar, identificar, montar, favoritosVazios, lerPreferencias, mudarPreferencias, MAX_CAPAS } from './nucleo.js';
 const $ = id => document.getElementById(id), num = n => n.toLocaleString('pt-BR'), GRAVA = 'showDirectoryPicker' in window, BAK = 'MEGAOS-original.bak';
 const plural = (n, um, varios) => `${num(n)} ${n === 1 ? um : varios}`;
-const dados = n => fetch(`site/${n}.json`).then(r => { if (!r.ok) throw new Error('Não consegui carregar os dados do site. Recarregue a página.'); return r.json(); });
+const dados = n => fetch(`site/${n}.json`).catch(() => ({})).then(r => { if (!r.ok) throw new Error('Não consegui carregar os dados do site. Recarregue a página.'); return r.json(); });
 let infoP, acervoP, info, acervo, dadosFichas, dadosTrapacas;
 let cartao = null;        // { arquivos: Map nome minusculo -> {nome, ler()}, pasta?, jogos }
 let original = null, estado = null, prefs = null, capas = new Map(), fichas = new Map(), trapacas = new Set(), mudancas = 0, ocupado = false, parou = false, tela = 'entrada';
@@ -10,11 +10,12 @@ const baixar = new Map();  // arquivos prontos quando o navegador nao grava no c
 const nova = () => info.versoes[0], nosso = () => estado?.tipo === 'nosso', emDia = () => estado?.v === nova(), data = d => d.split('-').reverse().join('/');
 
 function avisar(id, texto, erro = false) { const e = $(id); e.hidden = !texto; e.textContent = texto || ''; e.classList.toggle('erro', erro); }
-const explicar = e => e.name === 'NotAllowedError' ? 'O navegador não teve permissão para usar o cartão. Escolha o microSD de novo e permita.'
-  : e.name === 'NotFoundError' ? 'O cartão não foi encontrado. Ele foi retirado? Abra o cartão de novo.'
+const explicar = e => e.name === 'NotAllowedError' || e.name === 'SecurityError' ? 'O navegador não teve permissão para usar o cartão. Escolha o microSD de novo e permita.'
+  : e.name === 'NotFoundError' || e.name === 'NotReadableError' ? 'O cartão não foi encontrado. Ele foi retirado? Abra o cartão de novo.'
+  : e.name === 'NoModificationAllowedError' || e.name === 'InvalidStateError' ? 'O cartão não aceita gravação agora. Veja a trava do adaptador e feche outros programas que usem o cartão.'
   : e.name === 'QuotaExceededError' ? 'Falta espaço no cartão.' : e.message || String(e);
 function ocupar(v) {
-  ocupado = v; document.querySelectorAll('.botao:not(a), #abas button, #temas button, #sons, #outras button').forEach(b => { if (b.id !== 'parar' && !b.closest('dialog')) b.disabled = v; });
+  ocupado = v; document.querySelectorAll('.botao:not(a), #abas button, #temas button, #sons, #outras button').forEach(b => { if (b.id !== 'parar' && !b.closest('dialog, .guia')) b.disabled = v; });
   if (!v) { abas(); botaoInstalar(); } passo();
 }
 addEventListener('beforeunload', e => { if (ocupado || mudancas) e.preventDefault(); });

@@ -193,6 +193,37 @@ async def t_demonstracao(nav):      # cada funcao mostra a sua tela; pausa; tecl
 async def t_inicio_larguras(nav):
     for w in (375, 800, 1200):
         p = await pagina(nav, FALSO, larg=w); await p.locator('#demo').scroll_into_view_if_needed(); await p.wait_for_selector('#pe:not([hidden])'); await p.locator('#serve').scroll_into_view_if_needed(); await p.wait_for_timeout(500); l, b = [await p.locator(q).bounding_box() for q in ('#legenda-texto', '#pausar')]; assert l['x'] + l['width'] <= b['x'] or l['y'] >= b['y'] + b['height'], (w, 'legenda por baixo do botao'); assert await p.evaluate('document.documentElement.scrollWidth') <= w, w; await foto(p, 'inicio-%d' % w, full_page=True)
+async def t_passo_a_passo(nav):      # navegacao, ids, links e mensagens iguais as do codigo
+    import re; p = await pagina(nav, FALSO); await p.wait_for_selector('#versoes-lista li'); n = await p.locator('.guia [role=tab]').count(); vis = lambda: p.eval_on_selector_all('.ip', 'x => x.map((e, i) => e.hidden ? 0 : i + 1).filter(Boolean)')
+    assert n == 7 and await vis() == [1] and await p.is_disabled('#ip-volta')
+    for k in range(2, n + 1): await p.click('#ip-segue'); assert await vis() == [k] and await p.get_attribute('#in%d' % k, 'aria-selected') == 'true' and ('Passo %d de %d' % (k, n)) in await p.inner_text('#ip%d .qual-passo' % k)
+    assert await p.is_disabled('#ip-segue') and await p.is_enabled('#ip-volta'); await p.click('#ip-volta'); assert await vis() == [n - 1]
+    await p.focus('#in%d' % (n - 1)); await p.keyboard.press('ArrowDown'); assert await vis() == [n]; await p.keyboard.press('ArrowRight'); assert await vis() == [1]; await p.keyboard.press('ArrowUp'); assert await vis() == [n]; await p.click('#in1'); assert await vis() == [1]
+    await p.click('#fn-busca'); await tem(p, '#fn-busca[aria-selected=true]', 'Busca'); assert await vis() == [1]; await p.click('#in4'); assert await p.get_attribute('#fn-busca', 'aria-selected') == 'true'; await p.click('#in1')
+    await cartao(p, {'jogos/a.bin': b'x'}, True); assert await p.is_disabled('#ip-volta')      # um erro ao abrir nao acende o botao
+    for u in (U, U + 'ajuda/'): await p.goto(u); ids = await p.eval_on_selector_all('[id]', 'x => x.map(e => e.id)'); assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
+    aj = open(R + '/docs/ajuda/index.html').read(); ini = open(R + '/docs/index.html').read(); guia = ini[ini.index('id="como-instalar"'):ini.index('id="versoes"')]
+    for a in re.findall(r'href="ajuda/#([^"]+)"', ini): assert 'id="%s"' % a in aj, a
+    for a in re.findall(r'href="(?:\.\./)?#([^"]+)"', ini + aj): assert 'id="%s"' % a in ini, a
+    limpa = lambda t: re.sub(r'\s+', ' ', re.sub('<[^>]+>', '', t)); cod = ''.join(open(R + '/docs/site/' + f).read() for f in ('app.js', 'nucleo.js')); tudo = cod + limpa(ini.replace(guia, '')); txt = limpa(guia)
+    for dt in re.findall('<dt>(.*?)</dt>', guia):
+        for q in re.findall('“([^”]*)”', dt):
+            if q != 'volume removível': assert all(x.strip(' .') in tudo for x in q.split('…')), ('mensagem que o site nao mostra', q)
+    msgs = re.findall(r"new Error\(['`]([^'`$]+)", cod) + re.findall(r"\? '([^']{20,})'\n", cod[:cod.index('function ocupar')]) + re.findall(r"confirm\('([^']+)", cod) + re.findall(r"avisar\('erro', ['`]([^'`$]+)", cod)
+    fora = ('Este não é o MEGAOS.bin original da versão compatível.',)      # nao chega a tela: identificar() ja recusou antes
+    falta = [m for m in msgs if m not in fora and not (m.startswith('O ') and len(m) < 12) and m.split('.')[0].split(':')[0].split('?')[0][:44].strip() not in txt]; assert len(msgs) > 14 and not falta, falta
+    for i in re.findall(r'src="(img/instalar/[^"]+)" width="1064" height="868" loading="lazy" alt="[^"]+"', guia): assert os.path.exists(R + '/docs/' + i), i
+    assert guia.count('<img') == 5 and not p.erros, p.erros
+async def t_passo_a_passo_larguras(nav):
+    for w in (1280, 800, 390):
+        p = await pagina(nav, FALSO, larg=w)
+        for k in range(1, 8): await p.click('#in%d' % k); await p.wait_for_timeout(120); assert await p.evaluate('document.documentElement.scrollWidth') <= w, (w, k); await p.eval_on_selector_all('#ip%d details' % k, 'x => x.forEach(d => d.open = true)'); assert await p.evaluate('document.documentElement.scrollWidth') <= w, (w, k)
+        await p.click('#in4'); await p.eval_on_selector_all('.ip details', 'x => x.forEach(d => d.open = false)'); await p.wait_for_timeout(300); await p.locator('#como-instalar').screenshot(path=F + '/guia-%d.png' % w)
+        l, b = await p.locator('.passos').bounding_box(), await p.locator('.painel').bounding_box(); assert (b['x'] > l['x'] + l['width'] - 1) if w == 1280 else (b['y'] + b['height'] <= l['y']); assert await p.is_visible('#ip4 .faz') == (w < 1280)
+async def t_erros_do_cartao(nav):      # cartao travado, sem permissao, sem espaco e internet que caiu: aviso em portugues e nada pela metade
+    for nome, quer in (('NoModificationAllowedError', 'não aceita gravação'), ('NotAllowedError', 'não teve permissão'), ('QuotaExceededError', 'Falta espaço'), ('NotFoundError', 'não foi encontrado')):
+        p = await pagina(nav, FALSO); await cartao(p, sd(OR)); await p.evaluate("n => { FileSystemFileHandle.prototype.createWritable = async () => { throw new DOMException('text', n); }; }", nome); await p.check('#copia'); await p.click('#instalar'); await tem(p, '#erro', quer); assert await ler(p, 'MEGAOS.bin') == OR and await p.is_hidden('#feito')
+    p = await pagina(nav, FALSO); await p.route('**/fichas.json', lambda r: r.abort()); await cartao(p, sd(OR), True); assert 'Não consegui carregar os dados do site' in await p.inner_text('#aviso-cartao')
 async def t_ajuda(nav):
     p = await pagina(nav, FALSO); await foto(p, 'inicio-ajuda', full_page=True); await p.click('nav a:has-text("Ajuda")'); await p.wait_for_url('**/ajuda/'); await p.wait_for_selector('#assuntos button'); await foto(p, 'ajuda')
     vis = lambda: p.locator('.assunto details:visible').count(); n = await vis(); assert n == await p.locator('.assunto details').count() > 25 and f'Todas {n}' in await p.inner_text('#assuntos')
@@ -217,4 +248,4 @@ async def main():
                 try: await asyncio.wait_for(f(nav), 110); print('ok   ', n); return 0
                 except BaseException as e: print('FALHA', n, repr(e)[:600]); return 1
         ruim = sum(await asyncio.gather(*[um(*t) for t in ts])); await nav.close(); print(len(ts) - ruim, 'ok,', ruim, 'falhas'); return ruim
-sys.exit(asyncio.run(main()) > 0)
+if __name__ == '__main__': sys.exit(asyncio.run(main()) > 0)

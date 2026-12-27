@@ -10,11 +10,12 @@
 <link rel="stylesheet" href="site/estilo.css">
 <script type="module" src="site/app.js"></script>
 <script type="module" src="site/demo.js"></script>
+<script type="module" src="site/passos.js"></script>
 </head>
 <body>
 <header class="topo">
   <a class="logo" href="./"><img src="site/placa.svg" width="1760" height="200" alt="MEGA X7 Plus"></a>
-  <nav><a class="so-inicio" href="#serve">Meu cartucho serve?</a><a class="so-inicio" href="#funcoes">Funções</a><a href="ajuda/">Ajuda</a><a href="https://github.com/ftbraian/MegaX7Plus">GitHub</a></nav>
+  <nav><a class="so-inicio" href="#serve">Meu cartucho serve?</a><a class="so-inicio" href="#funcoes">Funções</a><a class="so-inicio" href="#como-instalar">Como instalar</a><a href="ajuda/">Ajuda</a><a href="https://github.com/ftbraian/MegaX7Plus">GitHub</a></nav>
 </header>
 <main>
   <div id="entrada">
@@ -69,6 +70,78 @@
         </div>
       </div>
       <p class="nota">E ainda: tudo em português, sons que dá para desligar e uma tela com todos os botões. Ao sair de um jogo, o menu volta para onde você estava. Jogos, capas e fotos pertencem aos seus donos e aparecem só para mostrar o menu.</p>
+    </section>
+    <section class="instalar" id="como-instalar">
+      <h2>Como instalar, passo a passo</h2>
+      <p>Escolha um passo para ver a tela e o que fazer se aparecer alguma mensagem.</p>
+      <div class="guia">
+        <div class="passos" role="tablist" aria-label="Passos da instalação" aria-orientation="vertical">
+          <button type="button" role="tab" id="in1" aria-controls="ip1" aria-selected="true"><i>1</i><span><b class="t">Copie o cartão para o computador</b><span class="f">Encaixe o microSD e copie tudo o que há nele para uma pasta.</span></span></button>
+          <button type="button" role="tab" id="in2" aria-controls="ip2" aria-selected="false" tabindex="-1"><i>2</i><span><b class="t">Abra o microSD no site</b><span class="f">No Chrome ou no Edge, clique em <b>Abrir o microSD</b> e escolha o cartão inteiro, não uma pasta dentro dele.</span></span></button>
+          <button type="button" role="tab" id="in3" aria-controls="ip3" aria-selected="false" tabindex="-1"><i>3</i><span><b class="t">Dê a permissão</b><span class="f">O navegador pergunta se o site pode editar o cartão. Aceite.</span></span></button>
+          <button type="button" role="tab" id="in4" aria-controls="ip4" aria-selected="false" tabindex="-1"><i>4</i><span><b class="t">Instale o menu</b><span class="f">Marque que já copiou o cartão e clique em <b>Instalar o menu</b>. Depois, clique em <b>Avançar</b>.</span></span></button>
+          <button type="button" role="tab" id="in5" aria-controls="ip5" aria-selected="false" tabindex="-1"><i>5</i><span><b class="t">Busque as capas</b><span class="f">Clique no botão vermelho <b>Buscar</b> e espere. Ele traz capas, fichas e trapaças. Depois, clique em <b>Avançar</b>.</span></span></button>
+          <button type="button" role="tab" id="in6" aria-controls="ip6" aria-selected="false" tabindex="-1"><i>6</i><span><b class="t">Escolha o tema</b><span class="f">Clique no tema que quiser: ele é gravado na hora. Depois, clique em <b>Terminei</b>.</span></span></button>
+          <button type="button" role="tab" id="in7" aria-controls="ip7" aria-selected="false" tabindex="-1"><i>7</i><span><b class="t">Ejete e ligue o console</b><span class="f">Ejete o cartão no computador antes de tirar e clique em <b>Concluir</b>. Ponha o cartão no cartucho e ligue: o menu novo abre sozinho.</span></span></button>
+        </div>
+        <div class="painel">
+          <div class="ip" id="ip1" role="tabpanel" aria-labelledby="in1">
+            <p class="qual-passo">Passo 1 de 7: Copie o cartão para o computador</p>
+            <p class="faz">Encaixe o microSD e copie tudo o que há nele para uma pasta.</p>
+            <div class="quadro"><div class="janela"><p class="barra-j">Seu computador</p><div class="pastas"><div><svg viewBox="0 0 64 72" width="76" height="86" aria-hidden="true"><path class="d-cartao" d="M8 4h34l14 14v50H8z"/><path class="d-pino" d="M16 10v12M24 10v12M32 10v12"/><path class="d-marca" d="M16 40h32v20H16z"/></svg><b>microSD</b></div><svg viewBox="0 0 60 30" width="84" height="42" aria-hidden="true"><path class="d-seta" d="M2 15h48M38 4l13 11-13 11"/></svg><div><svg viewBox="0 0 72 60" width="92" height="77" aria-hidden="true"><path class="d-cartao" d="M4 8h24l7 8h33v40H4z"/><path class="d-pino" d="M4 24h64"/></svg><b>Cópia do cartão</b></div></div></div></div>
+            <h3>Mensagens e dúvidas</h3>
+            <dl><div><dt>Por que copiar?</dt><dd>Se algo der errado, basta copiar tudo de volta. A cópia também guarda o menu original, que o site pode pedir depois.</dd></div><div><dt>O computador quer formatar o cartão</dt><dd>Não formate: isso apaga tudo. Tire o cartão, encaixe de novo e, se continuar, tente outro leitor.</dd></div></dl>
+          </div>
+          <div class="ip" id="ip2" role="tabpanel" aria-labelledby="in2" hidden>
+            <p class="qual-passo">Passo 2 de 7: Abra o microSD no site</p>
+            <p class="faz">No Chrome ou no Edge, clique em <b>Abrir o microSD</b> e escolha o cartão inteiro, não uma pasta dentro dele.</p>
+            <div class="quadro"><img src="img/instalar/abrir.webp" width="1064" height="868" loading="lazy" alt="Página inicial, com o botão Abrir o microSD destacado"></div>
+            <h3>Mensagens e dúvidas</h3>
+            <dl><div><dt>“Não achei MEGA/MEGAOS.bin.”</dt><dd>Você escolheu uma pasta de dentro do cartão, ou outro disco. Clique em <b>Abrir o microSD</b> de novo e escolha o cartão, aquele em que aparece a pasta MEGA.</dd></div><div><dt>“Este navegador só lê o cartão”</dt><dd>Dá para seguir. No fim, você baixa os arquivos e copia para o cartão. Para gravar direto, use o <a href="ajuda/#navegadores">Chrome ou o Edge</a>.</dd></div><div><dt>Posso usar o celular?</dt><dd>No Android, deve funcionar com o Chrome atualizado e um adaptador USB para microSD, mas ainda não testamos. Veja <a href="ajuda/#celular">como tentar</a>.</dd></div></dl>
+            <details><summary>Mensagens mais raras (3)</summary><dl><div><dt>“Lendo o cartão: … jogos”</dt><dd>É só esperar. Com milhares de jogos, pode levar um pouco.</dd></div><div><dt>“O cartão não foi encontrado. Ele foi retirado?”</dt><dd>O cartão saiu ou parou de responder. Encaixe de novo e abra-o outra vez no site.</dd></div><div><dt>“Não consegui carregar os dados do site.”</dt><dd>A internet pode ter caído. Confira a conexão e recarregue a página.</dd></div></dl></details>
+          </div>
+          <div class="ip" id="ip3" role="tabpanel" aria-labelledby="in3" hidden>
+            <p class="qual-passo">Passo 3 de 7: Dê a permissão</p>
+            <p class="faz">O navegador pergunta se o site pode editar o cartão. Aceite.</p>
+            <div class="quadro"><div class="janela"><p class="barra-j">Janela do navegador</p><div class="pede"><b>Permitir que este site edite os arquivos de “MEGA X7”?</b><p>O site vai poder ver e gravar arquivos nesta pasta.</p><div><span>Cancelar</span><span class="sim">Editar arquivos</span></div></div><p class="ilustra">Desenho para exemplo. O texto muda conforme o navegador.</p></div></div>
+            <h3>Mensagens e dúvidas</h3>
+            <dl><div><dt>“O navegador não teve permissão para usar o cartão.”</dt><dd>Clique em <b>Abrir o microSD</b> de novo e escolha <b>Editar arquivos</b> ou <b>Permitir</b>.</dd></div><div><dt>O Mac pergunta sobre um “volume removível”</dt><dd>É o microSD. Permita o acesso.</dd></div><div><dt>É seguro?</dt><dd>Sim. O site só grava na pasta MEGA, e nenhum arquivo sai do computador. Veja <a href="ajuda/#o-que-grava">o que é gravado</a>.</dd></div><div><dt>O navegador fala em enviar arquivos</dt><dd>Isso aparece quando ele só lê o cartão. Pode aceitar: nada é enviado para a internet.</dd></div></dl>
+          </div>
+          <div class="ip" id="ip4" role="tabpanel" aria-labelledby="in4" hidden>
+            <p class="qual-passo">Passo 4 de 7: Instale o menu</p>
+            <p class="faz">Marque que já copiou o cartão e clique em <b>Instalar o menu</b>. Depois, clique em <b>Avançar</b>.</p>
+            <div class="quadro"><img src="img/instalar/menu.webp" width="1064" height="868" loading="lazy" alt="Passo 1. Menu, com o botão Instalar o menu destacado"></div>
+            <h3>Mensagens e dúvidas</h3>
+            <dl><div><dt>O botão está apagado</dt><dd>Falta marcar <b>Já copiei o microSD inteiro para o computador</b>.</dd></div><div><dt>“Este menu não é compatível”</dt><dd>Pare aqui: seu cartucho usa outra versão do sistema, e nada foi alterado. Não troque o arquivo por conta própria. Use o cartão como estava e <a href="ajuda/#nao-compativel">conte para nós</a>.</dd></div><div><dt>“Atualizar para o menu …”</dt><dd>O cartão já tem o MEGA X7 Plus, e há uma versão nova. Clique em <b>Atualizar</b>: capas, favoritos e saves continuam lá.</dd></div><div><dt>“preciso do MEGAOS.bin original”</dt><dd>Clique em <b>Escolher o MEGAOS.bin original</b> e pegue o arquivo na pasta MEGA da cópia que você fez. <a href="ajuda/#pedir-original">Por que o site pede isso?</a></dd></div><div><dt>“Seu cartão tem a versão mais nova.”</dt><dd>Não falta nada neste passo. Clique em <b>Avançar</b>.</dd></div></dl>
+            <details><summary>Mensagens mais raras (8)</summary><dl><div><dt>“Este é um menu já melhorado.”</dt><dd>O arquivo que você escolheu já é o MEGA X7 Plus. Procure o MEGAOS.bin em uma cópia feita antes da primeira instalação.</dd></div><div><dt>“Este arquivo não é o MEGAOS.bin original da versão compatível.”</dt><dd>É o arquivo errado ou de outro cartucho. Procure na cópia do seu próprio cartão.</dd></div><div><dt>“Gravando o menu. Não retire o cartão...”</dt><dd>Espere a mensagem de que o menu foi instalado. Leva poucos segundos.</dd></div><div><dt>“O cartão não aceita gravação agora.”</dt><dd>Destrave a chavinha na lateral do adaptador e feche outros programas que usem o cartão. Depois, tente de novo.</dd></div><div><dt>“Falta espaço no cartão.”</dt><dd>Libere uns 200 MB e tente de novo.</dd></div><div><dt>“O arquivo … não ficou igual depois de gravado.”</dt><dd>Não use o cartão no console ainda. Tente gravar de novo. Se repetir, copie a pasta MEGA da sua cópia para o cartão e tente outro leitor.</dd></div><div><dt>“A montagem não conferiu. Nada foi gravado.”</dt><dd>O cartão continua como estava. Recarregue a página e tente de novo.</dd></div><div><dt>“O … do cartão está em um formato desconhecido.” ou “está incompleto.”</dt><dd>É o arquivo de capas ou o de fichas que está com defeito. Pode seguir: ele é refeito no próximo passo.</dd></div></dl></details>
+          </div>
+          <div class="ip" id="ip5" role="tabpanel" aria-labelledby="in5" hidden>
+            <p class="qual-passo">Passo 5 de 7: Busque as capas</p>
+            <p class="faz">Clique no botão vermelho <b>Buscar</b> e espere. Ele traz capas, fichas e trapaças. Depois, clique em <b>Avançar</b>.</p>
+            <div class="quadro"><img src="img/instalar/capas.webp" width="1064" height="868" loading="lazy" alt="Passo 2. Capas, com o botão Buscar destacado"></div>
+            <h3>Mensagens e dúvidas</h3>
+            <dl><div><dt>Está demorando</dt><dd>É normal com muitos jogos. Deixe a página aberta. Se clicar em <b>Parar</b>, o que já veio é gravado.</dd></div><div><dt>“O acervo pediu uma pausa.”</dt><dd>Não feche a página: a busca continua sozinha em instantes.</dd></div><div><dt>“Não consegui baixar várias imagens seguidas.”</dt><dd>A internet pode ter caído. Confira e clique em <b>Buscar</b> de novo: ele só pede o que falta.</dd></div><div><dt>Alguns jogos ficaram sem capa</dt><dd>O nome do arquivo não está no acervo. Clique no jogo, na lista, para <a href="ajuda/#sem-capa">escolher a capa à mão</a>.</dd></div></dl>
+            <details><summary>Mensagens mais raras (8)</summary><dl><div><dt>“… imagens não puderam ser baixadas.”</dt><dd>Clique em <b>Buscar</b> outra vez. Se as mesmas falharem, siga sem elas.</dd></div><div><dt>“Não há jogos neste cartão”</dt><dd>Copie seus jogos para o cartão e abra-o de novo no site. O menu já está instalado.</dd></div><div><dt>“… capas trocadas, ainda não gravadas”</dt><dd>Clique em <b>Gravar e avançar</b> para não perder as trocas.</dd></div><div><dt>“Há capas trocadas que ainda não foram gravadas.”</dt><dd>Você ia sair sem gravar. Cancele e clique em <b>Gravar e avançar</b>.</dd></div><div><dt>“Não consegui usar essa imagem.”</dt><dd>Escolha outra imagem, em PNG, JPG ou WebP.</dd></div><div><dt>“Nada no acervo com esse nome.”</dt><dd>Procure por uma palavra só, em inglês, ou use uma imagem do computador.</dd></div><div><dt>“O menu aceita no máximo … capas”, “O menu aceita de 1 a … capas” ou “Há jogos demais para o arquivo de trapaças.”</dt><dd>O cartão passou do limite do menu. Deixe parte dos jogos em outro cartão e busque de novo. Os jogos abrem mesmo sem capa.</dd></div><div><dt>“Falta espaço no cartão.”</dt><dd>Libere uns 200 MB e clique em <b>Buscar</b> de novo.</dd></div></dl></details>
+          </div>
+          <div class="ip" id="ip6" role="tabpanel" aria-labelledby="in6" hidden>
+            <p class="qual-passo">Passo 6 de 7: Escolha o tema</p>
+            <p class="faz">Clique no tema que quiser: ele é gravado na hora. Depois, clique em <b>Terminei</b>.</p>
+            <div class="quadro"><img src="img/instalar/tema.webp" width="1064" height="868" loading="lazy" alt="Passo 3. Temas, com um dos três temas destacado e o botão Terminei embaixo"></div>
+            <h3>Mensagens e dúvidas</h3>
+            <dl><div><dt>Posso mudar depois?</dt><dd>Sim, aqui ou <a href="ajuda/#trocar-tema">no próprio console</a>.</dd></div><div><dt>Não quero escolher agora</dt><dd>Clique em <b>Terminei</b>. O menu usa o tema MEGA X7 PLUS.</dd></div><div><dt>“A lista de favoritos do cartão está danificada”</dt><dd>Apague o arquivo <code>FAVORITO.DAT</code> da pasta MEGA e abra o cartão de novo. A lista de favoritos recomeça vazia; jogos e saves não mudam.</dd></div></dl>
+          </div>
+          <div class="ip" id="ip7" role="tabpanel" aria-labelledby="in7" hidden>
+            <p class="qual-passo">Passo 7 de 7: Ejete e ligue o console</p>
+            <p class="faz">Ejete o cartão no computador antes de tirar e clique em <b>Concluir</b>. Ponha o cartão no cartucho e ligue: o menu novo abre sozinho.</p>
+            <div class="quadro"><img src="img/instalar/pronto.webp" width="1064" height="868" loading="lazy" alt="Tela final, com o que fazer agora e o botão Concluir destacado"></div>
+            <h3>Mensagens e dúvidas</h3>
+            <dl><div><dt>“Falta copiar para o cartão”</dt><dd>Seu navegador não grava direto. Baixe todos os arquivos e copie para a pasta MEGA do cartão, substituindo os que já existirem.</dd></div><div><dt>Tela preta no console</dt><dd>Desligue, encaixe o cartão de novo e ligue. Se repetir, copie o <code>MEGAOS.bin</code> da sua cópia para a pasta MEGA. <a href="ajuda/#nao-abre">Ver a ajuda</a>.</dd></div><div><dt>Como volto ao menu original?</dt><dd>Abra o cartão aqui, vá em <b>1. Menu</b>, abra <b>Outras versões e menu original</b> e clique em <b>Voltar ao original</b>. <a href="ajuda/#voltar-ao-original">Ver a ajuda</a>.</dd></div></dl>
+            <details><summary>Mensagens mais raras (2)</summary><dl><div><dt>“Ainda há arquivos que você não baixou.”</dt><dd>Cancele, baixe os que faltam e só então clique em <b>Concluir</b>.</dd></div><div><dt>“O menu original está de volta”</dt><dd>O MEGA X7 Plus saiu do cartão. Jogos e saves continuam lá, e você pode instalar de novo quando quiser.</dd></div></dl></details>
+          </div>
+          <div class="acoes"><button type="button" class="botao leve" id="ip-volta" disabled>Passo anterior</button><button type="button" class="botao leve" id="ip-segue">Próximo passo</button></div>
+        </div>
+      </div>
+      <p class="lembra"><b>Guarde a cópia do cartão.</b> O MEGA X7 Plus fica no lugar do menu original. Com a cópia, você volta ao original quando quiser, mesmo sem este site.</p>
     </section>
     <section class="versoes" id="versoes"><h2>Versões do menu</h2><div id="versoes-lista"></div><p><a href="https://github.com/ftbraian/MegaX7Plus/releases">Ver no GitHub</a></p></section>
   </div>

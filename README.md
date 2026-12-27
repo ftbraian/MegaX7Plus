@@ -1,13 +1,23 @@
 # MEGA X7 Plus
 
-Um menu melhor, com capas, busca, favoritos, temas e tudo em português, para o cartucho **Mega X7 Ultra Colorful** (KYTECH), um clone do EverDrive X7 para Mega Drive.
+Um menu melhor, com capas, ficha dos jogos, trapaças, busca, favoritos, temas e tudo em português, para o cartucho **Mega X7 Ultra Colorful** (KYTECH), um clone do EverDrive X7 para Mega Drive.
 
 O MEGA X7 Plus é um projeto independente, feito por fã: não é um produto da KYTECH nem uma versão oficial do sistema do cartucho.
+
+**[Instalar pelo navegador](https://ftbraian.github.io/MegaX7Plus/)** · [Passo a passo com as telas](https://ftbraian.github.io/MegaX7Plus/#como-instalar) · [Ver o menu funcionando](https://ftbraian.github.io/MegaX7Plus/#funcoes) · [Perguntas frequentes](https://ftbraian.github.io/MegaX7Plus/ajuda/)
 
 ![Demonstração do menu](docs/img/demo.gif)
 
 > [!WARNING]
 > **Só serve para este clone, e só para uma versão do sistema.** O programa confere o seu `MEGAOS.bin` e se recusa a continuar se ele for diferente. Não use em um EverDrive original da Krikzz nem em outros clones. Projeto não oficial, sem garantia: faça uma cópia do microSD inteiro antes.
+
+## Meu cartucho serve?
+
+| Caixa vermelha | Caixa preta |
+|:---:|:---:|
+| <img src="docs/img/cartucho-vermelho.webp" width="280" alt="Cartucho vermelho transparente, com a etiqueta Mega X7 Ultra"> | <img src="docs/img/cartucho-preto.webp" width="280" alt="Cartucho preto transparente, com a etiqueta Mega X7 Ultra"> |
+
+A foto só ajuda a reconhecer: o que decide é a versão do `MEGAOS.bin`, que o site confere ao abrir o cartão. Se for outra, ele avisa e não altera nada.
 
 **Este repositório não contém jogos, capas nem o sistema do fabricante.** Você usa o `MEGAOS.bin` que já está no seu cartão, e o programa aplica as mudanças em uma cópia dele.
 
@@ -16,6 +26,8 @@ O MEGA X7 Plus é um projeto independente, feito por fã: não é um produto da 
 | | |
 |---|---|
 | ![Lista com capa](docs/img/lista.png) | **Capas dos jogos**<br>A capa do jogo escolhido aparece ao lado da lista. Também há ícones para pasta, Mega Drive, Master System e 32X, e o nome completo no rodapé. |
+| ![Ficha do jogo](docs/img/ficha.png) | **Ficha do jogo**<br>Foto da tela, ano, gênero, jogadores e produtora. [Saiba mais](#ficha-do-jogo). |
+| ![Trapaças do jogo](docs/img/trapacas.png) | **Trapaças por jogo**<br>Só as feitas para a versão exata do seu jogo: são 1.092 jogos na lista. [Saiba mais](#trapaças). |
 | ![Busca](docs/img/busca.png) | **Busca em todo o cartão**<br>Segure **C** e digite parte do nome. Os resultados aparecem enquanto você digita. |
 | ![Favoritos](docs/img/favoritos.png) | **Favoritos e recentes**<br>Segure **A** para marcar um jogo com `*`, **B** para abrir os favoritos e **START** para ver os últimos 21 jogos abertos. Cabem 252 favoritos, e se você mudar um jogo de pasta, o menu o procura pelo nome. |
 | ![Tema Hedgehog](docs/img/hedgehog.png) | **Três temas**<br>MEGA X7 PLUS, com a cara do site; Hedgehog, de colinas, looping e anéis; e Kombat, de pedra e fogo. São desenhos originais, sem imagens dos jogos que os inspiraram. A escolha fica guardada no cartão. |
@@ -71,7 +83,7 @@ Na busca: **A** digita, **B** apaga (ou sai, se não houver letras), **C** põe 
 
 ## Instalar pelo navegador
 
-O jeito mais fácil: **[ftbraian.github.io/MegaX7Plus](https://ftbraian.github.io/MegaX7Plus/)**. Depois de abrir o cartão, são três passos, e você pode pular os que não quiser:
+O jeito mais fácil: **[ftbraian.github.io/MegaX7Plus](https://ftbraian.github.io/MegaX7Plus/)**. O [passo a passo](https://ftbraian.github.io/MegaX7Plus/#como-instalar) mostra cada tela e o que fazer se aparecer alguma mensagem. Depois de abrir o cartão, são três etapas, e você pode pular as que não quiser:
 
 - **Menu:** instalar, atualizar quando sair uma versão nova, trocar de versão ou voltar ao original.
 - **Capas, fichas e trapaças:** buscar as que faltam, trocar a de um jogo ou usar uma imagem sua.
@@ -79,7 +91,9 @@ O jeito mais fácil: **[ftbraian.github.io/MegaX7Plus](https://ftbraian.github.i
 
 Favoritos e saves são mantidos. Os arquivos do cartão não saem do seu computador. Dúvidas? Veja as [perguntas frequentes](https://ftbraian.github.io/MegaX7Plus/ajuda/).
 
-No Chrome e no Edge para computador, ele grava direto no microSD. Nos outros navegadores, ele prepara os arquivos para você baixar e copiar. **Copie o microSD inteiro para o computador antes.**
+No Chrome e no Edge para computador, ele grava direto no microSD. Nos outros navegadores, ele prepara os arquivos para você baixar e copiar. No Android, [deve funcionar com um adaptador USB](https://ftbraian.github.io/MegaX7Plus/ajuda/#celular), mas ainda não foi testado. **Copie o microSD inteiro para o computador antes.**
+
+A página inicial mostra quantas instalações já foram feitas. Ao gravar o menu, o site só soma 1 a esse número, guardado em um serviço de fora ([Abacus](https://abacus.jasoncameron.dev/)); nada sobre você, o cartão ou os jogos é enviado. [Como funciona](https://ftbraian.github.io/MegaX7Plus/ajuda/#contador).
 
 ## Instalar pelo terminal
 
@@ -121,8 +135,6 @@ O projeto [libretro-thumbnails](https://github.com/libretro-thumbnails) reúne c
 
 Aperte **A** em um jogo e escolha **Ficha do jogo**: aparecem uma foto da tela, o nome completo, o ano, o gênero, o número de jogadores, a produtora e a editora. O que a fonte não informa fica de fora. As fichas são criadas pelo site, no passo **2. Capas**, e ficam em `MEGA/FICHAS.DAT`.
 
-![Ficha do jogo](docs/img/ficha.png)
-
 Os dados vêm do [libretro-database](https://github.com/libretro/libretro-database), licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br); `docs/site/fichas.json` é uma adaptação deles, com gêneros traduzidos e lacunas preenchidas com os dados de outra região do mesmo jogo, sob a mesma licença. As fotos vêm da pasta `Named_Snaps` do libretro-thumbnails.
 
 ## Trapaças
@@ -136,8 +148,6 @@ Aperte **A** em um jogo e escolha **Trapaças** (a opção só aparece nos jogos
 
 O arquivo `MEGA/TRAPACAS.DAT` é criado pelo site, no passo **2. Capas**. Os códigos vêm do [libretro-database](https://github.com/libretro/libretro-database), licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br); `docs/site/trapacas.json` é uma adaptação deles, filtrada e com parte das descrições traduzida, sob a mesma licença.
 
-![Trapaças do jogo](docs/img/trapacas.png)
-
 ## Limitações
 - O nome na lista mostra 20 letras; o nome completo fica no rodapé.
 - O menu de dentro do jogo usa sempre as cores do tema MEGA X7 PLUS e não tem acentos.
@@ -149,10 +159,10 @@ O sistema original não tem código-fonte aberto. `tools/patch.py` altera poucos
 | Pasta | Conteúdo |
 |---|---|
 | `src/` | código que roda no console, já compilado em `hook.prebuilt.bin` |
-| `tools/` | aplicar as mudanças, criar capas, desenhar temas, desmontar o original |
+| `tools/` | aplicar as mudanças, criar capas, desenhar temas, refazer as imagens, desmontar o original |
 | `docs/` | o site, sem servidor nem dependências, e as anotações sobre o sistema |
 | `sim/` | simulador do cartucho: 68000, vídeo e microSD |
-| `tests/` | testes automáticos no simulador |
+| `tests/` | testes automáticos do menu, no simulador, e do site, no Chrome |
 
 ### Para desenvolver
 Feito e testado no macOS. Ponha o seu `MEGAOS.bin` e o seu `OSCFG.BIN` em `original/` e rode:
@@ -164,6 +174,8 @@ make test           # testes no simulador
 make temas          # redesenha os temas
 ```
 Para lançar uma versão do menu, acrescente-a em `VERSOES` (`tools/site.py`), rode `make && make test && make site`, envie e crie no GitHub uma *Release* com a etiqueta `v` mais o número. O site passa a oferecer a atualização. O comando `python3 tools/site.py capas` atualiza o índice de capas; com `fichas` ou `trapacas`, atualiza esses dados. Os testes do site ficam em `tests/site.py` e precisam do `playwright` e do Chrome.
+
+Quando uma tela mudar, refaça as imagens: `tools/fotos.py` (este README), `tools/clipes.py` (demonstrações da página inicial) e `tools/fotos_site.py` (telas do passo a passo).
 
 Os testes usam também `data/COVERS.DAT` e `data/lista-do-pacote.tsv`, uma lista de nomes de jogos. Nenhum dos dois é distribuído, e os testes esperam nomes de jogos específicos: com outra lista, precisam de ajuste.
 

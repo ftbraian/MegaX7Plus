@@ -145,6 +145,8 @@ async def t_contador(nav):
     await aba(p, 'menu'); await p.check('#copia'); await p.click('#instalar'); await tem(p, '#feito', 'instalado'); await quer(4)      # gravar de novo
     from PIL import Image; Image.new('RGB', (300, 420), (0, 200, 0)).save(F + '/conta.png'); await aba(p, 'capas'); await p.click('#grade button >> nth=0'); await p.set_input_files('#trocar-arquivo', F + '/conta.png'); await tem(p, '#trocar-estado', 'Nova capa')
     await p.click('#trocar-ok'); await p.click('#avancar'); await tem(p, '#feito', 'Capas gravadas'); await quer(4)      # so capas
+    await p.click('#avancar'); await foto(p, 'concluir'); await p.click('#concluir'); await tem(p, '#conta', '51 instalações feitas'); assert await p.is_visible('#abrir') and await p.is_hidden('#cartao') and await p.is_visible('.so-inicio >> nth=0'); await quer(4)      # concluir volta ao inicio, com o numero novo
+    await cartao(p, sd(NV)); await tem(p, '#menu-titulo', 'Menu 1.4')      # e da para abrir outro cartao
     await p.reload(); await tem(p, '#conta', '51 instalações feitas'); assert not p.erros, p.erros
     for n, t in ((1, '48 instalações feitas'), (1234, '1.281 instalações feitas')):
         s['n'] = n; await p.reload(); await tem(p, '#conta', t); assert (await p.inner_text('#conta')).split() == t.split()
@@ -161,6 +163,15 @@ async def t_contador_baixar(nav):      # soma ao baixar o MEGAOS.bin, uma vez po
     await aba(p, 'temas'); await p.click('#temas button:has-text("Kombat")'); await tem(p, '#feito', 'Kombat'); await p.click('#avancar'); await baixa('MEGAOS', 1)
     async def outra(t): await aba(p, 'menu'); await p.evaluate("document.getElementById('mais-menu').open = true"); await p.click('#outras li:has-text("%s") button' % t)
     await outra('Versão 1.3'); await tem(p, '#feito', 'preparado'); await outra('original'); await tem(p, '#pronto-titulo', 'Falta copiar'); await baixa('MEGAOS', 1); assert not p.erros, p.erros
+async def t_concluir_baixando(nav):      # com arquivo por baixar, pergunta antes de voltar ao inicio
+    d = tempfile.mkdtemp() + '/sd'
+    for a, b in sd(OR).items(): os.makedirs(os.path.dirname(d + '/' + a), exist_ok=True); open(d + '/' + a, 'wb').write(b)
+    p = await pagina(nav, 'delete window.showDirectoryPicker; window.confirm = t => { window.pergunta = t; return !!window.aceita }'); await p.set_input_files('#pasta', d); await p.wait_for_selector('#instalar'); await p.check('#copia'); await p.click('#instalar'); await tem(p, '#feito', 'preparado')
+    for _ in 'xxx': await p.click('#avancar')
+    await tem(p, '#concluir.leve', 'Concluir'); await p.click('#concluir'); assert 'não baixou' in await p.evaluate('pergunta') and await p.is_visible('#pronto-titulo'); await foto(p, 'concluir-baixar')
+    for k in range(await p.locator('#baixar-lista a').count()):
+        async with p.expect_download(): await p.click('#baixar-lista a >> nth=%d' % k)
+    await p.evaluate("window.pergunta = ''"); await tem(p, '#concluir.grande', 'Concluir'); await p.click('#concluir'); assert await p.is_visible('#abrir') and await p.evaluate('pergunta') == ''; assert not p.erros, p.erros
 async def t_contador_fora_do_ar(nav):
     for fora in ('erro', 'mudo'):
         s = {'n': 5, 'pedidos': [], 'fora': fora}; p = await publicada(nav, s); await cartao(p, sd(OR)); await p.check('#copia'); await p.click('#instalar'); await tem(p, '#feito', 'Menu 1.4 instalado'); await p.wait_for_timeout(300)

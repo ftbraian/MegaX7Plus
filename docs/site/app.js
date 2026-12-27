@@ -5,6 +5,7 @@ const dados = n => fetch(`site/${n}.json`).then(r => { if (!r.ok) throw new Erro
 let infoP, acervoP, info, acervo, dadosFichas, dadosTrapacas;
 let cartao = null;        // { arquivos: Map nome minusculo -> {nome, ler()}, pasta?, jogos }
 let original = null, estado = null, prefs = null, capas = new Map(), fichas = new Map(), trapacas = new Set(), mudancas = 0, ocupado = false, parou = false, tela = 'entrada';
+const porBaixar = new Set();      // os que a pessoa ainda nao baixou
 const baixar = new Map();  // arquivos prontos quando o navegador nao grava no cartao
 const nova = () => info.versoes[0], nosso = () => estado?.tipo === 'nosso', emDia = () => estado?.v === nova(), data = d => d.split('-').reverse().join('/');
 
@@ -195,9 +196,19 @@ function verPronto() {
   const o = estado.tipo === 'original';
   $('pronto-titulo').textContent = baixar.size ? 'Falta copiar para o cartão' : o ? 'O menu original está de volta' : 'Pronto para jogar';
   $('pronto-texto').textContent = baixar.size ? 'Baixe os arquivos e copie todos para a pasta MEGA do cartão, substituindo os que já existirem. Depois:' : o ? 'Seus jogos, saves e favoritos continuam no cartão.' : 'Está tudo gravado no cartão.';
+  porBaixar.clear(); for (const n of baixar.keys()) porBaixar.add(n); destacarConcluir();
   $('botoes-novos').hidden = o; $('baixar-lista').querySelectorAll('a').forEach(a => URL.revokeObjectURL(a.href));
-  $('baixar-lista').replaceChildren(...[...baixar].map(([nome, b]) => { const e = el('li'), a = el('a', `Baixar ${nome}`, 'botao'); a.href = URL.createObjectURL(new Blob([b])); a.download = nome; if (nome === 'MEGAOS.bin') a.onclick = contaInstalacao; e.append(a); return e; }));
+  $('baixar-lista').replaceChildren(...[...baixar].map(([nome, b]) => { const e = el('li'), a = el('a', `Baixar ${nome}`, 'botao'); a.href = URL.createObjectURL(new Blob([b])); a.download = nome; a.onclick = () => { porBaixar.delete(nome); destacarConcluir(); if (nome === 'MEGAOS.bin') contaInstalacao(); }; e.append(a); return e; }));
 }
+
+// com arquivos por baixar, o vermelho fica so neles
+function destacarConcluir() { $('concluir').className = porBaixar.size ? 'botao leve' : 'botao grande'; }
+$('concluir').onclick = () => {
+  if (porBaixar.size && !confirm('Ainda há arquivos que você não baixou. Voltar ao início e perder esses arquivos?')) return;
+  if (mudancas && !confirm('Há capas trocadas que ainda não foram gravadas. Voltar ao início e perder essas trocas?')) return;
+  cartao = original = estado = prefs = null; mudancas = 0; aContar = false; capas = new Map(); fichas = new Map(); trapacas = new Set(); baixar.clear(); porBaixar.clear(); $('baixar-lista').querySelectorAll('a').forEach(a => URL.revokeObjectURL(a.href)); $('baixar-lista').replaceChildren();
+  $('feito').hidden = true; avisar('erro'); avisar('aviso-cartao'); ir('entrada'); $('abrir').focus({ preventScroll: true }); mostraConta();
+};
 
 // ---- converter imagens
 const TRAB = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)), espera = new Map(); let pool = null, proximo = 0;

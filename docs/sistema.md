@@ -13,6 +13,7 @@ O carregador gravado no cartucho pode diferir da cópia do arquivo; testamos a c
 |---|---|
 | 0x00000-0x203FF | carregador e dados da FPGA. Não mexer |
 | 0x20400-0x33BFF | código e dados do menu |
+| 0x33C00-0x33FFF | **textos em inglês** (`src/idioma.h`); continuam depois dos traduzidos, em 0x3FC00 |
 | 0x34000-0x397FF | **nosso hook** (até 22 KB) |
 | 0x39800-0x3FBFF | **temas** (`src/temas.bin`, até 26 KB), usados ali mesmo |
 | 0x3FC00-0x3FFFF | **textos traduzidos** que não cabem no lugar do original |
@@ -125,6 +126,13 @@ O gcc 15 gera `move (a0)+,(a0,d1)`, que o 68000 executa errado. `-fno-strict-ali
 - `0x2BA90(linha)`: textos na lista de ponteiros 0x339E4 (3 itens), posta em -10(fp); resposta decidida pela tabela em 0x2BB06. 0x2BB20 abre o jogo e 0x2BB4A fecha a janela.
 - `opcoes_stub` (0x2BAB4) troca o terceiro texto por "Ficha do jogo" quando a extensão é de jogo, e `ficha_stub` (0x2BB9A) abre a ficha. Nos outros arquivos segue "Ver em hexa" (0x2B824).
 - A quantidade de opções vem de `opn` (era fixa em 3, em 0x2BABE). A quarta, "Trapaças", só existe se o jogo está no TRAPACAS.DAT e usa o mesmo desvio da terceira (0x2BB0C).
+
+## Idioma (`src/idioma.h`)
+- Português é o padrão; a escolha fica na palavra 6 do setor 0 do `FAVORITO.DAT` (1 = inglês). `cold()` a aplica antes do tema.
+- Textos do hook: `T("volta","back")` guarda os dois juntos, com um byte 1 na frente. `text()` e `message()` escolhem; texto que vai direto para o sistema passa por `tr()`. Até 39 letras, sem acento no inglês.
+- Textos do sistema: `patch.py` monta uma tabela {tamanho, u16 endereço - 0x30000, bytes} em 0x33C00, e a primeira palavra longa aponta para a segunda parte. `idioma()` troca os bytes da tabela com os do lugar; repetir a troca devolve o português. Nenhum ponteiro muda. As mensagens de partida saem em português ao ligar.
+- FICHAS.DAT continua em português: `campo()` traduz o gênero e "até 2". Gênero novo em `tools/site.py`: ponha também em `gen`, em `src/ficha.h`.
+- TRAPACAS.DAT: depois do texto em português, nos mesmos 80 bytes, vem o inglês, se for diferente. O menu 1.4 lê o arquivo novo, e o 1.5 lê o antigo (tudo em português). No setor 0, o u16 em 12 vale 1 quando há inglês; sem ele, o site oferece refazer.
 
 ## Simulador
 Dois simuladores no mesmo processo se atrapalham: um de cada vez.

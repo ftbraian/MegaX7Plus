@@ -18,7 +18,7 @@ def tema(n):
 def raiz(n): return lambda e: teclas(e, 'CDDDDDA' + 'D' * n + 'AB' + 'D', 60)      # pastas: o desenho do tema fica a mostra
 def tela(ks): return lambda e: teclas(e, 'A' + ks)
 F = {'lista': lista, 'favoritos': favs, 'busca': busca, 'megax7': raiz(0), 'hedgehog': raiz(1), 'kombat': raiz(2), 'kombat-lista': tema(2), 'menu': tela('C'), 'opcoes': tela('CA'),
-     'tema-e-som': tela('CDDDDDAD'), 'como-usar': tela('CDDDDDDA'), 'sistema': tela('CDDDA'), 'arquivo': tela('A'), 'trapacas': None}
+     'tema-e-som': tela('CDDDDDAD'), 'ingles': tela('CDDDDDAUABC'), 'como-usar': tela('CDDDDDDA'), 'sistema': tela('CDDDA'), 'arquivo': tela('A'), 'trapacas': None}
 def foto(n):
     if n == 'trapacas':         # com os dados de verdade
         from emu import Emu; img, T = run.cartao_real(); e = Emu(run.NV, img); os.remove(img); e.frame(400); e.press('A', 4, 60)

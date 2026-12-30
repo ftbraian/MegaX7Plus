@@ -10,7 +10,7 @@ static void nav_save(void){
     if(!V32(V32(l+0x6012)+4)){                             /* lista nossa: a pasta de verdade e a de baixo */
         if(!d) return;
         d--; vdir=V32(0xF000C+((u32)d<<2)); vpos=V16(0xF010C+((u32)d<<1)); vlba=0;
-        cand=title&&*title=='F'?2:title&&*title=='R'?3:1;
+        cand=title&&title[1]=='F'?2:title&&title[1]=='R'?3:1;       /* title[0] e a marca dos dois idiomas */
     } else { vdir=V32(l+2); vpos=vsel; e=V32(l+0x6012+((u32)vpos<<2)); vlba=V32(e); vidx=V16(e+8); cand=1; }
     if(d>NIV){ cand=0; return; }
     vd=d; for(i=0;i<d;i++){ vc[i]=V32(0xF000C+((u32)i<<2)); vp[i]=V16(0xF010C+((u32)i<<1)); }
@@ -46,15 +46,15 @@ u32 root_c(void){
 /* tela Opcoes: explica o item escolhido e espera soltar o botao */
 void opt_c(u32 n){
     static const char*const t[5][2]={
-        {"Regi\243o que o jogo enxerga do console.","TODAS: n\243o muda nada."},
-        {"Permite trocar a regi\243o do console.","Sem isso, a op\253\243o Regi\243o n\243o vale."},
-        {"Menu para salvar e carregar durante o","jogo. N\256O: sem esse menu."},
-        {"Tipo de cartucho simulado. MD \244 o","normal; mude s\247 se um jogo falhar."},
-        {"SIM: o bot\243o Reset reinicia o jogo.","N\256O: o bot\243o Reset volta ao menu."},
+        {T("Regi\243o que o jogo enxerga do console.","Console region that the game sees."),T("TODAS: n\243o muda nada.","MULTI: changes nothing.")},
+        {T("Permite trocar a regi\243o do console.","Lets you change the console region."),T("Sem isso, a op\253\243o Regi\243o n\243o vale.","Without it, Game Region has no effect.")},
+        {T("Menu para salvar e carregar durante o","Menu to save and load while playing."),T("jogo. N\256O: sem esse menu.","OFF: no such menu.")},
+        {T("Tipo de cartucho simulado. MD \244 o","Type of cartridge simulated. MD is"),T("normal; mude s\247 se um jogo falhar.","normal; change only if a game fails.")},
+        {T("SIM: o bot\243o Reset reinicia o jogo.","ON: the Reset button restarts the game."),T("N\256O: o bot\243o Reset volta ao menu.","OFF: the Reset button opens the menu.")},
     };
     os_hold(1); V16(0xF2D32)=0xC000; os_fill(0,0,24,40,3);
     if((u16)n<5){ text(t[(u16)n][0],1,24,2); text(t[(u16)n][1],1,25,2); }
-    text("A",1,26,1); text("muda",3,26,0); text("B",9,26,1); text("volta",11,26,0);
+    text("A",1,26,1); text(T("muda","set"),3,26,0); text("B",9,26,1); text(T("volta","back"),11,26,0);
     os_hold(0);
     while(PAD);
 }

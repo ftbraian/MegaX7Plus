@@ -48,6 +48,7 @@ static u32 hash(const u8*s){
     }
     return h;
 }
+#include "idioma.h"
 #include "tema.h"
 #include "som.h"
 static void put_map(u16 on){
@@ -179,6 +180,7 @@ static void cold(void);
 static void cold(void){                     /* memoria zerada: le de novo capas, favoritos e tema */
     state=shown=next=favok=0; cur=want+1; tmap[0]=0; fatsec=~0UL; title=0; ver++;
     if(!lookup("/MEGA/FAVORITO.DAT")) fav_open();       /* antes do fundo: o tema escolhido esta la */
+    if(favok) idioma((u16)F_LING);
     theme_init(favok?(u16)F_TEMA:tema); ALIVE=0x56495645UL;
 }
 u32 idle_c(void){
@@ -203,7 +205,7 @@ longo:
     if(b==B_C) busca();
     else if(b==B_A){
         if(!favok) message(nofile);
-        else if(fav_toggle(row)) message("Limite de 252 favoritos");
+        else if(fav_toggle(row)) message(T("Limite de 252 favoritos","Limit of 252 favorites"));
         else { marks(); if(fav_save()) message(badsave); }
     }
     else if(V16(0xF000A)<60) show_items(b==B_B);

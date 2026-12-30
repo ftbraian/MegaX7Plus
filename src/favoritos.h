@@ -1,7 +1,7 @@
 /* Favoritos e jogados recentemente, em /MEGA/FAVORITO.DAT.
  * O arquivo ja existe no cartao, com 16 setores marcados com "MDFV": nada e criado nem muda de tamanho.
  * Sao duas copias de 8 setores, gravadas alternadamente; vale a de numero maior com a soma certa.
- * Setor 0 da copia: marca, numero, favoritos, recentes, soma, tema, sem som. Setor 1: recentes. Setores 2 a 7: favoritos. */
+ * Setor 0 da copia: marca, numero, favoritos, recentes, soma, tema, sem som, ingles. Setor 1: recentes. Setores 2 a 7: favoritos. */
 #define os_write ((u32(*)(u32,const void*))0x24424)            /* grava UM setor */
 #define TAG    0x4D444656UL
 #define PERS   42                     /* jogos por setor */
@@ -14,6 +14,7 @@ struct item { u32 lba; u16 idx, zero; u32 key; };              /* onde esta o jo
 #define F_NR   (((u16*)F)[5])
 #define F_SUM  F[3]
 #define F_MUDO F[5]                   /* 1 = sons do menu desligados */
+#define F_LING F[6]                   /* 1 = menu em ingles; 0 tambem nos arquivos de antes da 1.5 */
 #define F_TEMA F[4]                   /* 0 = MEGA X7 PLUS, tambem nos arquivos de antes dos temas */
 static u16 again, cand;
 static u32 flba[16]; static u16 favok=0, slot=0, ver=0;
@@ -100,12 +101,12 @@ void launch_c(void){
     fav_save();
 }
 static void legend(u16 longo){              /* letras dos botoes em amarelo */
-    static const char*const t[2][4]={{"A Abrir","B Volta","C Menu","START \265ltimo"},{"A *","B Favoritos","C Busca","ST Rec."}};
+    static const char*const t[2][4]={{T("A Abrir","A Open"),T("B Volta","B Back"),"C Menu",T("START \265ltimo","START Last")},{"A *",T("B Favoritos","B Favorites"),T("C Busca","C Search"),"ST Rec."}};
     u16 i,x=1; const char*s; char k[8]; u16 n;
     os_fill(0,0,26,40,1);
-    if(longo){ text("Segure",1,26,2); x=8; }
+    if(longo){ text(T("Segure","Hold"),1,26,2); x=8; }
     for(i=0;i<4;i++){
-        s=t[longo][i];
+        s=tr(t[longo][i]);
         for(n=0;s[n]!=' ';n++) k[n]=s[n];
         k[n]=0; text(k,x,26,1); text(s+n,x+n,26,0);
         while(s[n]) n++;
@@ -138,8 +139,8 @@ static void message(const char*s){          /* aviso no rodape, por 2 segundos o
     for(t=FRAMES;FRAMES-t<120&&!PAD;);
     while(PAD);
 }
-static const char nofile[]="Falta o arquivo MEGA/FAVORITO.DAT";
-static const char badsave[]="Erro ao gravar os favoritos";
+static const char nofile[]=T("Falta o arquivo MEGA/FAVORITO.DAT","Missing file: MEGA/FAVORITO.DAT");
+static const char badsave[]=T("Erro ao gravar os favoritos","Could not save the favorites");
 static u16 item_ok(const struct item*p){
     u32 e[3]; e[0]=p->lba; e[1]=0; e[2]=(u32)p->idx<<16;
     return !(u8)os_entry(e,BUF)&&nkey(BUF+14)==p->key;
@@ -153,10 +154,10 @@ static u16 item_fix(struct item*p){
 static void show_items(u16 favs){
     u16 i, k=0, n=favs?F_NF:F_NR, bad=0, r=0; static u8 lost[MAXF];
     if(!favok){ message(nofile); return; }
-    if(!n){ message(favs?"Sem favoritos. Segure A em um jogo.":"Nenhum jogo aberto ainda."); return; }
+    if(!n){ message(favs?T("Sem favoritos. Segure A em um jogo.","No favorites. Hold A on a game."):T("Nenhum jogo aberto ainda.","No games opened yet.")); return; }
     for(i=0;i<n;i++){ lost[i]=!item_ok(favs?fav_at(i):rec_at(i)); bad+=lost[i]; }
     if(bad){                                /* o cartao mudou: acha de novo pelo nome */
-        backdrop(0xFFFF,0); os_hold(1); os_fill(0,0,0,40,28); text("Procurando jogos que mudaram de lugar",1,12,1); os_hold(0);
+        backdrop(0xFFFF,0); os_hold(1); os_fill(0,0,0,40,28); text(T("Procurando jogos que mudaram de lugar","Looking for games that were moved"),1,12,1); os_hold(0);
         while(PAD);                         /* B aberto ainda pode estar apertado, e B cancela a leitura */
         r=indexed();
         if(!r){
@@ -173,7 +174,7 @@ static void show_items(u16 favs){
     }
     push_list();
     for(i=k=0;i<n;i++) if(!lost[i]){ const struct item*p=favs?fav_at(i):rec_at(i); put_list(k++,p->lba,p->idx); }
-    end_list(k); title=favs?"Favoritos":"Recentes";
-    if(!k) message(r?"Leitura do cart\243o n\243o terminou.":"Esses jogos n\243o est\243o mais no cart\243o.");
+    end_list(k); title=favs?T("Favoritos","Favorites"):T("Recentes","Recent");
+    if(!k) message(r?T("Leitura do cart\243o n\243o terminou.","Card reading was not finished."):T("Esses jogos n\243o est\243o mais no cart\243o.","These games are no longer on the card."));
 }
 void recentes_c(void){ if(V16(0xF000A)<60) show_items(0); }      /* menu principal > Jogos recentes */

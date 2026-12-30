@@ -66,8 +66,8 @@ def esperar(e, f, n=6000):
     while not f():
         e.frame(1); n -= 1; assert n, 'demorou demais'
 def segura_c(e):   # abre a busca e espera o teclado
-    e.press('C', 40, 0); esperar(e, lambda: tela(e, 25).startswith('A digita')); e.frame(10)
-def ver(e): e.press('S', 4, 0); esperar(e, lambda: tela(e, 1).startswith('Pág.'), 600); e.frame(40)
+    e.press('C', 40, 0); esperar(e, lambda: tela(e, 25).startswith(('A digita', 'A type'))); e.frame(10)
+def ver(e): e.press('S', 4, 0); esperar(e, lambda: tela(e, 1).startswith(('Pág.', 'Pg.')), 600); e.frame(40)
 def letra(c): return chr(c) if 32 <= c < 127 else ACENTOS[c - 0xA0] if 0xA0 <= c < 0xA0 + len(ACENTOS) else ' '
 def tela(e, y): return ''.join(letra((e.r.r16(0xF2E38 + (y * 64 + x) * 2) & 0x7FF) - 0x4E0) for x in range(40)).strip()
 def digitar(e, texto, pos=0):
@@ -111,7 +111,7 @@ def busca_teclas(): # apagar, cancelar, sem resultado, toque curto em C e area t
     from emu import Emu
     e = Emu(NV, sd('completo')); e.frame(150); e.press('A', 4, 40); e.press('D', 4, 40); a = lista(e)
     segura_c(e); p = digitar(e, 'zzzq'); e.frame(30); assert 'Nenhum' in tela(e, 13), tela(e, 13)
-    e.press('S', 4, 40); assert tela(e, 25).startswith('A digita'), 'START sem resultado nao pode sair'
+    e.press('S', 4, 40); assert tela(e, 25).startswith(('A digita', 'A type')), 'START sem resultado nao pode sair'
     for _ in range(4): e.press('B', 4, 20)
     assert 'Nenhum' not in tela(e, 13); e.press('B', 4, 40); assert lista(e) == a and e.r.r16(0xF0008) == 1 and tela(e, 1).startswith('Pág.'), tela(e, 1)
     e.press('C', 4, 40); assert any('Menu principal' in tela(e, y) for y in range(28)); e.press('B', 4, 40); assert lista(e) == a
@@ -302,8 +302,8 @@ def troca():        # experimentar, desistir, guardar; continua depois de deslig
     def abre(e): [e.press(k, 4, 50) for k in 'CDDDDDA']; assert tela(e, 1) == 'Tema e som', tela(e, 1)
     e = liga('completo'); e.press('A', 4, 60); n = lista(e); segura(e, 'A'); g0 = len(e.wrote)
     abre(e); fundo(e, 2, 40, 0)
-    for t in (1, 2, 3, 0, 1): e.press('D', 4, 40); fundo(e, 2 + 2 * t + 2 * (t == 3), 40, min(t, 2)); assert e.reg[1] & 0x40
-    [e.press('U', 4, 40) for _ in 'xxx']; fundo(e, 6, 40, 2); e.press('B', 4, 60); assert len(e.wrote) == g0 and any('Menu principal' in tela(e, y) for y in range(28))
+    for t in (1, 2, 3, 4, 0, 1): e.press('D', 4, 40); fundo(e, 2 + 2 * t + 2 * (t > 2), 40, min(t, 2)); assert e.reg[1] & 0x40
+    [e.press('U', 4, 40) for _ in 'xxxx']; fundo(e, 6, 40, 2); e.press('B', 4, 60); assert len(e.wrote) == g0 and any('Menu principal' in tela(e, y) for y in range(28))
     e.press('B', 4, 90); assert lista(e) == n and capa(e) and estrela(e) == [0]; fundo(e, 0, 23)          # desistiu
     for t, k in ((1, 'D'), (2, 'D')):
         abre(e); e.press(k, 4, 40); e.press('A', 4, 120); assert lista(e) == n and capa(e) and estrela(e) == [0] and tela(e, 1).startswith('Pág.'), [tela(e, y) for y in range(28)]; fundo(e, 0, 23, t)
@@ -339,11 +339,11 @@ def som():          # cada botao toca e cala sozinho; nada toca ao abrir o jogo;
     for k in 'DAB':
         e.press(k, 4, 60); v = vol(e.psg); assert len(v) >= 3 and v[-1] == 15 and min(v) < 10 and e.psg[-1][0] - e.psg[0][0] < 15, (k, e.psg); e.psg.clear()
     e.frame(120); assert not e.psg; e.pad = 2; e.frame(150); e.pad = 0; e.frame(30); assert vol(e.psg)[-1] == 15 and len(vol(e.psg)) > 20; a = e.r.r16(0xF0008)
-    for k in 'CDDDDDAU': e.press(k, 4, 40)
+    for k in 'CDDDDDAUU': e.press(k, 4, 40)
     fundo(e, 10, 40); assert any('Sons do menu' in tela(e, y) and 'SIM' in tela(e, y) for y in range(28)); e.press('A', 4, 60); assert any('NÃO' in tela(e, y) for y in range(28)); e.frame(20); e.psg.clear()
     e.press('B', 4, 60); e.press('B', 4, 60); e.press('U', 4, 60); assert not e.psg; so_nosso(e, 'completo'); g = list(e.wrote); reinicia(e); e.psg.clear(); e.press('D', 4, 60); assert not e.psg, e.psg
     e = liga('completo', g); e.psg.clear(); e.press('D', 4, 60); assert not e.psg, e.psg
-    for k in 'CDDDDDAUA': e.press(k, 4, 60)
+    for k in 'CDDDDDAUUA': e.press(k, 4, 60)
     assert e.psg and any('SIM' in tela(e, y) for y in range(28)); e.press('B', 4, 60); e.press('B', 4, 60); e.press('U', 4, 40); e.press('A', 4, 60)
     for k in 'AA': e.press(k, 4, 60)
     espera_jogo(e); assert vol(e.psg)[-1] == 15 and e.psg[-1][0] < e.frames
@@ -465,7 +465,46 @@ def explica():      # uma explicacao por opcao, a janela inteira, e o rodape vol
     for t in ('Região que', 'Permite trocar', 'Menu para salvar', 'Tipo de cartucho', 'SIM: o botão', 'Região que'):
         assert tela(e, 24).startswith(t) and tela(e, 26) == 'A muda  B volta' and any('Opções' in tela(e, y) for y in range(20)), (t, tela(e, 24)); e.press('D', 4, 40)
     e.press('B', 4, 60); e.press('B', 4, 60); assert [tela(e, y) for y in (24, 25)] == r and tela(e, 26).startswith('A Abrir')
-CASOS = {**{'navegar%d' % s: (lambda s=s: igual(s)) for s in range(4)}, 'jogo-md': lambda: jogo('ADDDAA'), 'jogo-32x': lambda: jogo('DADAA'), 'jogo-sms': lambda: jogo('DDADAA'),
+def ingles():       # troca na hora, fica guardado, resiste a jogo e a desligar; nada em portugues; voltar devolve cada byte
+    import re; from cartao import TR_INGLES as TI, TRAPACAS as T; from textos import INGLES, TEXTOS
+    src = ''.join(open(R + '/src/' + f, encoding='latin1').read() for f in os.listdir(R + '/src') if f.endswith(('.h', '.c'))); pares = re.findall(r'(?<!like )T\("((?:[^"\\]|\\.)*)","([^"]*)"\)', src); assert len(pares) > 90
+    soltos = re.findall(r'(?<![T,])\((?:"([^"]*\\2[4-6][0-7][^"]*)")', src); assert not soltos, soltos; assert all(len(b) < 40 and b.isascii() for _, b in pares), [b for _, b in pares if len(b) > 39]
+    PT = re.compile(r'[^\x00-\x7f]|\b(jogos?|volta|abre|abrir|busca|cart|trapa|ficha|menu principal|segure|muda|liga|desliga|favoritos|recentes|sistema|sobre|tema|sons|aviso|arquivo|erro|nenhum|falta|digita|apaga|sem|com|vidas|energia|ano|jogadores|editora|produtora|voc|sim)\b', re.I)
+    ler = lambda e: [tela(e, y) for y in range(28)]; vistos = []
+    def limpo(e, *tem):
+        s = [l for l in ler(e)]; j = '\n'.join(s); vistos.append(j); assert all(t in j for t in tem), (tem, s)
+        nomes = lista(e) if tela(e, 1).startswith('Pg.') else []; ruim = [l for l in s if PT.search(re.sub(r'\(.*|Idioma|^(Developer|Publisher) .*', '', l)) and not any(n[:12] in l for n in nomes)]; assert not ruim, ruim
+    def troca_idioma(e, volta=True):
+        for k in 'CDDDDDA' + 'U' * (e.tema + 1): e.press(k, 4, 50)
+        assert 'Idioma' in tela(e, 15) and 'Language' in tela(e, 15), ler(e); fundo(e, 12, 40, 0); e.press('A', 4, 60)
+        if volta: e.press('B', 4, 90)
+    e = liga('completo'); e.tema = 0; e.press('A', 4, 60); n = lista(e); segura(e, 'A'); antes = bytes(e.r.r_block(0x20400, 0x13C00)) + bytes(e.r.r_block(0x3FC00, 0x400)); g0 = len(e.wrote)
+    troca_idioma(e, False); assert tela(e, 1).startswith('Theme') and 'English' in tela(e, 15) and len(e.wrote) > g0, ler(e); limpo(e, 'Menu sounds:', 'ON', 'A change', 'back'); e.press('B', 4, 90)
+    assert lista(e) == n and capa(e) and estrela(e) == [0]; fundo(e, 0, 23); limpo(e, 'Pg.', 'A Open'); so_nosso(e, 'completo')
+    for a, (o, p) in TEXTOS.items():
+        x = bytes(e.r.r_block(a, len(o) + 1)).split(b'\0')[0].decode('latin1'); assert not p or x in (o, INGLES.get(a, o)), (hex(a), x)
+    def passeio(e):
+        for ks, tx in {'C': ('Main Menu', 'Options', 'Recent games', 'Theme and sound', 'About'), 'CA': ('Game Region:', 'MULTI', 'A set'), 'CAD': ('Lets you',), 'CADD': ('Menu to save',), 'CADDD': ('Type of',), 'CAU': ('ON: the Reset',), 'CDA': ('Cheats Menu',), 'CDDA': ('CD add-on',), 'CDDDA': ('Firm. Version', 'KY Identifier'), 'CDDDDDA': ('Theme', 'use this', 'cancel'),
+                       'CDDDDDDA': ('How to use', 'search the whole card', 'Language'), 'A': ('Select and start', 'Game info')}.items():
+            for k in ks: e.press(k, 4, 50)
+            limpo(e, *tx)
+            for _ in 'xxx':
+                if not tela(e, 1).startswith('Pg.') or any(w in l for l in ler(e) for w in ('Main Menu', 'Options', 'Cheats Menu', 'Warning', 'System Info', 'Select')): e.press('B', 4, 60)
+            assert lista(e) == n, ks
+    passeio(e); e.frame(300); limpo(e); [e.frame(60) or limpo(e) for _ in 'xxxx']; assert any('Hold' in v and 'Favorites' in v for v in vistos)
+    abre_ficha(e); limpo(e, 'Game info', 'Year', 'Genre', 'Action', 'up to 2', 'Players', 'open game'); e.press('B', 4, 60)
+    for k in 'ADDDA': e.press(k, 4, 50)
+    s = ler(e); assert s[1].startswith('Cheats') and [s[6], s[8]] == [TI[T[1][0][0]], TI[T[1][2][0]]] and s[7] == T[1][1][0] and 'turn on' in s[26] and s[24] == TI[T[1][0][0]], s       # sem o ingles, fica o portugues
+    for k in 'DDDDD': e.press(k, 4, 30)
+    assert (tela(e, 24) + ' ' + tela(e, 25)).replace(' ', '') == TI['Trapaça 6'].replace(' ', ''), ler(e); [e.press(k, 4, 60) for k in 'UUUUUAB']; assert lista(e) == n
+    segura(e, 'B'); assert titulo(e) == 'Favorites'; limpo(e); [e.press(k, 4, 60) for k in 'AA']; espera_jogo(e); e.setmap(0x321F); reinicia(e); assert titulo(e) == 'Favorites' and e.r.r16(0xF0008) == 0, titulo(e); limpo(e)       # volta do jogo
+    segura(e, 'S'); assert titulo(e) == 'Recent'; e.press('B', 4, 60); segura_c(e); limpo(e, 'Find', 'games', 'C space'); digitar(e, 'zzqx'); e.frame(60); assert 'No games found' in tela(e, 13); [e.press('B', 4, 40) for _ in 'xxxxx']; reinicia(e)
+    g = [w for w in e.wrote]; e = liga('completo', g); e.tema = 0; assert tela(e, 1).startswith('Pg.'); e.press('A', 4, 60); assert lista(e) == n and estrela(e) == [0]; passeio(e)              # desligou e ligou
+    e.press('C', 4, 50); [e.press(k, 4, 50) for k in 'DDDDDADA']; e.tema = 1; e.press('A', 4, 60) if tela(e, 1).startswith('Theme') else None; fundo(e, 0, 23, 1); limpo(e)       # trocar o tema nao mexe no idioma
+    troca_idioma(e); assert tela(e, 1).startswith('Pág.') and tela(e, 26).startswith('A Abrir') and estrela(e) == [0]; fundo(e, 0, 23, 1); so_nosso(e, 'completo'); e.frame(5)
+    assert bytes(e.r.r_block(0x20400, 0x13C00)) + bytes(e.r.r_block(0x3FC00, 0x400)) == antes, 'a troca nao devolveu os textos'; g += e.wrote; e = liga('completo', g); assert tela(e, 1).startswith('Pág.'); fundo(e, 0, 40, 1)
+    e = liga('semcapas'); e.tema = 0; e.press('A', 4, 60); n = lista(e); [e.press(k, 4, 50) for k in 'CDDDDDAU']; e.press('A', 4, 20); assert 'Missing file' in tela(e, 25); e.frame(200); e.press('B', 4, 90); assert tela(e, 1).startswith('Pg.') and lista(e) == n and not e.wrote; reinicia(e); assert tela(e, 1).startswith('Pg.')      # sem o arquivo: vale ate desligar
+CASOS = {'ingles': ingles, **{'navegar%d' % s: (lambda s=s: igual(s)) for s in range(4)}, 'jogo-md': lambda: jogo('ADDDAA'), 'jogo-32x': lambda: jogo('DADAA'), 'jogo-sms': lambda: jogo('DDADAA'),
          'capas': lambda: com_capa('completo', True), 'sem-capas': lambda: com_capa('semcapas', False), 'em-trechos': lambda: com_capa('trechos', True), 'boot': boot,
          'busca': lambda: busca('completo', ['chase', 'ga me', 'c'], 'AD'), 'busca-raiz': lambda: busca('completo', ['chase']), 'busca-trechos': lambda: busca('trechos', ['c', 'de'], 'AD'),
          'busca-fat16': lambda: busca('fat16', ['co', 'alex'], 'AD'), 'busca-cheio': lambda: busca('cheio', ['sonic 2', 'street of rage', 'pokemon', 'a'], 'AD'), 'busca-teclas': busca_teclas, 'busca-jogo': busca_jogo,

@@ -1,6 +1,7 @@
 """Traducao do menu. Cada texto: endereco -> (original, novo). Se o novo nao cabe no lugar do antigo, patch.py
 o guarda em 0x3FC00 e troca todos os ponteiros. Acentos (ACENTOS, em ordem, viram 0xA0, 0xA1...) so existem depois
-que a lista aparece: mensagens de partida, erros do sistema e o menu dentro do jogo ficam sem acento."""
+que a lista aparece: mensagens de partida, erros do sistema e o menu dentro do jogo ficam sem acento.
+O menu em ingles usa o texto original, menos os de INGLES e os que a traducao apagou."""
 ACENTOS = 'áàâãéêíóôõúçÁÂÃÉÊÍÓÔÕÚÇ'
 def cod(s): return bytes(0xA0 + ACENTOS.index(c) if c in ACENTOS else ord(c) for c in s)
 def letra(c, o):    # a fonte do menu (original, a partir do espaco) com o acento desenhado por cima
@@ -38,3 +39,4 @@ TEXTOS = {
  0x33919: ('Playback...', 'Tocando...'), 0x33925: ('Audio player', 'Tocar musica'), 0x33932: ('save data: ', 'gravando: '),
  0x339c3: ('Page: ', 'Pág. '), 0x339ca: (' of ', '/'),
 }
+INGLES = {0x339c3: 'Pg. ', 0x339ca: '/', 0x33555: 'Design by KY cart', 0x33567: 'MEGA X7 Plus:', 0x33570: 'ftbraian', 0x334e5: 'KY Identifier: ', 0x3371a: 'bad dma address:'}

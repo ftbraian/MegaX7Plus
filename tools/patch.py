@@ -2,7 +2,7 @@
 
 Cada mudanca confere os bytes antigos antes de trocar. Outra versao do sistema e recusada."""
 import hashlib, os, shutil, sys
-from textos import ACENTOS, TEXTOS, cod, letra
+from textos import ACENTOS, INGLES, TEXTOS, cod, letra
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHA = '1d95d26eab1176f83a0591405157ab939a587cf3dcbb59aa5c416b9396552a51'
 ORIG = sys.argv[2] if len(sys.argv) > 2 else R + '/original/MEGAOS.bin'
@@ -27,7 +27,8 @@ P(0x21710, '0000000000000000000000440000444400044433004433330443333304433333', '
 P(0x21730, '0000000000000000440000004444000033444000333344003333344033333440', '44444444' * 2 + '33333344' * 6)
 P(0x21650, '4411111144111111044111110441111100441111000444110000444400000044', '44111111' * 6 + '44444444' * 2)
 P(0x21670, '1111114411111144111114401111144011114400114440004444000044000000', '11111144' * 6 + '44444444' * 2)
-# traducao
+# traducao; en = [(endereco, bytes em ingles, espaco)] para a troca de idioma
+en = []
 livre = 0x3FC00; assert not any(d[livre:0x40000])
 for a, (velho, novo) in TEXTOS.items():
     v, n = velho.encode() + b'\0', cod(novo) + b'\0'; assert d[a:a + len(v)] == v, (hex(a), velho)
@@ -35,16 +36,23 @@ for a, (velho, novo) in TEXTOS.items():
         x = int.from_bytes(d[i:i + 4], 'big')
         if a < x < a + len(velho):
             f = {'error': 'erro', 'error: ': 'erro: '}.get(velho[x - a:], velho[x - a:]).encode() + b'\0'
-            d[i:i + 4] = livre.to_bytes(4, 'big'); d[livre:livre + len(f)] = f; livre += len(f)
-    if len(n) <= len(v): d[a:a + len(v)] = n.ljust(len(v), b'\0'); continue
+            d[i:i + 4] = livre.to_bytes(4, 'big'); g = velho[x - a:].encode() + b'\0'; k = max(len(f), len(g)); d[livre:livre + len(f)] = f; en.append((livre, g, k)); livre += k
+    g = (INGLES.get(a, velho) if novo else '').encode() + b'\0'; assert len(g) <= max(len(v), len(n))
+    if len(n) <= len(v): d[a:a + len(v)] = n.ljust(len(v), b'\0'); en.append((a, g, max(len(n), len(g)))); continue
     p = a.to_bytes(4, 'big'); q = [i for i in range(0x20400, 0x34000, 2) if d[i:i + 4] == p]; assert q, 'ninguem usa ' + velho
     for i in q: d[i:i + 4] = livre.to_bytes(4, 'big')
-    d[livre:livre + len(n)] = n; livre += len(n)
+    d[livre:livre + len(n)] = n; en.append((livre, g, len(n))); livre += len(n)
 # menu principal com "Jogos recentes" e "Tema e som" entre "Sistema" e "Sobre"
-livre += livre % 2; d[livre:livre + 28] = b'Jogos recentes\0\0Tema e som\0\0'
-m = [d[0x339fc + i * 4:0x33a00 + i * 4] for i in range(5)]; m[4:4] = [livre.to_bytes(4, 'big'), (livre + 16).to_bytes(4, 'big')]; livre += 28
+livre += livre % 2; d[livre:livre + 32] = b'Jogos recentes\0\0Tema e som\0\0\0\0\0\0'; en += [(livre, b'Recent games\0', 15), (livre + 16, b'Theme and sound\0', 16)]
+m = [d[0x339fc + i * 4:0x33a00 + i * 4] for i in range(5)]; m[4:4] = [livre.to_bytes(4, 'big'), (livre + 16).to_bytes(4, 'big')]; livre += 32
 P(0x2bc26, '000339fc', '%08x' % livre); P(0x2bc2e, '0005', '0007'); d[livre:livre + 28] = b''.join(m); livre += 28
 P(0x2bc80, '7004', '7006'); P(0x2bcba, '4eb90002b07e', '4eb900034060')      # item 6 = sobre; 3 a 5 -> theme_stub
+# textos em ingles, que src/idioma.h troca com os de cima: comeca em 0x33C00 e continua depois dos textos traduzidos
+assert not any(d[0x33B80:0x34000]); partes = [bytearray(4), bytearray()]
+for a, g, k in en:
+    if d[a:a + k] == g.ljust(k, b'\0'): continue
+    x = bytes([k]) + (a - 0x30000).to_bytes(2, 'big') + g.ljust(k, b'\0'); partes[len(partes[0]) + len(x) >= 0x400] += x
+partes[0][:4] = livre.to_bytes(4, 'big'); d[0x33C00:0x33C00 + len(partes[0])] = partes[0]; d[livre:livre + len(partes[1])] = partes[1]; livre += len(partes[1]) + 1
 assert livre <= 0x40000, 'textos demais'
 for a in (0x31cc2, 0x31f12): P(a, '4e91', NOP)                 # nao escreve "DIR"
 for a in (0x31e2a, 0x31eba): P(a, '4eb9000299d4', NOP * 3)     # nao escreve o tamanho
@@ -76,4 +84,4 @@ if os.path.exists(R + '/data/COVERS.DAT'): shutil.copy(R + '/data/COVERS.DAT', R
 open(R + '/dist/MEGA/FAVORITO.DAT', 'wb').write((b'MDFV' + bytes(508)) * 16)
 n = int.from_bytes(open(R + '/data/COVERS.DAT', 'rb').read(8)[6:], 'big') if os.path.exists(R + '/data/COVERS.DAT') else 0
 assert n <= 16384, 'o indice das capas so comporta 16384'
-print('dist/MEGA pronto; hook com', len(h), 'bytes de', TEMAS - 0x34000)
+print('dist/MEGA pronto; hook com', len(h), 'bytes de', TEMAS - 0x34000, '; textos com', livre - 0x3FC00, 'de 1024')

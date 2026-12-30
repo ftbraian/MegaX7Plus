@@ -4,6 +4,21 @@
  "shaBase": "c4dee7d85d3960520f6406fa1bee92863b20debeb80eae2154826388a08fe825",
  "versoes": [
   {
+   "versao": "1.5",
+   "data": "2026-12-27",
+   "temas": [
+    "MEGA X7 PLUS",
+    "Hedgehog",
+    "Kombat"
+   ],
+   "fichas": true,
+   "trapacas": true,
+   "novidades": [
+    "Menu em português ou em inglês: a troca fica em menu principal > Tema e som"
+   ],
+   "sha": "45437d0b62535ecf51c09e64f9a578478002fe311c76fa819775aaa4a05e1430"
+  },
+  {
    "versao": "1.4",
    "data": "2026-12-24",
    "temas": [

@@ -26,22 +26,25 @@ static void ttoggle(u16 k){
     for(i=0,f=T_E;i<T_N;i++,f++) if(ton[i])         /* duas trapacas no mesmo lugar do jogo: vale a ultima */
         for(x=0;x<e->n;x++) for(y=0;y<f->n;y++) if(c[e->c+x].a==c[f->c+y].a) ton[i]=0;
     ton[k]=1;
-    if(tcount()>16){ ton[k]=0; message("Cabem 16 c\247digos por vez."); }
+    if(tcount()>16){ ton[k]=0; message(T("Cabem 16 c\247digos por vez.","Only 16 codes fit at a time.")); }
+}
+static const char*desc(const struct tr*e){  /* depois do texto em portugues pode vir o ingles; sem ele, vale o primeiro */
+    const char*s=e->t; if(ling){ while(*s) s++; if(s[1]&&s<e->t+78) return s+1; } return e->t;
 }
 static void tshow(const u8*s,u16 k){
-    u16 p=k-k%TPAG, i; char b[6]; const struct tr*e=T_E+p;
+    u16 p=k-k%TPAG, i; char b[6]; const struct tr*e=T_E+p; const char*t;
     os_hold(1); V16(0xF2D32)=0xC000; os_fill(0,0,0,40,28); backdrop(0xFFFF,0);
     for(i=0;i<40;i++) PLANE_B[(6+k-p)*64+i]=tm->bar;
-    text("Trapa\253as",1,1,2); number(k+1,b); text(b,30,1,0); text("/",35,1,0); number(T_N,b); for(i=0;b[i]==' ';i++); text(b+i,36,1,0);
+    text(T("Trapa\253as","Cheats"),1,1,2); number(k+1,b); text(b,30,1,0); text("/",35,1,0); number(T_N,b); for(i=0;b[i]==' ';i++); text(b+i,36,1,0);
     fname(s);
-    for(i=p;i<T_N&&i<p+TPAG;i++,e++){ if(ton[i]) text("*",1,6+i-p,1); text(e->t,3,6+i-p,i==k?2:ton[i]?1:0); }
-    e=T_E+k; text(e->t,1,24,0); for(i=0;i<39&&e->t[i];i++); if(i==39) text(e->t+39,1,25,0);
-    text("A",1,26,1); text(ton[k]?"desliga":"liga",3,26,0); text("START",12,26,1); text("abre o jogo",18,26,0); text("B",31,26,1); text("volta",33,26,0);
+    for(i=p;i<T_N&&i<p+TPAG;i++,e++){ if(ton[i]) text("*",1,6+i-p,1); text(desc(e),3,6+i-p,i==k?2:ton[i]?1:0); }
+    t=desc(T_E+k); text(t,1,24,0); for(i=0;i<39&&t[i];i++); if(i==39) text(t+39,1,25,0);
+    text("A",1,26,1); text(ton[k]?T("desliga","turn off"):T("liga","turn on"),3,26,0); text("START",12,26,1); text(T("abre o jogo","open game"),18,26,0); text("B",31,26,1); text(T("volta","back"),33,26,0);
     os_hold(0);
 }
 u32 trapaca_c(const u8*row){
     const u8*s=row+14; u32 h=hash(s); u16 k=0,i,x,n,b;
-    if(rd(tsec,BUF,1)||T_N>TMAX||T_SEC>32||rd(tsec,BUF,T_SEC)){ message("Erro ao ler as trapa\253as"); return GO_EXIT; }
+    if(rd(tsec,BUF,1)||T_N>TMAX||T_SEC>32||rd(tsec,BUF,T_SEC)){ message(T("Erro ao ler as trapa\253as","Could not read the cheats")); return GO_EXIT; }
     if(h!=tkey){ for(i=0;i<TMAX;i++) ton[i]=0; tkey=h; }
     while(PAD);
     held=0; qh=qt; n=T_N;

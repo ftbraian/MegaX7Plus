@@ -49,13 +49,13 @@ static u8 norm(u8 c){
     if((c>='a'&&c<='z')||(c>='0'&&c<='9')) return c;
     return c>=0xC0?acc[c&31]:0;
 }
-static void text(const char*s,u16 x,u16 y,u16 color){ os_color(color); os_text(s,x,y,40-x); }
+static void text(const char*s,u16 x,u16 y,u16 color){ os_color(color); os_text(tr(s),x,y,40-x); }
 static void number(u16 n,char*b){           /* 5 casas, alinhado a direita */
     u16 i=5; b[5]=0;
     do { b[--i]='0'+n%10; n/=10; } while(n);
     while(i) b[--i]=' ';
 }
-static void counter(u16 n){ char b[6]; number(n,b); text(b,28,1,2); text("jogos",34,1,0); }
+static void counter(u16 n){ char b[6]; number(n,b); text(b,28,1,2); text(T("jogos","games"),34,1,0); }
 static u32 checksum(void){
     const u32*p=(const u32*)REC,*e=(const u32*)nend; u32 s=0x1234;
     while(p<e) s=(s<<1)+(s>>31)+*p++;
@@ -199,8 +199,8 @@ static u16 draw_results(void){             /* 0 se parou no meio por causa de um
     u16 i; os_hold(1);
     counter(qn?nres:ng); os_fill(0,0,13,40,SHOW);
     for(i=0;i<SHOW&&i<nres&&!poll();i++) if(!(u8)os_entry(REC+RES[i],BUF)) text((const char*)BUF+14,1,13+i,0);
-    if(qn&&!nres) text("Nenhum jogo encontrado",1,13,1);
-    else if(!qn&&full) text("H\240 jogos demais: alguns ficaram fora",1,13,1);
+    if(qn&&!nres) text(T("Nenhum jogo encontrado","No games found"),1,13,1);
+    else if(!qn&&full) text(T("H\240 jogos demais: alguns ficaram fora","Too many games: some were left out"),1,13,1);
     os_hold(0);
     return i>=SHOW||i>=nres;
 }
@@ -219,29 +219,29 @@ static void put_list(u16 i,u32 lba,u16 idx){
 static void end_list(u16 n){ V16(V32(0xF01A2))=n; V16(0xF0008)=0; V16(0xF547E)=0xFFFF; }
 static u16 indexed(void){                   /* garante o indice; 0 = pronto */
     if(ng&&checksum()==gsum) return 0;
-    text("Lendo os jogos do cart\243o...",1,13,1); text("B cancela",1,25,0);
+    text(T("Lendo os jogos do cart\243o...","Reading the games on the card..."),1,13,1); text(T("B cancela","B cancel"),1,25,0);
     return scan();
 }
 static void busca(void){
     u16 k,pos=0,i,dirty=0,r;
     held=PAD; qh=qt; backdrop(0xFFFF,0); os_plane(0xC000);
     os_hold(1); os_fill(0,0,0,40,28);
-    text("Busca",1,3,0); os_hold(0);
+    text(T("Busca","Find"),1,3,0); os_hold(0);
     r=indexed();
-    if(r==1){ text("Erro ao ler o cart\243o. Aperte B       ",1,13,1); while(key()!=B_B); }
+    if(r==1){ text(T("Erro ao ler o cart\243o. Aperte B       ","Could not read the card. Press B     "),1,13,1); while(key()!=B_B); }
     if(r||!ng) goto fim;
     os_fill(0,0,13,40,1);
     qn=0; q[0]=0; hitok=0; nres=0;
     os_hold(1);
     for(i=0;i<36;i++) draw_key(i,!i);
-    draw_query(); text("A digita B apaga C espa\253o START lista",1,25,0);
+    draw_query(); text(T("A digita B apaga C espa\253o START lista","A type  B delete  C space  START list"),1,25,0);
     draw_results();
     for(;;){
         if(dirty&&!poll()&&find_games()) dirty=!draw_results();
         k=key(); i=pos;
         if(k&B_S){
             if(dirty){ do qh=qt; while(!find_games()); dirty=0; draw_results(); }
-            if(nres&&V16(0xF000A)<60){ push_list(); for(i=0;i<nres&&i<MAXL;i++) put_list(i,REC[RES[i]].lba,REC[RES[i]].idx); end_list(i); title="Busca"; break; }
+            if(nres&&V16(0xF000A)<60){ push_list(); for(i=0;i<nres&&i<MAXL;i++) put_list(i,REC[RES[i]].lba,REC[RES[i]].idx); end_list(i); title=T("Busca","Search"); break; }
             continue;
         }
         if(k&B_B){

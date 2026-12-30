@@ -32,7 +32,8 @@ A foto só ajuda a reconhecer: o que decide é a versão do `MEGAOS.bin`, que o 
 | ![Favoritos](docs/img/favoritos.png) | **Favoritos e recentes**<br>Segure **A** para marcar um jogo com `*`, **B** para abrir os favoritos e **START** para ver os últimos 21 jogos abertos. Cabem 252 favoritos, e se você mudar um jogo de pasta, o menu o procura pelo nome. |
 | ![Tema Hedgehog](docs/img/hedgehog.png) | **Três temas**<br>MEGA X7 PLUS, com a cara do site; Hedgehog, de colinas, looping e anéis; e Kombat, de pedra e fogo. São desenhos originais, sem imagens dos jogos que os inspiraram. A escolha fica guardada no cartão. |
 | ![Tema e som](docs/img/tema-e-som.png) | **Troca na hora e sons**<br>Em menu principal > *Tema e som*, cada tema aparece assim que você passa por ele. Ali também se desligam os sons do menu. |
-| ![Opções](docs/img/opcoes.png) | **Tudo em português**<br>Menus, janelas e avisos, com acentos. Cada opção tem uma explicação no rodapé. |
+| ![Menu em inglês](docs/img/ingles.png) | **Português ou inglês**<br>O menu vem em português. Para usar em inglês, vá em menu principal > *Tema e som* > *Idioma*. A escolha fica guardada no cartão. |
+| ![Opções](docs/img/opcoes.png) | **Tudo explicado**<br>Menus, janelas e avisos em português, com acentos. Cada opção tem uma explicação no rodapé. |
 | ![Como usar](docs/img/como-usar.png) | **Ajuda na tela**<br>Menu principal > *Sobre* mostra todos os botões. |
 
 **E ainda:** ao sair de um jogo, o menu volta para a mesma pasta, com o mesmo jogo selecionado.
@@ -60,6 +61,7 @@ As imagens foram feitas no simulador do projeto, com arquivos de teste no lugar 
 | Ficha do jogo (1.2) | ✅ | ✅ |
 | Jogos recentes no menu principal (1.3) | ✅ | ✅ |
 | Trapaças por jogo (1.4) | ✅ | ✅ |
+| Menu em inglês (1.5) | ✅ | ainda não |
 | Explicação das opções no rodapé | ✅ | ainda não |
 
 O site é testado no Chrome com um cartão simulado, e já instalou o menu em um microSD de verdade.
@@ -144,7 +146,7 @@ Aperte **A** em um jogo e escolha **Trapaças** (a opção só aparece nos jogos
 - Valem para um jogo só: ao abrir outro, a escolha é esquecida. Ao desligar o console, também.
 - Cabem 16 códigos por vez, e algumas trapaças usam mais de um. O código mestre, quando o jogo precisa, entra sozinho.
 - São só as feitas para a **versão exata** do jogo: o nome do arquivo tem de ser o mesmo da fonte. Só Mega Drive, e só códigos que mudam a ROM, os únicos que o cartucho aplica a partir do menu.
-- As descrições mais comuns estão em português; as demais, em inglês, como na fonte. Nem todas foram conferidas: se um jogo travar, abra-o de novo sem trapaças.
+- As descrições mais comuns estão em português; as demais, em inglês, como na fonte. Com o menu em inglês, todas aparecem em inglês, desde que o `TRAPACAS.DAT` tenha sido criado para a versão 1.5: o site refaz o arquivo no passo **2. Capas**. Nem todas foram conferidas: se um jogo travar, abra-o de novo sem trapaças.
 
 O arquivo `MEGA/TRAPACAS.DAT` é criado pelo site, no passo **2. Capas**. Os códigos vêm do [libretro-database](https://github.com/libretro/libretro-database), licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br); `docs/site/trapacas.json` é uma adaptação deles, filtrada e com parte das descrições traduzida, sob a mesma licença.
 

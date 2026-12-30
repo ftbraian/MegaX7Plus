@@ -91,25 +91,25 @@ export function gravarCapas(m, nome = 'COVERS.DAT') {
 // ---- trapacas: trapacas.json -> TRAPACAS.DAT. Espelha tools/trapacas.py
 export function acervoTrapacas(d) {      // so o nome identico: os codigos valem para uma versao exata do jogo
   const m = new Map(d.itens.map(i => [limpa(i[0]), i]));
-  return { achar: ({ nome, sistema }) => sistema === 'md' && m.get(limpa(nome)) || null, textos: d.textos };
+  return { achar: ({ nome, sistema }) => sistema === 'md' && m.get(limpa(nome)) || null, textos: d.textos.map((t, i) => d.ingles?.[i] ? `${t}\0${d.ingles[i]}` : t) };      // portugues e ingles
 }
 function montarTrapacas([, mestre, ...r], textos) {
   const n = r.length / 2, pares = h => h.match(/.{10}/g) ?? []; let c = pares(mestre).length; const total = c + r.reduce((a, x, i) => i % 2 ? a + x.length / 10 : a, 0);
   const s = Math.ceil((8 + 84 * n + 6 * total) / 512), b = new Uint8Array(512 * s), v = new DataView(b.buffer); [n, s, c].forEach((x, i) => v.setUint16(2 * i, x));
   const por = (h, i) => pares(h).forEach((x, k) => { const p = 8 + 84 * n + 6 * (i + k); v.setUint32(p, parseInt(x.slice(0, 6), 16)); v.setUint16(p + 4, parseInt(x.slice(6), 16)); });
   por(mestre, 0);
-  for (let i = 0; i < n; i++) { const h = r[2 * i + 1], p = 8 + 84 * i; b[p] = h.length / 10; v.setUint16(p + 2, c); b.set(letras(textos[r[2 * i]], 77), p + 4); por(h, c); c += h.length / 10; }
+  for (let i = 0; i < n; i++) { const h = r[2 * i + 1], p = 8 + 84 * i; b[p] = h.length / 10; v.setUint16(p + 2, c); b.set(letras(textos[r[2 * i]], 79), p + 4); por(h, c); c += h.length / 10; }
   return b;
 }
 export function gravarTrapacas(m, textos) {      // m: chave do jogo -> item do acervo
   const k = [...m.keys()].sort((a, b) => a - b), n = k.length, s = Math.ceil(n * 4 / 512), t = Math.ceil(n * 2 / 512), js = k.map(h => montarTrapacas(m.get(h), textos)), ini = 512 * (1 + s + t);
-  const b = new Uint8Array(ini + js.reduce((a, j) => a + j.length, 0)), v = new DataView(b.buffer); v.setUint32(0, 0x4D445452); [1, n, 1, s].forEach((x, i) => v.setUint16(4 + 2 * i, x)); b.fill(255, 512, 512 * (1 + s));
+  const b = new Uint8Array(ini + js.reduce((a, j) => a + j.length, 0)), v = new DataView(b.buffer); v.setUint32(0, 0x4D445452); [1, n, 1, s, 1].forEach((x, i) => v.setUint16(4 + 2 * i, x)); b.fill(255, 512, 512 * (1 + s));
   if (!n || n > MAX_CAPAS || b.length - ini > 65535 * 512) throw new Error('Há jogos demais para o arquivo de trapaças.');
   let p = 0; js.forEach((j, i) => { v.setUint32(512 + 4 * i, k[i]); v.setUint16(512 * (1 + s) + 2 * i, p / 512); b.set(j, ini + p); p += j.length; });
   return b;
 }
 export function lerTrapacas(b) {      // as chaves dos jogos que o arquivo tem; vazio se ele nao servir
-  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), n = b.length < 1536 || v.getUint32(0) !== 0x4D445452 || v.getUint16(4) !== 1 ? 0 : v.getUint16(6), s = n && v.getUint16(10);
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength), n = b.length < 1536 || v.getUint32(0) !== 0x4D445452 || v.getUint16(4) !== 1 || v.getUint16(12) !== 1 ? 0 : v.getUint16(6), s = n && v.getUint16(10);      // 12: tem os textos em ingles (1.5)
   if (!n || s !== Math.ceil(n * 4 / 512)) return new Set();
   const t = 512 * (1 + s), u = 512 * (1 + s + Math.ceil(n * 2 / 512)); if (b.length < u) return new Set();
   const f = u + 512 * v.getUint16(t + 2 * n - 2); if (b.length < f + 512 || b.length !== f + 512 * v.getUint16(f + 2)) return new Set();      // incompleto

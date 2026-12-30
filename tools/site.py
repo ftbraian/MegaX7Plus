@@ -5,12 +5,14 @@ menu   docs/site/versoes/X.json e docs/site/versoes.json, para a versao mais nov
        vem da fonte do fabricante (letras com acento) viram copias a partir do arquivo de quem usa o site.
 capas  docs/site/capas.json: nomes e tamanhos das capas do libretro-thumbnails (nenhuma imagem).
 fichas docs/site/fichas.json: dados dos jogos (libretro-database, CC BY-SA 4.0) e nomes das fotos de tela (libretro-thumbnails).
-trapacas docs/site/trapacas.json: trapacas de Mega Drive que mudam a ROM (libretro-database, CC BY-SA 4.0), com as descricoes comuns traduzidas."""
+trapacas docs/site/trapacas.json: trapacas de Mega Drive que mudam a ROM (libretro-database, CC BY-SA 4.0), com as descricoes comuns traduzidas.
+       Usa o mesmo commit do arquivo que ja existe; --atualizar pega o mais novo."""
 import base64, collections, hashlib, json, os, re, subprocess, sys, unicodedata, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S = R + '/docs/site/'
 # a mais nova primeiro. Para lancar outra, acrescente uma linha no topo, rode make e make site, e crie a Release vX no GitHub
 VERSOES = [
+    {'versao': '1.5', 'data': '2026-12-27', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'trapacas': True, 'novidades': ['Menu em português ou em inglês: a troca fica em menu principal > Tema e som']},
     {'versao': '1.4', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'trapacas': True, 'novidades': ['Trapaças por jogo: vidas infinitas, invencível e outras. Aperte A em um jogo e escolha Trapaças']},
     {'versao': '1.3', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'novidades': ['Jogos recentes no menu principal: os últimos jogos abertos, com o mais novo em cima']},
     {'versao': '1.2', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'novidades': ['Ficha do jogo: foto, ano, gênero, jogadores e produtora. Aperte A em um jogo e escolha Ficha do jogo']},
@@ -35,6 +37,13 @@ def menu():
         for d, s in linhas:
             assert g[d * 4:d * 4 + 4] == o[src + s * 4:src + s * 4 + 4], c
             copias.append([ini + i * 32 + d * 4, src + s * 4, 4]); feito.update(range(copias[-1][0], copias[-1][0] + 4))
+    x = 0x33C04                                 # tabela do ingles (src/idioma.h): os textos iguais aos do original sao copias
+    for _ in 'xx':
+        while n[x]:
+            t = n[x + 3:x + 3 + n[x]].split(b'\0')[0]; s = o.find(t + b'\0', 0x33400, 0x33B00) if len(t) > 3 else -1
+            if s >= 0: copias.append([x + 3, s, len(t)]); feito.update(range(x + 3, x + 3 + len(t)))
+            x += 3 + n[x]
+        x = int.from_bytes(n[0x33C00:0x33C04], 'big')
     tr = []; i = 0
     while i < len(n):
         if n[i] == o[i] or i in feito: i += 1; continue
@@ -125,7 +134,9 @@ def codigo(p):     # Game Genie ou Action Replay -> (endereco, valor); None se n
 def trapacas():
     import glob, html, tempfile; from textos import ACENTOS; from traduz import traduz
     P = 'cht/Sega - Mega Drive - Genesis'; D = tempfile.mkdtemp(); git = lambda *a: subprocess.check_output(['git', '-C', D, *a], text=True)      # so a pasta das trapacas
-    git('clone', '-q', '--depth', '1', '--filter=blob:none', '--sparse', 'https://github.com/libretro/libretro-database', '.'); git('sparse-checkout', 'set', P); c = git('rev-parse', 'HEAD').strip(); jogos = collections.defaultdict(list); T = collections.Counter(); textos = {}; nomes = {}
+    git('clone', '-q', '--depth', '1', '--filter=blob:none', '--sparse', 'https://github.com/libretro/libretro-database', '.'); git('sparse-checkout', 'set', P)
+    if '--atualizar' not in sys.argv: c = json.load(open(S + 'trapacas.json', encoding='utf-8'))['commit']; git('fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', c); git('checkout', '-q', c)
+    c = git('rev-parse', 'HEAD').strip(); jogos = collections.defaultdict(list); T = collections.Counter(); textos = {}; nomes = {}; ing = collections.defaultdict(collections.Counter); ingles = {}
     for a in sorted(glob.glob(glob.escape(D + '/' + P) + '/*.cht')):
         nome = re.sub(r' \((Action Replay|Game ?Genie)\)$', '', os.path.basename(a)[:-4]); t = open(a, encoding='utf-8', errors='replace').read()
         nome = nomes.setdefault(''.join(x for x in nome.lower().replace('&', '_') if x.isalnum()), nome)      # a fonte repete jogos com outra pontuacao
@@ -142,14 +153,17 @@ def trapacas():
         fim = []; vistos = set()
         for d, v in l:
             if any(d is x for x, _ in ms) or len(v) + len(m) > 16 or tuple(v) in vistos: continue
-            vistos.add(tuple(v)); p = traduz(d); T['traduzidas'] += bool(p); fim.append((not (p and re.search('nfinit|nvenc|ntoc|parado', p)), p is None, (p or d[0].upper() + d[1:])[:77].strip(), v))
+            vistos.add(tuple(v)); p = traduz(d); T['traduzidas'] += bool(p); f = (p or d[0].upper() + d[1:])[:77].strip(); ing[f][(d[0].upper() + d[1:].rstrip('.')).replace('ranade', 'renade')] += 1; fim.append((not (p and re.search('nfinit|nvenc|ntoc|parado', p)), p is None, f, v))
         fim.sort(key=lambda x: x[0]); fim = fim if len(fim) <= 128 else sorted(sorted(fim, key=lambda x: x[:2])[:128], key=lambda x: x[0])       # as mais procuradas primeiro; cabem 128
         while fim and 8 + sum(84 + 6 * len(x[3]) for x in fim) + 6 * len(m) > 32 * 512: fim.pop()
         if not fim: continue
         vez = collections.Counter(); novo = []                      # nomes repetidos no mesmo jogo: "Invencivel (2)"
-        for a, b, d, v in fim: vez[d] += 1; novo.append((a, b, d if vez[d] == 1 else '%s (%d)' % (d[:71].strip(), vez[d]), v))
+        for a, b, d, v in fim: vez[d] += 1; novo.append((a, b, d if vez[d] == 1 else '%s (%d)' % (d[:71].strip(), vez[d]), v)); ingles[novo[-1][2]] = (d, '' if vez[d] == 1 else ' (%d)' % vez[d], b)
         fim = novo; h = lambda v: ''.join('%06X%04X' % x for x in v); T['jogos'] += 1; T['trapacas'] += len(fim); T['com mestre'] += bool(m)
         itens.append([nome, h(m), *(y for x in fim for y in (textos.setdefault(x[2], len(textos)), h(x[3])))])
     assert all(' ' <= x <= '~' or x in ACENTOS for t in textos for x in t)
-    json.dump({'commit': c, 'textos': list(textos), 'itens': itens}, open(S + 'trapacas.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print(dict(T), 'trapacas.json:', os.path.getsize(S + 'trapacas.json'), 'bytes')
+    def em_ingles(t):       # '' = igual ao portugues; a grafia mais comum na fonte, no espaco que sobra nos 80 bytes do texto
+        d, n, igual = ingles[t]; e = min(ing[d], key=lambda x: (-ing[d][x], x)); k = 78 - len(t) - len(n); T['ingles cortado'] += not igual and len(e) > k
+        return '' if igual or k < 12 else e[:k].strip() + n
+    json.dump({'commit': c, 'textos': list(textos), 'ingles': [em_ingles(t) for t in textos], 'itens': itens}, open(S + 'trapacas.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print(dict(T), 'trapacas.json:', os.path.getsize(S + 'trapacas.json'), 'bytes')
 {'menu': menu, 'capas': capas, 'fichas': fichas, 'trapacas': trapacas}[sys.argv[1]]()

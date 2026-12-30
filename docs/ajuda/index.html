@@ -8,14 +8,27 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' blob: data:; style-src 'self'; font-src 'self'; script-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="alternate" hreflang="pt-BR" href="https://ftbraian.github.io/MegaX7Plus/ajuda/">
 <link rel="alternate" hreflang="en" href="https://ftbraian.github.io/MegaX7Plus/en/help/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MEGA X7 Plus">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Ajuda do MEGA X7 Plus">
+<meta property="og:description" content="Perguntas e respostas sobre instalação, botões, capas, temas e problemas.">
+<meta property="og:url" content="https://ftbraian.github.io/MegaX7Plus/ajuda/">
+<meta property="og:image" content="https://ftbraian.github.io/MegaX7Plus/img/compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MEGA X7 PLUS, com três telas do menu">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../site/icone.svg">
 <link rel="stylesheet" href="../site/estilo.css">
 <script type="module" src="../site/ajuda.js"></script>
+<script type="module" src="../site/relatar.js"></script>
 </head>
 <body class="ajuda">
 <header class="topo">
   <a class="logo" href="../"><img src="../site/placa.svg" width="1760" height="200" alt="MEGA X7 Plus"></a>
-  <nav><a href="../">Início</a><a href="./" aria-current="page">Ajuda</a><a href="https://github.com/ftbraian/MegaX7Plus">GitHub</a><a class="lingua" lang="en" hreflang="en" href="../en/help/"><img src="../site/bandeira-us.svg" width="24" height="16" alt="">English</a></nav>
+  <button type="button" id="abre-menu" aria-controls="links" aria-expanded="false" aria-label="Menu do site" hidden><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path class="ic-barras" d="M3 6h18M3 12h18M3 18h18"/><path class="ic-x" d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <nav id="links"><a href="../">Início</a><a href="./" aria-current="page">Ajuda</a><a href="https://github.com/ftbraian/MegaX7Plus">GitHub</a><a class="lingua" lang="en" hreflang="en" href="../en/help/"><img src="../site/bandeira-us.svg" width="24" height="16" alt="">English</a></nav>
 </header>
 <main>
   <section class="corpo pergunta">
@@ -78,12 +91,45 @@
   </section>
   <section class="assunto" data-assunto="Problemas">
     <h2>Problemas</h2>
-    <details id="nao-abre"><summary>O console não abre o menu depois da instalação</summary><div><ol><li>Desligue, tire o cartucho, encaixe de novo o microSD e tente outra vez.</li><li>Se não abrir, volte ao original: copie o <code>MEGAOS.bin</code> da sua cópia para a pasta <code>MEGA</code> do cartão.</li><li>Conte o que aconteceu em uma <a href="https://github.com/ftbraian/MegaX7Plus/issues">issue no GitHub</a>.</li></ol></div></details>
-    <details id="nao-compativel"><summary>O site diz que meu menu não é compatível</summary><div><p>Seu cartucho usa outra versão do sistema, e instalar nela poderia impedir o menu de abrir. Nada foi alterado. Abra uma <a href="https://github.com/ftbraian/MegaX7Plus/issues">issue no GitHub</a> com o código que o site mostrou. Não anexe o arquivo nem jogos.</p></div></details>
+    <details id="nao-abre"><summary>O console não abre o menu depois da instalação</summary><div><ol><li>Desligue, tire o cartucho, encaixe de novo o microSD e tente outra vez.</li><li>Se não abrir, volte ao original: copie o <code>MEGAOS.bin</code> da sua cópia para a pasta <code>MEGA</code> do cartão.</li><li><a href="#relatar-tela">Conte o que aconteceu</a>.</li></ol></div></details>
+    <details id="nao-compativel"><summary>O site diz que meu menu não é compatível</summary><div><p>Seu cartucho usa outra versão do sistema, e instalar nela poderia impedir o menu de abrir. Nada foi alterado. <a href="#relatar-cartucho">Conte para nós</a>, com o código que o site mostrou. Não anexe o arquivo nem jogos.</p></div></details>
     <details id="nao-achei"><summary>“Não achei MEGA/MEGAOS.bin”</summary><div><p>Você escolheu uma pasta de dentro do cartão, ou outro disco. Clique de novo em <b>Abrir o microSD</b> e escolha o cartão inteiro, aquele em que a pasta <code>MEGA</code> aparece.</p></div></details>
     <details id="capas-nao-aparecem"><summary>As capas não aparecem no console</summary><div><p>Confira se você clicou em <b>Gravar e avançar</b> no passo <b>2. Capas</b> e se o arquivo <code>COVERS.DAT</code> está na pasta <code>MEGA</code>. Na lista, pare um instante em cima do jogo: a capa só carrega quando você para de rolar.</p></div></details>
     <details id="acervo-pausa"><summary>“O acervo pediu uma pausa”</summary><div><p>O acervo limita quantas imagens podem ser baixadas em pouco tempo. Deixe a página aberta: a busca continua sozinha, e o que já veio está guardado.</p></div></details>
-    <details id="outro-problema"><summary>Meu problema não está aqui</summary><div><p>Abra uma <a href="https://github.com/ftbraian/MegaX7Plus/issues">issue no GitHub</a>. Diga a versão do menu, o que você fez e o que apareceu na tela. Uma foto da TV ajuda. Não anexe jogos nem o arquivo do menu.</p></div></details>
+    <details id="outro-problema"><summary>Meu problema não está aqui</summary><div><p>Use <a href="#relatar">Relatar um problema</a>. O site monta a mensagem para você.</p></div></details>
+  </section>
+  <section class="assunto" id="relatar">
+    <h2>Relatar um problema</h2>
+    <p>Escolha o que aconteceu. Primeiro mostramos o que costuma resolver. Se não der certo, o site monta a mensagem para você copiar ou abrir no GitHub. Nada é enviado sozinho.</p>
+    <noscript><p>Conte em uma <a href="https://github.com/ftbraian/MegaX7Plus/issues">issue no GitHub</a>.</p></noscript>
+    <form id="relato" hidden>
+      <fieldset><legend>O que aconteceu?</legend>
+        <label><input type="radio" name="problema" value="tela"><span>O console não abre o menu, ou a tela fica preta</span></label>
+        <label><input type="radio" name="problema" value="jogo"><span>Um jogo não abre ou trava</span></label>
+        <label><input type="radio" name="problema" value="capas"><span>Capas, fichas ou trapaças</span></label>
+        <label><input type="radio" name="problema" value="site"><span>O site não abriu ou não gravou o cartão</span></label>
+        <label><input type="radio" name="problema" value="cartucho"><span>O site diz que meu menu não é compatível</span></label>
+        <label><input type="radio" name="problema" value="ideia"><span>Uma ideia ou outra coisa</span></label>
+      </fieldset>
+      <div id="rl-solucao" hidden><h3>Tente isto primeiro</h3>
+        <div data-para="tela" hidden><ol><li>Desligue, encaixe o microSD de novo e ligue outra vez.</li><li>Se não abrir, copie o <code>MEGAOS.bin</code> da sua cópia para a pasta <code>MEGA</code> do cartão. O menu original volta.</li></ol><p><a href="#nao-abre">Ver a resposta completa</a>.</p></div>
+        <div data-para="jogo" hidden><ol><li>Desligue e ligue o console: ele começa sem nenhuma trapaça.</li><li>Abra o jogo de novo, sem trapaças.</li><li>Se ainda falhar, teste o mesmo jogo com o menu original. Se também não abrir, o problema pode ser o arquivo do jogo.</li></ol><p>Só trava com trapaça? <a href="#trapaca-travou">Veja por quê</a>.</p></div>
+        <div data-para="capas" hidden><ul><li><a href="#capas-nao-aparecem">As capas não aparecem no console</a></li><li><a href="#sem-capa">Alguns jogos ficam sem capa</a></li><li><a href="#capas-sumiram">A capa sumiu depois de renomear o jogo</a></li><li><a href="#sem-trapacas">Um jogo não tem a opção Trapaças</a></li></ul></div>
+        <div data-para="site" hidden><ol><li>Use o Chrome ou o Edge no computador. <a href="#navegadores">Veja por quê</a>.</li><li>Escolha o cartão inteiro, e não a pasta <code>MEGA</code>.</li><li>Destrave a chavinha do adaptador e feche outros programas que usem o cartão.</li></ol><p>O <a href="../#como-instalar">passo a passo</a> explica cada mensagem.</p></div>
+        <div data-para="cartucho" hidden><p>Seu cartucho usa outra versão do sistema. Nada foi alterado, e ele continua funcionando como antes. Com o código do arquivo e uma foto da etiqueta, dá para saber que versão é essa.</p><p><a href="#nao-compativel">Ver a resposta completa</a>.</p></div>
+        <p><button type="button" id="rl-nao" class="botao leve">Não resolveu</button></p>
+      </div>
+      <div id="rl-campos" hidden>
+        <h3 id="rl-titulo" tabindex="-1">Conte o que aconteceu</h3>
+        <label>Versão do menu<select id="rl-versao"><option value="">Não sei</option></select></label>
+        <label id="rl-linha-codigo">Código do arquivo, que o site mostrou<input id="rl-codigo" type="text" autocomplete="off" spellcheck="false"></label>
+        <label>O que você fez e o que apareceu na tela?<textarea id="rl-texto" rows="4"></textarea></label>
+        <label>Mensagem pronta<textarea id="rl-msg" rows="8" readonly></textarea></label>
+        <p class="nota">Confira antes de mandar: a mensagem inclui o seu navegador e o seu sistema. Uma foto da TV ajuda. Não anexe jogos nem o arquivo do menu.</p>
+        <p class="acoes"><button type="button" id="rl-copiar" class="botao">Copiar a mensagem</button><a id="rl-github" class="botao leve" href="https://github.com/ftbraian/MegaX7Plus/issues/new" target="_blank" rel="noopener">Abrir no GitHub</a></p>
+        <p id="rl-estado" role="status"></p>
+      </div>
+    </form>
   </section>
 </main>
 <footer><p>MEGA X7 Plus é um projeto de fã, gratuito, de código aberto (<a href="https://github.com/ftbraian/MegaX7Plus/blob/main/LICENSE">GPL-2.0</a>), sem garantia e sem ligação com a Sega, a Krikzz ou a KYTECH. Este site não distribui jogos, capas nem o sistema do fabricante.</p><p>Todos os projetos de ftbraian: <a href="https://retroscene.com.br/@ftbraian">retroscene.com.br/@ftbraian</a></p></footer>

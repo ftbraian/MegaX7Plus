@@ -1,4 +1,5 @@
 import { EN, T, BASE, FOTOS } from './idioma.js';
+import { copiar } from './copiar.js';
 import { sha, jogo, Acervo, acervoFichas, montarFicha, acervoTrapacas, gravarTrapacas, lerTrapacas, lerCapas, gravarCapas, desenhar, identificar, montar, favoritosVazios, lerPreferencias, mudarPreferencias, MAX_CAPAS } from './nucleo.js';
 const $ = id => document.getElementById(id), num = n => n.toLocaleString(EN ? 'en' : 'pt-BR'), GRAVA = 'showDirectoryPicker' in window, BAK = 'MEGAOS-original.bak';
 const plural = (n, um, varios) => `${num(n)} ${n === 1 ? um : varios}`, nJogos = n => plural(n, T('jogo', 'game'), T('jogos', 'games')), nCapas = n => plural(n, T('capa', 'cover'), T('capas', 'covers'));
@@ -16,7 +17,7 @@ const explicar = e => e.name === 'NotAllowedError' || e.name === 'SecurityError'
   : e.name === 'NoModificationAllowedError' || e.name === 'InvalidStateError' ? T('O cartão não aceita gravação agora. Veja a trava do adaptador e feche outros programas que usem o cartão.', 'The card cannot be written to right now. Check the lock switch on the adapter and close other programs that are using the card.')
   : e.name === 'QuotaExceededError' ? T('Falta espaço no cartão.', 'There is not enough space on the card.') : e.message || String(e);
 function ocupar(v) {
-  ocupado = v; document.querySelectorAll('.botao:not(a), #abas button, #temas button, #sons, #idioma, #outras button').forEach(b => { if (b.id !== 'parar' && !b.closest('dialog, .guia')) b.disabled = v; });
+  ocupado = v; document.querySelectorAll('.botao:not(a), #abas button, #temas button, #sons, #idioma, #outras button').forEach(b => { if (b.id !== 'parar' && !b.closest('dialog, .guia, .palco, #incompativel')) b.disabled = v; });
   if (!v) { abas(); botaoInstalar(); } passo();
 }
 addEventListener('beforeunload', e => { if (ocupado || mudancas) e.preventDefault(); });
@@ -65,7 +66,7 @@ function feito(t) { $('feito').textContent = t; $('feito').hidden = false; }
 function andar(t) { $('andamento').hidden = !t; $('barra').removeAttribute('value'); $('andamento-texto').textContent = t || ''; }
 function novidades(v) { const d = el('div', '', 'versao'), u = el('ul'); d.append(el('h3', T(`Versão ${v.versao}`, `Version ${v.versao}`)), el('p', data(v.data), 'nota'), u); u.append(...(EN ? v.novidades_en : v.novidades).map(t => el('li', t))); return d; }
 const carregarInfo = () => infoP ??= dados('versoes').catch(e => { infoP = null; throw e; });
-carregarInfo().then(i => $('versoes-lista').replaceChildren(...i.versoes.map(novidades))).catch(() => { $('versoes').hidden = true; });
+carregarInfo().then(i => { const [v, ...velhas] = i.versoes.map(novidades), d = el('details'), c = el('div', '', 'velhas'); c.append(...velhas); d.append(el('summary', T(`Versões anteriores (${velhas.length})`, `Previous versions (${velhas.length})`)), c); $('versoes-lista').replaceChildren(v, d); }).catch(() => { $('versoes').hidden = true; });
 
 // ---- ler o cartao
 const deFile = f => ({ nome: f.name, ler: async () => new Uint8Array(await f.arrayBuffer()) });
@@ -109,7 +110,7 @@ async function abrir(ler) {
     if (c.arquivos.has('fichas.dat')) try { fichas = lerCapas(await c.arquivos.get('fichas.dat').ler(), 'FICHAS.DAT'); } catch (e) { problema = T(`${problema} ${e.message} Ele será refeito quando você buscar as fichas.`, `${problema} ${e.message} It will be rebuilt when you get the game info.`).trim(); }
     cartao = c; $('qual').textContent = (c.nome ? T(`Cartão ${c.nome}, `, `Card ${c.nome}, `) : '') + nJogos(c.total); await conferirMenu(); await lerPrefs(); $('filtro').value = ''; $('quais').value = 'todos'; limite = 60; destino = 'menu';
   } catch (e) { acervoP = cartao = estado = null; avisar('aviso-cartao', explicar(e), true); }
-  modo(); ocupar(false); ir(destino); avisar('erro', problema, true);
+  modo(); ocupar(false); ir(destino); avisar('erro', problema, true); if (!$('aviso-cartao').hidden) $('aviso-cartao').scrollIntoView({ block: 'nearest' });
 }
 function modo() {
   $('modo').textContent = GRAVA ? T('Abra o cartão inteiro, não uma pasta dentro dele. O navegador vai pedir permissão para alterar os arquivos; nenhum arquivo sai do seu computador.', 'Open the whole card, not a folder inside it. The browser will ask for permission to change the files; no file leaves your computer.')
@@ -137,14 +138,18 @@ async function conferirMenu() {
   const b = await cartao.arquivos.get('megaos.bin').ler(); estado = await identificar(b, info); original = estado.tipo === 'original' ? b : null;
   if (!original && cartao.arquivos.has(BAK.toLowerCase())) { const k = await cartao.arquivos.get(BAK.toLowerCase()).ler(); if ((await identificar(k, info)).tipo === 'original') original = k; }
 }
+const GANHOS = [T('Capa de cada jogo ao lado da lista', 'A cover for each game, next to the list'), T('Ficha com foto, ano, gênero e produtora', 'Game info with screenshot, year, genre and developer'), T('Trapaças feitas para a versão exata do jogo', 'Cheats made for the exact version of the game'), T('Busca em todo o cartão', 'Search the whole card'), T('Favoritos e jogos recentes', 'Favorites and recent games'), T('Três temas, com sons que dá para desligar', 'Three themes, with sounds you can turn off'), T('Menu em português ou inglês', 'Menu in English or Portuguese')];
+function ganhos() { const d = el('div', '', 'versao'), u = el('ul'); u.append(...GANHOS.map(t => el('li', t))); d.append(el('h3', T('O que você ganha', 'What you get')), u); return d; }
+$('copiar-codigo').onclick = async () => { $('copiado').textContent = await copiar(estado.sha, $('codigo')) ? T('Código copiado.', 'Code copied.') : T('Não deu para copiar sozinho. O código está selecionado: copie com Ctrl+C.', 'It could not be copied automatically. The code is selected: copy it with Ctrl+C.'); };
 function verMenu() {
   const t = estado.tipo, n = nova(), dia = emDia(), falta = !original && t === 'nosso';
   const [titulo, texto] = t === 'original' ? [T(`Instalar o menu ${n.versao}`, `Install menu ${n.versao}`), T(`Achei ${nJogos(cartao.total)} e o menu original, que é compatível. Seus jogos e saves não são alterados.`, `Found ${nJogos(cartao.total)} and the original menu, which is compatible. Your games and saves are not changed.`)]
-    : t === 'outro' ? [T('Este menu não é compatível', 'This menu is not compatible'), T(`O menu do seu cartão não é da versão que este projeto conhece, e instalar nele poderia impedir o cartucho de abrir. Nada foi alterado. Código do arquivo: ${estado.sha}`, `The menu on your card is not the version this project knows, and installing over it could stop the cartridge from starting. Nothing was changed. File code: ${estado.sha}`)]
+    : t === 'outro' ? [T('Este menu não é compatível', 'This menu is not compatible'), T(`O menu do seu cartão não é da versão que este projeto conhece, e instalar nele poderia impedir o cartucho de abrir. Nada foi alterado, e ele continua funcionando como antes.`, `The menu on your card is not the version this project knows, and installing over it could stop the cartridge from starting. Nothing was changed, and it still works as before.`)]
     : dia ? [`Menu ${n.versao}`, T('Seu cartão tem a versão mais nova. Avance para cuidar das capas e do tema.', 'Your card has the latest version. Continue to set up the covers and the theme.')]
     : [T(`Atualizar para o menu ${n.versao}`, `Update to menu ${n.versao}`), (estado.v ? T(`Você tem a versão ${estado.v.versao}. `, `You have version ${estado.v.versao}. `) : T('Você tem outra versão deste menu. ', 'You have another version of this menu. ')) + T('Capas, favoritos, tema e saves continuam como estão.', 'Covers, favorites, theme and saves stay as they are.') + (falta ? T(' Para atualizar, preciso do MEGAOS.bin original: ele está na pasta MEGA da cópia que você fez do cartão.', ' To update, the original MEGAOS.bin is needed: it is in the MEGA folder of the copy you made of the card.') : '')];
   $('menu-titulo').textContent = titulo; $('menu-texto').textContent = texto;
-  $('novidades').replaceChildren(...(t === 'outro' ? [] : [novidades(n)]));
+  $('novidades').replaceChildren(...(t === 'outro' ? [] : [t === 'original' ? ganhos() : novidades(n)]));
+  $('incompativel').hidden = t !== 'outro'; $('codigo').textContent = estado.sha; $('copiado').textContent = ''; $('contar-codigo').href = `${EN ? 'help/' : 'ajuda/'}#relatar-cartucho=${estado.sha}`;
   $('escolher-original').hidden = !falta || dia; $('instalar').hidden = !original || dia || t === 'outro'; $('instalar').textContent = t === 'original' ? T('Instalar o menu', 'Install the menu') : T(`Atualizar para a ${n.versao}`, `Update to ${n.versao}`);
   $('linha-copia').hidden = t !== 'original'; $('mais-menu').hidden = t !== 'nosso';
   const linha = (texto, rotulo, f) => { const li = el('li'), b = el('button', rotulo, 'botao leve'); b.onclick = f; li.append(el('span', texto), b); return li; };
@@ -182,14 +187,16 @@ async function lerPrefs() { try { prefs = lerPreferencias(await favoritos()); } 
 function verTemas() {
   $('sons').checked = !!prefs?.sons; $('sons').disabled = $('idioma').disabled = !prefs; $('linha-idioma').hidden = !(estado.v ?? nova()).idioma; $('idioma').value = String(prefs?.idioma ?? 0); if (!prefs) avisar('erro', T('A lista de favoritos do cartão está danificada, e o tema fica guardado nela. Não mexi no arquivo.', 'The favorites list on the card is damaged. The theme is stored in it, so the file was not changed.'), true);
   $('temas').replaceChildren(...temas().map((n, i) => {
-    const b = el('button'), im = el('img'); im.src = `${FOTOS}${FOTO[n] ?? 'megax7'}.png`; im.alt = ''; im.width = 640; im.height = 448; b.append(im, el('span', n)); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(prefs?.tema === i)); b.disabled = !prefs;
+    const b = el('button'), im = el('img'); im.src = `${FOTOS}${FOTO[n] ?? 'megax7'}.png`; im.alt = ''; im.width = 640; im.height = 448; b.append(im, el('span', n)); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(prefs?.tema === i)); b.disabled = !prefs; b.tabIndex = (prefs?.tema ?? 0) === i ? 0 : -1;
+    b.onkeydown = e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], bs = [...$('temas').children]; if (d) { e.preventDefault(); bs[(i + d + bs.length) % bs.length].focus(); } };      // as setas andam; Enter ou espaco escolhe
     b.onclick = () => mudarPrefs({ ...prefs, tema: i }, T(`Tema ${n}`, `${n} theme`)); return b;
   }));
 }
 async function mudarPrefs(p, nome) {
-  if (ocupado) return; ocupar(true); avisar('erro'); $('feito').hidden = true; let e1 = '';
+  if (ocupado) return; const foco = document.activeElement, noTema = $('temas').contains(foco); ocupar(true); avisar('erro'); $('feito').hidden = true; let e1 = '';
   try { await entregar('FAVORITO.DAT', mudarPreferencias(await favoritos(), p)); prefs = lerPreferencias(await favoritos()); feito(`${nome}: ${cartao.pasta ? T('gravado no cartão', 'saved to the card') : T('pronto para baixar no fim', 'ready to download at the end')}.`); }
-  catch (e) { e1 = explicar(e); } ocupar(false); verTemas(); if (e1) avisar('erro', e1, true);
+  catch (e) { e1 = explicar(e); } ocupar(false); verTemas(); (noTema ? $('temas').querySelector('[aria-checked=true]') : foco)?.focus({ preventScroll: true });      // os botoes sao refeitos: devolve o lugar a quem usa o teclado
+  if (e1) avisar('erro', e1, true);
 }
 $('sons').onchange = e => mudarPrefs({ ...prefs, sons: e.target.checked }, e.target.checked ? T('Sons ligados', 'Sounds on') : T('Sons desligados', 'Sounds off'));
 $('idioma').onchange = e => mudarPrefs({ ...prefs, idioma: Number(e.target.value) }, e.target.value === '1' ? T('Menu em inglês', 'Menu in English') : T('Menu em português', 'Menu in Portuguese'));
@@ -238,7 +245,7 @@ function verCapas() {
       (g.length ? T('A ficha traz foto, ano, gênero, jogadores e produtora. ', 'Game info has a screenshot, year, genre, players and developer. ') : '') + (t.length ? T('As trapaças são só as feitas para a versão exata de cada jogo. ', 'Cheats are only the ones made for the exact version of each game. ') : '')
       + T(`Achei ${falta} em um acervo público`, `Found ${falta} in a public collection`) + (mb ? T(`, cerca de ${tam} MB`, `, about ${tam} MB`) : '') + '. ' + (cartao.pasta ? T('Elas vão direto para o cartão.', 'They go straight to the card.') : T('Você baixa o arquivo pronto no fim.', 'You download the finished file at the end.'))
       + (fora ? ' ' + plural(fora, T('jogo não foi encontrado', 'game was not found'), T('jogos não foram encontrados', 'games were not found')) + T('; dá para escolher a capa à mão, na lista.', '; you can choose the cover yourself, in the list.') : '')]
-    : fora ? [plural(total - sem, T('jogo com capa', 'game with a cover'), T('jogos com capa', 'games with covers')), plural(fora, T('jogo não está', 'game is not'), T('jogos não estão', 'games are not')) + T(' no acervo com o nome que têm no cartão. Se quiser, escolha a capa à mão, na lista.', ' in the collection under the name used on the card. If you like, choose the cover yourself, in the list.')]
+    : fora ? [plural(total - sem, T('jogo com capa', 'game with a cover'), T('jogos com capa', 'games with covers')), plural(fora, T('jogo não está no acervo com o nome que tem no cartão', 'game is not'), T('jogos não estão no acervo com o nome que têm no cartão', 'games are not')) + T('. Se quiser, escolha a capa à mão, na lista.', ' in the collection under the name used on the card. If you like, choose the cover yourself, in the list.')]
     : [T('Todos os jogos têm capa', 'All games have covers'), T('Se quiser, troque alguma na lista.', 'If you like, change any of them in the list.')];
   $('capas-titulo').textContent = titulo; $('capas-texto').textContent = texto;
   $('buscar').hidden = !falta; $('buscar').textContent = T(`Buscar ${falta}`, `Get ${falta}`);

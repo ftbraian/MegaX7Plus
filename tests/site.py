@@ -64,7 +64,7 @@ async def t_temas(nav):
     await cartao_de_novo(p, sd(NV, FAVORITO_DAT=b'x' * 8192)); await aba(p, 'temas'); await tem(p, '#erro', 'danificada'); assert await p.is_disabled('#sons') and await ler(p, 'FAVORITO.DAT') == b'x' * 8192; assert not p.erros, p.erros
 async def cartao_de_novo(p, a): await p.click('#avancar'); await cartao(p, a)
 async def t_recusa(nav):
-    p = await pagina(nav, FALSO); z = b'z' * len(OR); await cartao(p, sd(z)); assert await p.is_hidden('#instalar') and await p.is_hidden('#mais-menu') and await p.is_hidden('#avancar') and await p.is_visible('#trocar-cartao') and sha(z) in await p.inner_text('#menu-texto')
+    p = await pagina(nav, FALSO); z = b'z' * len(OR); await cartao(p, sd(z)); assert await p.is_hidden('#instalar') and await p.is_hidden('#mais-menu') and await p.is_hidden('#avancar') and await p.is_visible('#trocar-cartao') and sha(z) == await p.inner_text('#codigo')
     outro = bytearray(NV); outro[0x100] ^= 1; await p.reload(); await cartao(p, sd(bytes(outro))); assert await p.is_hidden('#instalar') and 'não é da versão' in await p.inner_text('#menu-texto')
     await p.reload(); await cartao(p, {'jogos/a.bin': b'x'}, True); assert 'microSD inteiro' in await p.inner_text('#aviso-cartao') and await p.is_enabled('#abrir'); assert not p.erros, p.erros
 async def t_nome_com_colchetes(nav):
@@ -208,9 +208,10 @@ def codigo(en):      # os textos do programa como aparecem em um idioma: T('a', 
 async def t_mensagens_do_passo_a_passo(nav):      # nos dois idiomas, a secao so cita mensagens que existem e explica todas as de erro
     import re; n = []
     for en, inicio, ajuda in ((False, 'index.html', 'ajuda'), (True, 'en/index.html', 'help')):
-        aj = open(R + '/docs/' + inicio.replace('index', ajuda + '/index')).read(); ini = open(R + '/docs/' + inicio).read(); guia = ini[ini.index('id="como-instalar"'):ini.index('id="versoes"')]
-        for a in re.findall(r'href="%s/#([^"]+)"' % ajuda, ini): assert 'id="%s"' % a in aj, a
-        for a in re.findall(r'href="(?:\.\./)?#([^"]+)"', ini + aj): assert 'id="%s"' % a in ini, a
+        aj = open(R + '/docs/' + inicio.replace('index', ajuda + '/index')).read(); ini = open(R + '/docs/' + inicio).read(); guia = ini[ini.index('id="como-instalar"'):ini.index('class="lembra"')]
+        for a in re.findall(r'href="%s/#([^"]+)"' % ajuda, ini): assert 'id="%s"' % a in aj or a[:8] == 'relatar-' and 'value="%s"' % a[8:] in aj, a
+        for a in re.findall(r'href="\.\./#([^"]+)"', aj) + re.findall(r'href="#([^"]+)"', ini): assert 'id="%s"' % a in ini, a
+        for a in re.findall(r'href="#([^"]+)"', aj): assert 'id="%s"' % a in aj or a[:8] == 'relatar-' and 'value="%s"' % a[8:] in aj, a
         limpa = lambda t: re.sub(r'\s+', ' ', re.sub('<[^>]+>', '', t)); cod = codigo(en); tudo = cod + limpa(ini.replace(guia, '')); txt = limpa(guia)
         for dt in re.findall('<dt>(.*?)</dt>', guia):
             for q in re.findall('“([^”]*)”', dt):
@@ -232,7 +233,7 @@ async def t_paginas_iguais(nav):      # as paginas em ingles tem as mesmas parte
     for a, b in (('index.html', 'en/index.html'), ('ajuda/index.html', 'en/help/index.html')):
         x, y = P(le(a)).p, P(le(b)).p; dif = [(m, n) for m, n in zip(x, y) if m != n]; assert not dif and len(x) == len(y), (b, dif[:3], len(x), len(y))
         for f in (a, b): t = le(f); assert t.count('href="https://retroscene.com.br/@ftbraian"') == 1 and t.index('<footer>') < t.index('retroscene'); assert t.count('hreflang="pt-BR" href="https://ftbraian.github.io/MegaX7Plus/%s"' % a.replace('index.html', '')) == 1 and t.count('hreflang="en" href="https://ftbraian.github.io/MegaX7Plus/%s"' % b.replace('index.html', '')) == 1, f
-    js = ''.join(le('site/' + f) for f in ('app.js', 'nucleo.js', 'ajuda.js', 'demo.js')); js = re.sub(r'//.*', '', js).replace('áàâãéêíóôõúçÁÂÃÉÊÍÓÔÕÚÇ', ''); so = re.sub(r"\bT\((['`])(?:(?!\1)[^\n])*\1, (['`])(?:(?!\2)[^\n])*\2\)", '', js)
+    js = ''.join(le('site/' + f) for f in ('app.js', 'nucleo.js', 'ajuda.js', 'demo.js', 'tv.js', 'relatar.js', 'copiar.js')); js = re.sub(r'//.*', '', js).replace('áàâãéêíóôõúçÁÂÃÉÊÍÓÔÕÚÇ', ''); so = re.sub(r"\bT\((['`])(?:(?!\1)[^\n])*\1, (['`])(?:(?!\2)[^\n])*\2\)", '', js)
     assert not re.findall(r"['`][^'`\n;]*[áâãéêíóõúç][^'`\n;]*['`]", so), re.findall(r"['`][^'`\n;]*[áâãéêíóõúç][^'`\n;]*['`]", so)
     import json; v = json.load(open(R + '/docs/site/versoes.json'))['versoes']; assert all(len(x['novidades']) == len(x['novidades_en']) for x in v)
 PT = r'[ãõçáéíóúâêô]|\b(jogos?|cartão|capas?|fichas?|trapaças?|baixar|gravad[oa]s?|voltar|avançar|terminei|concluir|buscar|escolha|abrir|instalar|pronto|menu principal|sem|para|você|tema|sons|versão|de|não|que)\b'
@@ -273,6 +274,40 @@ async def t_ingles_larguras(nav):
         for n in ('menu', 'capas', 'temas'): await aba(p, n); assert await larg() <= w, (w, n)
         await foto(p, 'en-temas-%d' % w); assert not p.erros, p.erros
     await asyncio.gather(*[um(w) for w in (360, 800, 1280)])
+async def t_topo(nav):      # botao a vista em tela baixa; aviso de erro logo abaixo dele; demonstracao com pausa; quem pede menos movimento ve a foto; link com imagem
+    import re; from PIL import Image
+    for u in ('', 'en/'):
+        for w, h in ((1366, 650), (1280, 720), (1280, 800)):
+            p = await pagina(nav, FALSO, larg=w); await p.set_viewport_size({'width': w, 'height': h}); await p.goto(U + u); b = await p.locator('#abrir').bounding_box(); assert b['y'] + b['height'] <= h, (u, w, h, b)
+            if w == 1366: await foto(p, 'topo' + u[:2])
+            await cartao(p, {'jogos/a.bin': b'x'}, True); await p.wait_for_timeout(150); a = await p.locator('#aviso-cartao').bounding_box(); b = await p.locator('#abrir').bounding_box(); assert a['y'] >= 0 and a['y'] + a['height'] <= h and 0 < a['y'] - b['y'] - b['height'] < 40, (u, w, h, a, b)
+        await foto(p, 'topo-erro' + u[:2])
+        await p.goto(U + u); await p.wait_for_selector('#tv-tela:not([hidden])'); q = lambda: p.evaluate("document.getElementById('tv-tela').toDataURL()"); x = await q(); await p.wait_for_timeout(1700); assert await q() != x; await p.click('#tv-pausar'); x = await q(); await p.wait_for_timeout(1700); assert await q() == x and 'o' in await p.get_attribute('#tv-pausar', 'aria-label'); await p.click('#tv-pausar'); await p.wait_for_timeout(1700); assert await q() != x; assert not p.erros, p.erros
+    p = await pagina(nav, FALSO, reduced_motion='reduce'); await p.wait_for_timeout(500); assert await p.is_hidden('#tv-tela') and await p.is_visible('#tv-foto'); await p.click('#tv-pausar'); await p.wait_for_selector('#tv-tela:not([hidden])')
+    for f in ('index.html', 'ajuda/index.html', 'en/index.html', 'en/help/index.html'):
+        t = open(R + '/docs/' + f).read(); i = re.search(r'og:image" content="https://ftbraian.github.io/MegaX7Plus/([^"]+)"', t)[1]; assert Image.open(R + '/docs/' + i).size == (1200, 630) and ('en/' in i) == f.startswith('en') and 'twitter:card' in t
+async def t_teclado_nos_temas(nav):
+    p = await pagina(nav, FALSO); await cartao(p, sd(NV)); await aba(p, 'temas'); foco = lambda: p.evaluate("document.activeElement.textContent || document.activeElement.id"); await p.focus('#temas [aria-checked=true]'); await p.keyboard.press('ArrowRight'); assert await foco() == 'Hedgehog'; await p.keyboard.press('Enter'); await tem(p, '#feito', 'Hedgehog'); assert await foco() == 'Hedgehog'
+    await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); assert await foco() == 'Kombat'; assert await p.locator('#temas [tabindex="0"]').count() == 1; await p.focus('#sons'); await p.keyboard.press('Space'); await tem(p, '#feito', 'Sons'); assert await foco() == 'sons'
+    for w, h in ((1280, 800), (390, 800)): await p.set_viewport_size({'width': w, 'height': h}); await p.evaluate('scrollTo(0, 0)'); await foto(p, 'temas-%d' % w); b = await p.locator('#linha-idioma').bounding_box(); q = await p.locator('#passo').bounding_box(); assert b['y'] + b['height'] <= q['y'], (w, b, q)      # sons e idioma antes da barra de Terminei
+    assert not p.erros, p.erros
+async def t_relatar(nav):      # do cartao incompativel ate a mensagem pronta; nada e enviado
+    import urllib.parse as up; z = b'z' * len(OR)
+    for u, aj, o in (('', 'ajuda/', 'Copie'), ('en/', 'en/help/', 'Copy')):
+        p = await pagina(nav, FALSO + "; Object.defineProperty(navigator, 'clipboard', {value: {writeText: async t => { window.copiado = t; }}})", larg=390); await p.goto(U + u); await cartao(p, sd(z)); b = await p.locator('#codigo').bounding_box(); assert await p.inner_text('#codigo') == sha(z) and b['x'] + b['width'] <= 390 and await p.evaluate("(e => e.scrollWidth <= e.clientWidth)(document.getElementById('codigo'))")
+        await p.click('#copiar-codigo'); await p.wait_for_function('window.copiado'); assert await p.evaluate('copiado') == sha(z); await foto(p, 'incompativel' + u[:2]); h = await p.get_attribute('#contar-codigo', 'href'); assert await p.get_attribute('#contar-codigo', 'target') == '_blank'; pedidos = []; p.on('request', lambda r: pedidos.append((r.method, r.url)))
+        await p.goto(U + u + h); await p.wait_for_selector('#rl-campos:not([hidden])'); assert await p.input_value('#rl-codigo') == sha(z) and sha(z) in await p.input_value('#rl-msg') and await p.is_checked('[value=cartucho]')
+        await p.click('#relato label:has([value=jogo])'); assert await p.is_hidden('#rl-campos') and await p.locator('#rl-solucao [data-para]:visible').count() == 1; await p.click('#rl-nao'); assert sha(z) not in await p.input_value('#rl-msg'); await p.click('#rl-copiar'); assert await p.inner_text('#rl-estado'); assert await p.evaluate('typeof copiado') == 'undefined'      # sem texto, nao copia
+        await p.wait_for_selector('#rl-versao option >> nth=6', state='attached'); await p.select_option('#rl-versao', '1.5'); await p.fill('#rl-texto', 'Olá & <b>teste</b> #1'); await p.click('#rl-copiar'); await p.wait_for_function('window.copiado'); m = await p.evaluate('copiado'); assert '1.5' in m and 'Chrome' in m and 'Olá & <b>teste</b> #1' in m and m == await p.input_value('#rl-msg')
+        q = up.parse_qs(up.urlparse(await p.get_attribute('#rl-github', 'href')).query); assert q['title'][0] + '\n\n' + q['body'][0] == m; assert all(k == 'GET' and x.startswith(U) for k, x in pedidos), pedidos; await foto(p, 'relatar' + u[:2], full_page=True); assert await p.evaluate('document.documentElement.scrollWidth') <= 390; await p.goto(U + aj + '#relatar-ideia'); await p.wait_for_selector('#rl-campos:not([hidden])'); assert not p.erros, p.erros
+    p = await pagina(nav, FALSO); await p.goto(U + 'ajuda/#relatar-tela'); await p.wait_for_selector('#rl-solucao:not([hidden])'); await foto(p, 'relatar-largo')
+async def t_inicio_organizado(nav):
+    p = await pagina(nav, FALSO, larg=390); await p.wait_for_selector('#versoes-lista details'); assert await p.locator('.so-inicio:visible').count() == 0 and await p.is_visible('nav .lingua'); await foto(p, 'celular-topo'); await p.click('#abre-menu'); assert await p.locator('nav a:visible').count() == 6 and await p.get_attribute('#abre-menu', 'aria-expanded') == 'true'; await foto(p, 'celular-menu')
+    await p.keyboard.press('Escape'); assert await p.locator('nav a:visible').count() == 1 and await p.evaluate('document.activeElement.id') == 'abre-menu'; await p.keyboard.press('Enter'); await p.click('.so-inicio >> nth=1'); await p.wait_for_timeout(700); assert abs((await p.locator('#funcoes').bounding_box())['y']) < 60 and await p.locator('nav a:visible').count() == 1
+    for u, n in (('ajuda/', 4), ('en/help/', 4), ('en/', 6)): await p.goto(U + u); await p.click('#abre-menu'); assert await p.locator('nav a:visible').count() == n and await p.evaluate('document.documentElement.scrollWidth') <= 390; await foto(p, 'celular-menu-' + u.replace('/', '-'))
+    await p.set_viewport_size({'width': 1200, 'height': 900}); assert await p.is_hidden('#abre-menu') and await p.locator('nav a:visible').count() == 6; await p.set_viewport_size({'width': 390, 'height': 800}); await p.goto(U); await p.wait_for_selector('#versoes-lista details')
+    assert await p.locator('.versao:visible').count() == 1; await p.click('#versoes-lista summary'); assert await p.locator('#versoes-lista .versao:visible').count() == 6; a, b = [(await p.locator(x).bounding_box())['y'] for x in ('#ajuda', '#versoes')]; assert a < b
+    await cartao(p, sd(OR)); await p.click('#abre-menu'); assert await p.locator('nav a:visible').count() == 2; await foto(p, 'celular-menu-cartao'); await p.click('#abre-menu'); assert await p.is_hidden('#versoes') and await p.locator('#novidades li').count() == 7; await foto(p, 'ganhos'); assert not p.erros, p.erros
 async def t_contador_em_ingles(nav):
     s = {'n': 1234, 'pedidos': []}; p = await publicada(nav, s); await p.goto('https://ftbraian.github.io/MegaX7Plus/en/'); await tem(p, '#conta', '1,281 installations so far'); await cartao(p, sd(OR)); await p.check('#copia'); await p.click('#instalar'); await tem(p, '#feito', 'installed'); await p.wait_for_timeout(300); assert s['pedidos'] == ['get', 'get', 'hit'] and not p.erros, (s, p.erros)
 async def t_passo_a_passo_larguras(nav):
@@ -288,7 +323,7 @@ async def t_erros_do_cartao(nav):      # cartao travado, sem permissao, sem espa
 async def t_ajuda(nav):
     p = await pagina(nav, FALSO); await foto(p, 'inicio-ajuda', full_page=True); await p.click('nav a:has-text("Ajuda")'); await p.wait_for_url('**/ajuda/'); await p.wait_for_selector('#assuntos button'); await foto(p, 'ajuda')
     vis = lambda: p.locator('.assunto details:visible').count(); n = await vis(); assert n == await p.locator('.assunto details').count() > 25 and f'Todas {n}' in await p.inner_text('#assuntos')
-    await p.click('#assuntos button:has-text("Capas")'); k = await vis(); assert 0 < k < n and await p.locator('.assunto:visible').count() == 1; await p.click('#assuntos button:has-text("Todas")')
+    await p.click('#assuntos button:has-text("Capas")'); k = await vis(); assert 0 < k < n and await p.locator('[data-assunto]:visible').count() == 1; await p.click('#assuntos button:has-text("Todas")')
     await p.fill('#procurar', 'cartao sessao'); await tem(p, '#achadas', 'Nenhuma'); assert await vis() == 0; await p.fill('#procurar', 'BOTAO'); await tem(p, '#achadas', 'encontrad'); assert 0 < await vis() < n
     await p.fill('#procurar', ''); await p.click('#favoritos summary'); assert p.url.endswith('/ajuda/#favoritos'); assert await p.is_visible('#favoritos div'); await p.click('.logo'); await p.wait_for_selector('#abrir')
     await p.click('#ajuda a:has-text("botões")'); await p.wait_for_selector('#botoes[open] table'); await p.wait_for_timeout(300); assert 0 <= (await p.locator('#botoes').bounding_box())['y'] < 200; await foto(p, 'ajuda-link')
@@ -308,5 +343,8 @@ async def main():
             async with vez:
                 try: await asyncio.wait_for(f(nav), 110); print('ok   ', n); return 0
                 except BaseException as e: print('FALHA', n, repr(e)[:600], [x.lineno for x in __import__('traceback').extract_tb(e.__traceback__)]); return 1
-        ruim = sum(await asyncio.gather(*[um(*t) for t in ts])); await nav.close(); print(len(ts) - ruim, 'ok,', ruim, 'falhas'); return ruim
+        ruim = sum(await asyncio.gather(*[um(*t) for t in ts])); print(len(ts) - ruim, 'ok,', ruim, 'falhas', flush=True)
+        try: await asyncio.wait_for(nav.close(), 10)
+        except asyncio.TimeoutError: print('o navegador nao fechou', flush=True); os._exit(ruim > 0)
+        return ruim
 if __name__ == '__main__': sys.exit(asyncio.run(main()) > 0)

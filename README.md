@@ -93,7 +93,7 @@ O jeito mais fácil: **[ftbraian.github.io/MegaX7Plus](https://ftbraian.github.i
 - **Capas, fichas e trapaças:** buscar as que faltam, trocar a de um jogo ou usar uma imagem sua.
 - **Temas, sons e idioma:** escolher o tema, ligar ou desligar os sons e deixar o menu em português ou inglês.
 
-Favoritos e saves são mantidos. Os arquivos do cartão não saem do seu computador. Dúvidas? Veja as [perguntas frequentes](https://ftbraian.github.io/MegaX7Plus/ajuda/).
+Favoritos e saves são mantidos. Os arquivos do cartão não saem do seu computador. Dúvidas? Veja as [perguntas frequentes](https://ftbraian.github.io/MegaX7Plus/ajuda/) ou [relate um problema](https://ftbraian.github.io/MegaX7Plus/ajuda/#relatar): o site monta a mensagem para você.
 
 No Chrome e no Edge para computador, ele grava direto no microSD. Nos outros navegadores, ele prepara os arquivos para você baixar e copiar. No Android, [deve funcionar com um adaptador USB](https://ftbraian.github.io/MegaX7Plus/ajuda/#celular), mas ainda não foi testado. **Copie o microSD inteiro para o computador antes.**
 

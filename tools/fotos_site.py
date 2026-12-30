@@ -1,4 +1,4 @@
-"""Fotos da secao "Como instalar" do site: docs/img/instalar/*.webp, e docs/img/en/instalar/*.webp em ingles. Uso: fotos_site.py   (precisa de playwright e do Chrome, como tests/site.py)
+"""Fotos da secao "Como instalar" do site: docs/img/instalar/*.webp, e docs/img/en/instalar/*.webp em ingles, e a imagem de compartilhar o link (compartilhar.png). Uso: fotos_site.py   (precisa de playwright e do Chrome, como tests/site.py)
 Usa o proprio site com um cartao de mentira; o botao a clicar ganha um contorno. Refaca quando mudar uma tela do instalador."""
 import asyncio, importlib.util, io, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,5 +23,13 @@ async def main(en):
         await p.evaluate(POR, [[a, T.b64(b)] for a, b in {'MEGA/MEGAOS.bin': T.OR, **{'Jogos/%s.bin' % j: b'x' for j in JOGOS}}.items()]); await p.click('#abrir'); await T.tem(p, '#menu-titulo', W('Instalar o menu', 'Install menu'))
         await p.check('#copia'); await foto('menu', '#instalar'); await p.click('#instalar'); await T.tem(p, '#feito', W('instalado', 'installed')); await p.click('#avancar'); await T.tem(p, '#buscar', W('Buscar', 'Get')); await foto('capas', '#buscar')
         await p.click('#avancar'); await T.tem(p, '#avancar', W('Terminei', 'Finish')); await p.wait_for_timeout(300); await foto('tema', '#temas button:nth-child(2)'); await p.click('#avancar'); await T.tem(p, '#pronto-titulo', W('Pronto', 'Ready')); await foto('pronto', '#concluir'); await nav.close(); print({x: os.path.getsize(D + x) >> 10 for x in sorted(os.listdir(D))}, 'KB')
-async def tudo(): await asyncio.gather(main(False), main(True))
+async def compartilhar():      # 1200 x 630: o logo e os tres temas, sem capas de jogos
+    async with T.async_playwright() as pw:
+        nav = await pw.chromium.launch(channel='chrome'); p = await (await nav.new_context(viewport={'width': 1200, 'height': 630})).new_page()
+        for d, t in (('img/', 'Capas, busca, favoritos e trapaças no seu Mega X7 Ultra'), ('img/en/', 'Covers, search, favorites and cheats on your Mega X7 Ultra')):
+            await p.goto(T.U + 'site/placa.svg'); await p.goto(T.U + 'ajuda/'); await p.evaluate("""([d, t, u]) => { document.body.className = ''; document.body.innerHTML = `<div id="c"><img src="${u}site/placa.svg"><p>${t}</p><div>${['hedgehog', 'megax7', 'kombat'].map(n => `<img src="${u}${d}${n}.png">`).join('')}</div></div>`;
+                const s = document.createElement('style'), f = new CSSStyleSheet(); f.replaceSync('#c { height: 630px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px } #c > img { width: 1040px } #c p { margin: 0; max-width: none; font-size: 38px; font-weight: 700; background: #050506; padding: 4px 18px } #c div { display: flex; gap: 26px; align-items: center } #c div img { width: 330px; border: 8px solid #0a0a0b; border-radius: 10px; box-shadow: 0 0 0 2px #6a6c72 } #c div img:nth-child(2) { width: 390px }'); document.adoptedStyleSheets = [f]; return Promise.all([...document.images].map(i => i.decode())); }""", [d, t, T.U])
+            im = Image.open(io.BytesIO(await p.screenshot())).convert('RGB'); assert im.size == (1200, 630); im.quantize(256, dither=0).save(R + '/docs/' + d + 'compartilhar.png', optimize=True)
+        await nav.close()
+async def tudo(): await asyncio.gather(main(False), main(True), compartilhar())
 asyncio.run(tudo())

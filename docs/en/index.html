@@ -8,16 +8,29 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://abacus.jasoncameron.dev; img-src 'self' blob: data:; style-src 'self'; font-src 'self'; script-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="alternate" hreflang="pt-BR" href="https://ftbraian.github.io/MegaX7Plus/">
 <link rel="alternate" hreflang="en" href="https://ftbraian.github.io/MegaX7Plus/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MEGA X7 Plus">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="MEGA X7 Plus: menu, covers and themes for the Mega X7 Ultra">
+<meta property="og:description" content="Covers, search, favorites and cheats in your cartridge’s menu. Install it for free, right from your browser.">
+<meta property="og:url" content="https://ftbraian.github.io/MegaX7Plus/en/">
+<meta property="og:image" content="https://ftbraian.github.io/MegaX7Plus/img/en/compartilhar.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MEGA X7 PLUS, with three screens of the menu">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../site/icone.svg">
 <link rel="stylesheet" href="../site/estilo.css">
 <script type="module" src="../site/app.js"></script>
+<script type="module" src="../site/tv.js"></script>
 <script type="module" src="../site/demo.js"></script>
 <script type="module" src="../site/passos.js"></script>
 </head>
 <body>
 <header class="topo">
   <a class="logo" href="./"><img src="../site/placa.svg" width="1760" height="200" alt="MEGA X7 Plus"></a>
-  <nav><a class="so-inicio" href="#serve">Will it work on mine?</a><a class="so-inicio" href="#funcoes">Features</a><a class="so-inicio" href="#como-instalar">How to install</a><a href="help/">Help</a><a href="https://github.com/ftbraian/MegaX7Plus">GitHub</a><a class="lingua" lang="pt-BR" hreflang="pt-BR" href="../"><img src="../site/bandeira-br.svg" width="24" height="16" alt="">Português</a></nav>
+  <button type="button" id="abre-menu" aria-controls="links" aria-expanded="false" aria-label="Site menu" hidden><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path class="ic-barras" d="M3 6h18M3 12h18M3 18h18"/><path class="ic-x" d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <nav id="links"><a class="so-inicio" href="#serve">Will it work on mine?</a><a class="so-inicio" href="#funcoes">Features</a><a class="so-inicio" href="#como-instalar">How to install</a><a href="help/">Help</a><a href="https://github.com/ftbraian/MegaX7Plus">GitHub</a><a class="lingua" lang="pt-BR" hreflang="pt-BR" href="../"><img src="../site/bandeira-br.svg" width="24" height="16" alt="">Português</a></nav>
 </header>
 <main>
   <div id="entrada">
@@ -26,14 +39,17 @@
       <div class="texto">
         <h1>A better menu for your Mega&nbsp;X7&nbsp;Ultra</h1>
         <p>Install or update the menu, get covers, game info and cheats for your games, and choose a theme. All in your browser, with the microSD in your computer.</p>
-        <p><button id="abrir" class="botao grande">Open the microSD</button></p>
-        <p id="modo" class="nota" role="status"></p>
+        <p class="acoes"><button id="abrir" class="botao grande">Open the microSD</button><a class="ver-serve" href="#serve">Check if it works on mine</a></p>
         <p id="aviso-cartao" class="aviso erro" role="alert" hidden></p>
+        <p class="nota"><b>First, <a href="#como-instalar">copy the card to your computer</a>.</b> <span id="modo" role="status"></span></p>
         <p id="conta" hidden><b id="conta-numero"></b> installations so far</p>
       </div>
-      <div class="disco">
-        <img class="tv" src="../img/en/demo.gif" width="640" height="448" alt="The menu in use: list with covers, search, favorites and theme change">
-        <p class="luz" aria-hidden="true">POWER <i></i> ON</p>
+      <div class="palco">
+        <div class="disco">
+          <div class="tv"><img id="tv-foto" src="../img/en/lista.png" width="640" height="448" alt="The menu in use: list with covers, search, favorites and theme change"><canvas id="tv-tela" width="320" height="224" aria-hidden="true" hidden></canvas></div>
+          <p class="luz" aria-hidden="true">POWER <i></i> ON</p>
+        </div>
+        <button type="button" id="tv-pausar" class="botao leve" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="ic-pausa" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="ic-toca" d="M7 4l13 8-13 8z"/></svg></button>
       </div>
     </section>
     <section class="serve" id="serve">
@@ -83,7 +99,7 @@
           <button type="button" role="tab" id="in3" aria-controls="ip3" aria-selected="false" tabindex="-1"><i>3</i><span><b class="t">Give permission</b><span class="f">The browser asks if the site can edit the card. Accept.</span></span></button>
           <button type="button" role="tab" id="in4" aria-controls="ip4" aria-selected="false" tabindex="-1"><i>4</i><span><b class="t">Install the menu</b><span class="f">Tick that you have copied the card and click <b>Install the menu</b>. Then click <b>Continue</b>.</span></span></button>
           <button type="button" role="tab" id="in5" aria-controls="ip5" aria-selected="false" tabindex="-1"><i>5</i><span><b class="t">Get the covers</b><span class="f">Click the red <b>Get</b> button and wait. It brings covers, game info and cheats. Then click <b>Continue</b>.</span></span></button>
-          <button type="button" role="tab" id="in6" aria-controls="ip6" aria-selected="false" tabindex="-1"><i>6</i><span><b class="t">Choose the theme</b><span class="f">Click the theme you want: it is saved right away. Then click <b>Finish</b>.</span></span></button>
+          <button type="button" role="tab" id="in6" aria-controls="ip6" aria-selected="false" tabindex="-1"><i>6</i><span><b class="t">Choose the theme</b><span class="f">Set the sounds and the language, if you like, and click a theme: everything is saved right away. Then click <b>Finish</b>.</span></span></button>
           <button type="button" role="tab" id="in7" aria-controls="ip7" aria-selected="false" tabindex="-1"><i>7</i><span><b class="t">Eject and turn on the console</b><span class="f">Eject the card on your computer before removing it and click <b>Done</b>. Put the card in the cartridge and turn on the console: the new menu opens by itself.</span></span></button>
         </div>
         <div class="painel">
@@ -114,7 +130,7 @@
             <p class="faz">Tick that you have copied the card and click <b>Install the menu</b>. Then click <b>Continue</b>.</p>
             <div class="quadro"><img src="../img/en/instalar/menu.webp" width="1064" height="868" loading="lazy" alt="Step 1. Menu, with the Install the menu button highlighted"></div>
             <h3>Messages and questions</h3>
-            <dl><div><dt>The button is grayed out</dt><dd>You still need to tick <b>I have copied the whole microSD to my computer</b>.</dd></div><div><dt>“This menu is not compatible”</dt><dd>Stop here: your cartridge uses another version of the system, and nothing was changed. Do not replace the file on your own. Use the card as it was and <a href="help/#nao-compativel">tell us about it</a>.</dd></div><div><dt>“Update to menu …”</dt><dd>The card already has MEGA X7 Plus, and there is a new version. Click <b>Update</b>: covers, favorites and saves stay there.</dd></div><div><dt>“the original MEGAOS.bin is needed”</dt><dd>Click <b>Choose the original MEGAOS.bin</b> and pick the file in the MEGA folder of the copy you made. <a href="help/#pedir-original">Why does the site ask for this?</a></dd></div><div><dt>“Your card has the latest version.”</dt><dd>Nothing is missing in this step. Click <b>Continue</b>.</dd></div></dl>
+            <dl><div><dt>The button is grayed out</dt><dd>You still need to tick <b>I have copied the whole microSD to my computer</b>.</dd></div><div><dt>“This menu is not compatible”</dt><dd>Stop here: your cartridge uses another version of the system, and nothing was changed. Do not replace the file on your own. Use the card as it was, click <b>Copy the code</b> and <a href="help/#relatar-cartucho">tell us about it</a>.</dd></div><div><dt>“Update to menu …”</dt><dd>The card already has MEGA X7 Plus, and there is a new version. Click <b>Update</b>: covers, favorites and saves stay there.</dd></div><div><dt>“the original MEGAOS.bin is needed”</dt><dd>Click <b>Choose the original MEGAOS.bin</b> and pick the file in the MEGA folder of the copy you made. <a href="help/#pedir-original">Why does the site ask for this?</a></dd></div><div><dt>“Your card has the latest version.”</dt><dd>Nothing is missing in this step. Click <b>Continue</b>.</dd></div></dl>
             <details><summary>Less common messages (8)</summary><dl><div><dt>“This is an already improved menu.”</dt><dd>The file you chose is already MEGA X7 Plus. Look for MEGAOS.bin in a copy made before the first installation.</dd></div><div><dt>“This file is not the original MEGAOS.bin of the compatible version.”</dt><dd>It is the wrong file or comes from another cartridge. Look in the copy of your own card.</dd></div><div><dt>“Writing the menu. Do not remove the card...”</dt><dd>Wait for the message saying the menu was installed. It takes a few seconds.</dd></div><div><dt>“The card cannot be written to right now.”</dt><dd>Unlock the small switch on the side of the adapter and close other programs that are using the card. Then try again.</dd></div><div><dt>“There is not enough space on the card.”</dt><dd>Free up about 200 MB and try again.</dd></div><div><dt>“The file … did not match after it was written.”</dt><dd>Do not use the card in the console yet. Try writing again. If it happens again, copy the MEGA folder from your copy to the card and try another reader.</dd></div><div><dt>“The assembled menu did not match. Nothing was written.”</dt><dd>The card is still as it was. Reload the page and try again.</dd></div><div><dt>“The … on the card is in an unknown format.” or “is incomplete.”</dt><dd>The covers file or the game info file is damaged. You can go on: it is rebuilt in the next step.</dd></div></dl></details>
           </div>
           <div class="ip" id="ip5" role="tabpanel" aria-labelledby="in5" hidden>
@@ -127,7 +143,7 @@
           </div>
           <div class="ip" id="ip6" role="tabpanel" aria-labelledby="in6" hidden>
             <p class="qual-passo">Step 6 of 7: Choose the theme</p>
-            <p class="faz">Click the theme you want: it is saved right away. Then click <b>Finish</b>.</p>
+            <p class="faz">Set the sounds and the language, if you like, and click a theme: everything is saved right away. Then click <b>Finish</b>.</p>
             <div class="quadro"><img src="../img/en/instalar/tema.webp" width="1064" height="868" loading="lazy" alt="Step 3. Themes, with one of the three themes highlighted and the Finish button below"></div>
             <h3>Messages and questions</h3>
             <dl><div><dt>Can I change it later?</dt><dd>Yes, here or <a href="help/#trocar-tema">on the console itself</a>.</dd></div><div><dt>I do not want to choose now</dt><dd>Click <b>Finish</b>. The menu uses the MEGA X7 PLUS theme.</dd></div><div><dt>“The favorites list on the card is damaged”</dt><dd>Delete the <code>FAVORITO.DAT</code> file from the MEGA folder and open the card again. The favorites list starts over empty; games and saves do not change.</dd></div></dl>
@@ -145,7 +161,6 @@
       </div>
       <p class="lembra"><b>Keep the copy of the card.</b> MEGA X7 Plus takes the place of the original menu. With the copy, you can go back to the original whenever you want, even without this site.</p>
     </section>
-    <section class="versoes" id="versoes"><h2>Menu versions</h2><div id="versoes-lista"></div><p><a href="https://github.com/ftbraian/MegaX7Plus/releases">See on GitHub</a></p></section>
   </div>
 
   <div id="cartao" class="corpo" hidden>
@@ -161,6 +176,7 @@
     <section class="tela" data-tela="menu" hidden>
       <h2 id="menu-titulo" tabindex="-1"></h2>
       <p id="menu-texto"></p>
+      <div id="incompativel" hidden><p>File code: <code id="codigo"></code></p><p class="acoes"><button type="button" id="copiar-codigo" class="botao">Copy the code</button><a id="contar-codigo" class="botao leve" href="help/#relatar-cartucho">Tell us about it</a><a href="help/#nao-compativel">What does this mean?</a></p><p id="copiado" class="nota" role="status"></p></div>
       <div id="novidades"></div>
       <label id="linha-copia" class="marcar" hidden><input id="copia" type="checkbox"><span><b>I have copied the whole microSD to my computer.</b> This is what lets you go back if something goes wrong.</span></label>
       <p class="acoes"><button id="instalar" class="botao grande" hidden></button><button id="escolher-original" class="botao grande" hidden>Choose the original MEGAOS.bin</button><input id="original" type="file" accept=".bin,.bak" hidden></p>
@@ -184,11 +200,14 @@
     </section>
 
     <section class="tela" data-tela="temas" hidden>
-      <h2 tabindex="-1">Themes and sounds</h2>
+      <h2 tabindex="-1">Theme, sounds and language</h2>
       <p>Choose how the menu looks when you turn on the console. You can also change it on the console itself, in <b>Main Menu &gt; Theme and sound</b>.</p>
-      <div id="temas" role="radiogroup" aria-label="Menu theme"></div>
-      <label class="marcar"><input id="sons" type="checkbox"><span><b>Menu sounds</b><br>A short sound when you move through the list and press the buttons.</span></label>
-      <label class="marcar" id="linha-idioma"><select id="idioma"><option value="0">Português</option><option value="1">English</option></select><span><b>Menu language</b><br>The language of the text on the console.</span></label>
+      <div class="opcoes">
+        <label class="marcar"><input id="sons" type="checkbox"><span><b>Menu sounds</b><br><span class="det">A short sound when you move through the list and press the buttons.</span></span></label>
+        <label class="marcar" id="linha-idioma"><select id="idioma"><option value="0">Português</option><option value="1">English</option></select><span><b>Menu language</b><br><span class="det">The language of the text on the console.</span></span></label>
+      </div>
+      <h3 id="tema-titulo">Theme</h3>
+      <div id="temas" role="radiogroup" aria-labelledby="tema-titulo"></div>
     </section>
 
     <section class="tela" data-tela="pronto" hidden>
@@ -207,8 +226,9 @@
   <section id="ajuda">
     <h2>Questions?</h2>
     <ul><li><a href="help/#serve-no-meu">Will it work on my cartridge?</a></li><li><a href="help/#e-seguro">Can it damage the cartridge?</a></li><li><a href="help/#botoes">What do the buttons do?</a></li><li><a href="help/#voltar-ao-original">How do I go back to the original menu?</a></li></ul>
-    <p><a class="botao leve" href="help/">See all questions</a></p>
+    <p class="acoes"><a class="botao leve" href="help/">See all questions</a> <a class="botao leve" href="help/#relatar">Report a problem</a></p>
   </section>
+  <section class="versoes" id="versoes"><h2>Menu versions</h2><div id="versoes-lista"></div><p><a href="https://github.com/ftbraian/MegaX7Plus/releases">See on GitHub</a></p></section>
 </main>
 <footer><p>MEGA X7 Plus is a free, open source (<a href="https://github.com/ftbraian/MegaX7Plus/blob/main/LICENSE">GPL-2.0</a>) fan project, with no warranty and no connection to Sega, Krikzz or KYTECH. This site does not distribute games, covers or the manufacturer’s system. Game info and cheats data: <a href="https://github.com/libretro/libretro-database">libretro-database</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en">CC BY-SA 4.0</a>.</p><p>All projects by ftbraian: <a href="https://retroscene.com.br/@ftbraian">retroscene.com.br/@ftbraian</a></p></footer>
 

@@ -1,7 +1,7 @@
 // Ajuda: filtro por assunto, busca e link direto para cada pergunta. Sem este arquivo, a pagina mostra tudo
 import { T } from './idioma.js';
 const $ = id => document.getElementById(id), simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const secoes = [...document.querySelectorAll('.assunto')], perguntas = [...document.querySelectorAll('.assunto details')], textos = new Map(perguntas.map(d => [d, simples(d.textContent)]));
+const secoes = [...document.querySelectorAll('[data-assunto]')], perguntas = [...document.querySelectorAll('.assunto details')], textos = new Map(perguntas.map(d => [d, simples(d.textContent)]));
 let assunto = '';
 const botoes = [[T('Todas', 'All'), '', perguntas.length], ...secoes.map(s => [s.dataset.assunto, s.dataset.assunto, s.querySelectorAll('details').length])].map(([nome, valor, n]) => {
   const b = document.createElement('button'), c = document.createElement('span'); b.type = 'button'; c.textContent = n; b.append(nome + ' ', c); b.onclick = () => { assunto = valor; mostrar(); }; b.dataset.valor = valor; return b;

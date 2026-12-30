@@ -1,4 +1,5 @@
 // Regras do menu, sem interface: nomes, capas e montagem do MEGAOS.bin. Espelha tools/capas.py e tools/baixar_capas.py.
+import { T } from './idioma.js';
 export const CAPA = 22 * 512, FICHA = 19 * 512, MAX_CAPAS = 7168;
 const SISTEMA = { md: 0, sms: 0x534D5321, '32x': 0x33325821 };
 const EXT = { bin: 'md', gen: 'md', md: 'md', smd: 'md', sms: 'sms', '32x': '32x' };
@@ -73,15 +74,15 @@ const TIPOS = { 'COVERS.DAT': [0x4D444356, CAPA], 'FICHAS.DAT': [0x4D444649, FIC
 export function lerCapas(b, nome = 'COVERS.DAT') {
   const [marca, CAPA] = TIPOS[nome];
   const v = new DataView(b.buffer, b.byteOffset, b.byteLength), m = new Map();
-  if (b.length < 512 || v.getUint32(0) !== marca || v.getUint16(4) !== 1 || v.getUint16(8) !== CAPA / 512) throw new Error(`O ${nome} do cartão está em um formato desconhecido.`);
+  if (b.length < 512 || v.getUint32(0) !== marca || v.getUint16(4) !== 1 || v.getUint16(8) !== CAPA / 512) throw new Error(T(`O ${nome} do cartão está em um formato desconhecido.`, `The ${nome} on the card is in an unknown format.`));
   const n = v.getUint16(6), ini = 512 * (1 + v.getUint16(10));
-  if (b.length < ini + n * CAPA) throw new Error(`O ${nome} do cartão está incompleto.`);
+  if (b.length < ini + n * CAPA) throw new Error(T(`O ${nome} do cartão está incompleto.`, `The ${nome} on the card is incomplete.`));
   for (let i = 0; i < n; i++) m.set(v.getUint32(512 + 4 * i), b.subarray(ini + i * CAPA, ini + (i + 1) * CAPA));
   return m;
 }
 export function gravarCapas(m, nome = 'COVERS.DAT') {
   const [marca, CAPA] = TIPOS[nome], k = [...m.keys()].sort((a, b) => a - b), s = Math.ceil(k.length * 4 / 512);
-  if (!k.length || k.length > MAX_CAPAS) throw new Error(`O menu aceita de 1 a ${MAX_CAPAS} capas; aqui há ${k.length}.`);
+  if (!k.length || k.length > MAX_CAPAS) throw new Error(T(`O menu aceita de 1 a ${MAX_CAPAS} capas; aqui há ${k.length}.`, `The menu accepts from 1 to ${MAX_CAPAS} covers; there are ${k.length} here.`));
   const b = new Uint8Array(512 * (1 + s) + k.length * CAPA), v = new DataView(b.buffer);
   v.setUint32(0, marca); [1, k.length, CAPA / 512, s].forEach((x, i) => v.setUint16(4 + 2 * i, x)); b.fill(255, 512, 512 * (1 + s));
   k.forEach((h, i) => { v.setUint32(512 + 4 * i, h); b.set(m.get(h), 512 * (1 + s) + i * CAPA); });
@@ -104,7 +105,7 @@ function montarTrapacas([, mestre, ...r], textos) {
 export function gravarTrapacas(m, textos) {      // m: chave do jogo -> item do acervo
   const k = [...m.keys()].sort((a, b) => a - b), n = k.length, s = Math.ceil(n * 4 / 512), t = Math.ceil(n * 2 / 512), js = k.map(h => montarTrapacas(m.get(h), textos)), ini = 512 * (1 + s + t);
   const b = new Uint8Array(ini + js.reduce((a, j) => a + j.length, 0)), v = new DataView(b.buffer); v.setUint32(0, 0x4D445452); [1, n, 1, s, 1].forEach((x, i) => v.setUint16(4 + 2 * i, x)); b.fill(255, 512, 512 * (1 + s));
-  if (!n || n > MAX_CAPAS || b.length - ini > 65535 * 512) throw new Error('Há jogos demais para o arquivo de trapaças.');
+  if (!n || n > MAX_CAPAS || b.length - ini > 65535 * 512) throw new Error(T('Há jogos demais para o arquivo de trapaças.', 'There are too many games for the cheats file.'));
   let p = 0; js.forEach((j, i) => { v.setUint32(512 + 4 * i, k[i]); v.setUint16(512 * (1 + s) + 2 * i, p / 512); b.set(j, ini + p); p += j.length; });
   return b;
 }
@@ -135,15 +136,15 @@ export async function identificar(b, info) {      // tipo: original, nosso (com 
   return { sha: h, tipo: b.length === info.tamanho && await sha(b.subarray(0, 0x20400)) === info.shaBase && [0, 16, 48, 64].every(i => b[0x34000 + i] | b[0x34001 + i]) ? 'nosso' : 'outro' };
 }
 export async function montar(orig, info, receita) {
-  if (await sha(orig) !== info.shaOriginal) throw new Error('Este não é o MEGAOS.bin original da versão compatível.');
+  if (await sha(orig) !== info.shaOriginal) throw new Error(T('Este não é o MEGAOS.bin original da versão compatível.', 'This is not the original MEGAOS.bin of the compatible version.'));
   const b = orig.slice();
   for (const [a, t] of receita.trechos) b.set(Uint8Array.from(atob(t), c => c.charCodeAt(0)), a);
   for (const [d, s, n] of receita.copias) b.set(orig.subarray(s, s + n), d);
-  if (await sha(b) !== receita.shaNovo) throw new Error('A montagem não conferiu. Nada foi gravado.');
+  if (await sha(b) !== receita.shaNovo) throw new Error(T('A montagem não conferiu. Nada foi gravado.', 'The assembled menu did not match. Nothing was written.'));
   return b;
 }
 
-// ---- FAVORITO.DAT: favoritos, recentes, tema e sons. Espelha src/favoritos.h
+// ---- FAVORITO.DAT: favoritos, recentes, tema, sons e idioma (0 portugues, 1 ingles). Espelha src/favoritos.h
 const MARCA = 0x4D444656;
 export function favoritosVazios() {
   const v = new DataView(new ArrayBuffer(8192)); for (let i = 0; i < 16; i++) v.setUint32(i * 512, MARCA); return new Uint8Array(v.buffer);
@@ -151,17 +152,17 @@ export function favoritosVazios() {
 const soma = (v, o) => { let s = 0x4D37; for (let i = 0; i < 1024; i++) s = ((s << 1 >>> 0) + (s >>> 31) + (i === 3 ? 0 : v.getUint32(o + i * 4))) >>> 0; return s; };
 function copiaBoa(b) {      // 0 ou 1: a que o menu usaria; -1 se nenhuma vale ainda
   const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
-  if (b.length !== 8192 || Array.from({ length: 16 }, (_, i) => v.getUint32(i * 512)).some(m => m !== MARCA)) throw new Error('A lista de favoritos do cartão está danificada. Não mexi nela.');
+  if (b.length !== 8192 || Array.from({ length: 16 }, (_, i) => v.getUint32(i * 512)).some(m => m !== MARCA)) throw new Error(T('A lista de favoritos do cartão está danificada. Não mexi nela.', 'The favorites list on the card is damaged. It was not changed.'));
   const n = [0, 4096].map(o => v.getUint32(o + 12) === soma(v, o) && v.getUint16(o + 8) <= 252 && v.getUint16(o + 10) <= 21 ? v.getUint32(o + 4) : 0);
   return n[1] > n[0] ? 1 : n[0] ? 0 : -1;
 }
 export function lerPreferencias(b) {
   const c = copiaBoa(b), v = new DataView(b.buffer, b.byteOffset, b.byteLength), o = c * 4096;
-  return c < 0 ? { tema: 0, sons: true, favoritos: 0 } : { tema: v.getUint32(o + 16), sons: !v.getUint32(o + 20), favoritos: v.getUint16(o + 8) };
+  return c < 0 ? { tema: 0, sons: true, idioma: 0, favoritos: 0 } : { tema: v.getUint32(o + 16), sons: !v.getUint32(o + 20), idioma: v.getUint32(o + 24), favoritos: v.getUint16(o + 8) };
 }
-export function mudarPreferencias(b, { tema, sons }) {   // escreve na outra copia, como o menu faz; favoritos e recentes vao junto
+export function mudarPreferencias(b, { tema, sons, idioma = 0 }) {   // escreve na outra copia, como o menu faz; favoritos e recentes vao junto
   const c = copiaBoa(b), r = b.slice(), v = new DataView(r.buffer), d = c === 0 ? 4096 : 0;
   if (c < 0) { r.fill(0, 0, 4096); for (let i = 0; i < 8; i++) v.setUint32(i * 512, MARCA); } else r.copyWithin(d, c * 4096, c * 4096 + 4096);
-  v.setUint32(d + 4, v.getUint32(d + 4) + 1); v.setUint32(d + 16, tema); v.setUint32(d + 20, sons ? 0 : 1); v.setUint32(d + 12, soma(v, d));
+  v.setUint32(d + 4, v.getUint32(d + 4) + 1); v.setUint32(d + 16, tema); v.setUint32(d + 20, sons ? 0 : 1); v.setUint32(d + 24, idioma); v.setUint32(d + 12, soma(v, d));
   return r;
 }

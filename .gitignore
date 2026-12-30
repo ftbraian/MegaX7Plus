@@ -30,5 +30,6 @@ docs/*
 !docs/index.html
 !docs/site/
 !docs/ajuda/
+!docs/en/
 !docs/.nojekyll
 tools/previa_temas.py

@@ -6,6 +6,8 @@ O MEGA X7 Plus é um projeto independente, feito por fã: não é um produto da 
 
 **[Instalar pelo navegador](https://ftbraian.github.io/MegaX7Plus/)** · [Passo a passo com as telas](https://ftbraian.github.io/MegaX7Plus/#como-instalar) · [Ver o menu funcionando](https://ftbraian.github.io/MegaX7Plus/#funcoes) · [Perguntas frequentes](https://ftbraian.github.io/MegaX7Plus/ajuda/)
 
+**English:** [install from your browser](https://ftbraian.github.io/MegaX7Plus/en/) · [help](https://ftbraian.github.io/MegaX7Plus/en/help/)
+
 ![Demonstração do menu](docs/img/demo.gif)
 
 > [!WARNING]
@@ -89,7 +91,7 @@ O jeito mais fácil: **[ftbraian.github.io/MegaX7Plus](https://ftbraian.github.i
 
 - **Menu:** instalar, atualizar quando sair uma versão nova, trocar de versão ou voltar ao original.
 - **Capas, fichas e trapaças:** buscar as que faltam, trocar a de um jogo ou usar uma imagem sua.
-- **Temas e sons:** escolher o tema e ligar ou desligar os sons.
+- **Temas, sons e idioma:** escolher o tema, ligar ou desligar os sons e deixar o menu em português ou inglês.
 
 Favoritos e saves são mantidos. Os arquivos do cartão não saem do seu computador. Dúvidas? Veja as [perguntas frequentes](https://ftbraian.github.io/MegaX7Plus/ajuda/).
 
@@ -175,7 +177,7 @@ make                # compila e monta dist/MEGA
 make test           # testes no simulador
 make temas          # redesenha os temas
 ```
-Para lançar uma versão do menu, acrescente-a em `VERSOES` (`tools/site.py`), rode `make && make test && make site`, envie e crie no GitHub uma *Release* com a etiqueta `v` mais o número. O site passa a oferecer a atualização. O comando `python3 tools/site.py capas` atualiza o índice de capas; com `fichas` ou `trapacas`, atualiza esses dados. Os testes do site ficam em `tests/site.py` e precisam do `playwright` e do Chrome.
+Para lançar uma versão do menu, acrescente-a em `VERSOES` (`tools/site.py`), rode `make && make test && make site`, envie e crie no GitHub uma *Release* com a etiqueta `v` mais o número. O site passa a oferecer a atualização. O comando `python3 tools/site.py capas` atualiza o índice de capas; com `fichas` ou `trapacas`, atualiza esses dados. O site tem páginas em português (`docs/`) e em inglês (`docs/en/`), com o mesmo programa: mudou um texto em uma, mude na outra. Os testes acusam o que faltar. Eles ficam em `tests/site.py` e precisam do `playwright` e do Chrome.
 
 Quando uma tela mudar, refaça as imagens: `tools/fotos.py` (este README), `tools/clipes.py` (demonstrações da página inicial) e `tools/fotos_site.py` (telas do passo a passo).
 
@@ -193,3 +195,7 @@ Se você tem este cartucho com **outra versão** do sistema, abra uma *issue* co
 - Sistema original do cartucho: KYTECH / KY cart
 
 Licença [GPL-2.0](LICENSE) para o código deste repositório: você pode usar, mudar e distribuir, desde que publique o código das suas mudanças com a mesma licença. Mega Drive, Genesis e os nomes e capas de jogos que aparecem nas imagens pertencem aos seus donos. Projeto sem ligação com a Sega, a Krikzz ou a KYTECH.
+
+---
+
+Todos os projetos de ftbraian: **[retroscene.com.br/@ftbraian](https://retroscene.com.br/@ftbraian)**

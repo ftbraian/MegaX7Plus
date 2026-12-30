@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEGA X7 Plus: menu, covers and themes</title>
+<meta name="description" content="MEGA X7 Plus: install and update the menu of the Mega X7 Ultra cartridge, get covers and choose themes, right from your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://abacus.jasoncameron.dev; img-src 'self' blob: data:; style-src 'self'; font-src 'self'; script-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="alternate" hreflang="pt-BR" href="https://ftbraian.github.io/MegaX7Plus/">
+<link rel="alternate" hreflang="en" href="https://ftbraian.github.io/MegaX7Plus/en/">
+<link rel="icon" href="../site/icone.svg">
+<link rel="stylesheet" href="../site/estilo.css">
+<script type="module" src="../site/app.js"></script>
+<script type="module" src="../site/demo.js"></script>
+<script type="module" src="../site/passos.js"></script>
+</head>
+<body>
+<header class="topo">
+  <a class="logo" href="./"><img src="../site/placa.svg" width="1760" height="200" alt="MEGA X7 Plus"></a>
+  <nav><a class="so-inicio" href="#serve">Will it work on mine?</a><a class="so-inicio" href="#funcoes">Features</a><a class="so-inicio" href="#como-instalar">How to install</a><a href="help/">Help</a><a href="https://github.com/ftbraian/MegaX7Plus">GitHub</a><a class="lingua" lang="pt-BR" hreflang="pt-BR" href="../">Português</a></nav>
+</header>
+<main>
+  <div id="entrada">
+    <img class="placa" src="../site/placa.svg" width="1760" height="200" alt="MEGA X7 Plus">
+    <section class="abre corpo">
+      <div class="texto">
+        <h1>A better menu for your Mega&nbsp;X7&nbsp;Ultra</h1>
+        <p>Install or update the menu, get covers, game info and cheats for your games, and choose a theme. All in your browser, with the microSD in your computer.</p>
+        <p><button id="abrir" class="botao grande">Open the microSD</button></p>
+        <p id="modo" class="nota" role="status"></p>
+        <p id="aviso-cartao" class="aviso erro" role="alert" hidden></p>
+        <p id="conta" hidden><b id="conta-numero"></b> installations so far</p>
+      </div>
+      <div class="disco">
+        <img class="tv" src="../img/en/demo.gif" width="640" height="448" alt="The menu in use: list with covers, search, favorites and theme change">
+        <p class="luz" aria-hidden="true">POWER <i></i> ON</p>
+      </div>
+    </section>
+    <section class="serve" id="serve">
+      <h2>Will it work on my cartridge?</h2>
+      <p>MEGA X7 Plus is for the <b>Mega X7 Ultra</b> clone, with a red or black shell.</p>
+      <div class="cartuchos">
+        <figure><div class="foto"><img src="../img/cartucho-vermelho.webp" width="720" height="525" loading="lazy" alt="Clear red cartridge with the Mega X7 Ultra label"></div><figcaption><b>Red shell</b><span class="selo">Compatible</span></figcaption></figure>
+        <figure><div class="foto"><img src="../img/cartucho-preto.webp" width="597" height="429" loading="lazy" alt="Clear black cartridge with the Mega X7 Ultra label"></div><figcaption><b>Black shell</b><span class="selo">Compatible</span></figcaption></figure>
+        <div class="certeza">
+          <h3>How to be sure</h3>
+          <p>The photo only helps you recognize it. When you open the microSD, the site checks the menu on it. If it is another version, the site tells you and changes nothing.</p>
+          <h3>Do not use it on</h3>
+          <ul><li>An original Krikzz EverDrive</li><li>Other clones</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="funcoes" id="funcoes">
+      <h2>See the menu in action</h2>
+      <div class="vitrine">
+        <div class="escolha" role="tablist" aria-label="Menu features" aria-orientation="vertical">
+          <button role="tab" id="fn-capa" data-clipe="capa" aria-controls="demo" aria-selected="true"><b>Covers</b><span>The cover of the selected game, next to the list.</span></button>
+          <button role="tab" id="fn-ficha" data-clipe="ficha" aria-controls="demo" aria-selected="false" tabindex="-1"><b>Game info</b><span>Screenshot, year, genre, players and developer.</span></button>
+          <button role="tab" id="fn-trapacas" data-clipe="trapacas" aria-controls="demo" aria-selected="false" tabindex="-1"><b>Cheats</b><span>1,092 games, only cheats made for the exact version.</span></button>
+          <button role="tab" id="fn-busca" data-clipe="busca" aria-controls="demo" aria-selected="false" tabindex="-1"><b>Search</b><span>Searches the whole card as you type.</span></button>
+          <button role="tab" id="fn-favoritos" data-clipe="favoritos" aria-controls="demo" aria-selected="false" tabindex="-1"><b>Favorites and recent games</b><span>252 favorites and the last 21 games you opened.</span></button>
+          <button role="tab" id="fn-temas" data-clipe="temas" aria-controls="demo" aria-selected="false" tabindex="-1"><b>Three themes</b><span>Your choice is saved on the card.</span></button>
+        </div>
+        <div id="demo" role="tabpanel" aria-labelledby="fn-capa">
+          <div class="visor"><img id="visor-reserva" src="../img/en/lista.png" width="640" height="448" loading="lazy" alt="Game list with the cover next to it"><canvas id="visor" width="320" height="224" role="img" hidden></canvas></div>
+          <div id="pe" hidden>
+            <svg id="controle" viewBox="0 0 220 112" aria-hidden="true"><path class="ct-corpo" d="M56 8Q110 0 164 8C196 12 216 34 216 62C216 90 200 108 180 108C160 108 152 90 138 86Q110 80 82 86C68 90 60 108 40 108C20 108 4 90 4 62C4 34 24 12 56 8Z"/><circle class="ct-base" cx="52" cy="52" r="30"/>
+              <path class="ct-cruz" d="M44 28h16v16h16v16H60v16H44V60H28V44h16z"/><path data-b="U" d="M44 28h16v16H44z"/><path data-b="D" d="M44 60h16v16H44z"/><path data-b="L" d="M28 44h16v16H28z"/><path data-b="R" d="M60 44h16v16H60z"/>
+              <rect data-b="S" x="95" y="30" width="30" height="11" rx="5.5"/><text class="ct-start" x="110" y="55">START</text><circle data-b="A" cx="144" cy="66" r="12"/><circle data-b="B" cx="167" cy="54" r="12"/><circle data-b="C" cx="191" cy="44" r="12"/><text x="144" y="70">A</text><text x="167" y="58">B</text><text x="191" y="48">C</text></svg>
+            <p id="legenda"><b id="legenda-tecla"></b><span id="legenda-texto"></span></p><button id="pausar" class="botao leve">Pause</button>
+          </div>
+        </div>
+      </div>
+      <p class="nota">Also: menu in English or Portuguese, sounds you can turn off, and a screen that lists every button. When you leave a game, the menu returns to where you were. Games, covers and screenshots belong to their owners and appear only to show the menu.</p>
+    </section>
+    <section class="instalar" id="como-instalar">
+      <h2>How to install, step by step</h2>
+      <p>Choose a step to see the screen and what to do if a message appears.</p>
+      <div class="guia">
+        <div class="passos" role="tablist" aria-label="Installation steps" aria-orientation="vertical">
+          <button type="button" role="tab" id="in1" aria-controls="ip1" aria-selected="true"><i>1</i><span><b class="t">Copy the card to your computer</b><span class="f">Insert the microSD and copy everything on it to a folder.</span></span></button>
+          <button type="button" role="tab" id="in2" aria-controls="ip2" aria-selected="false" tabindex="-1"><i>2</i><span><b class="t">Open the microSD on the site</b><span class="f">In Chrome or Edge, click <b>Open the microSD</b> and choose the whole card, not a folder inside it.</span></span></button>
+          <button type="button" role="tab" id="in3" aria-controls="ip3" aria-selected="false" tabindex="-1"><i>3</i><span><b class="t">Give permission</b><span class="f">The browser asks if the site can edit the card. Accept.</span></span></button>
+          <button type="button" role="tab" id="in4" aria-controls="ip4" aria-selected="false" tabindex="-1"><i>4</i><span><b class="t">Install the menu</b><span class="f">Tick that you have copied the card and click <b>Install the menu</b>. Then click <b>Continue</b>.</span></span></button>
+          <button type="button" role="tab" id="in5" aria-controls="ip5" aria-selected="false" tabindex="-1"><i>5</i><span><b class="t">Get the covers</b><span class="f">Click the red <b>Get</b> button and wait. It brings covers, game info and cheats. Then click <b>Continue</b>.</span></span></button>
+          <button type="button" role="tab" id="in6" aria-controls="ip6" aria-selected="false" tabindex="-1"><i>6</i><span><b class="t">Choose the theme</b><span class="f">Click the theme you want: it is saved right away. Then click <b>Finish</b>.</span></span></button>
+          <button type="button" role="tab" id="in7" aria-controls="ip7" aria-selected="false" tabindex="-1"><i>7</i><span><b class="t">Eject and turn on the console</b><span class="f">Eject the card on your computer before removing it and click <b>Done</b>. Put the card in the cartridge and turn on the console: the new menu opens by itself.</span></span></button>
+        </div>
+        <div class="painel">
+          <div class="ip" id="ip1" role="tabpanel" aria-labelledby="in1">
+            <p class="qual-passo">Step 1 of 7: Copy the card to your computer</p>
+            <p class="faz">Insert the microSD and copy everything on it to a folder.</p>
+            <div class="quadro"><div class="janela"><p class="barra-j">Your computer</p><div class="pastas"><div><svg viewBox="0 0 64 72" width="76" height="86" aria-hidden="true"><path class="d-cartao" d="M8 4h34l14 14v50H8z"/><path class="d-pino" d="M16 10v12M24 10v12M32 10v12"/><path class="d-marca" d="M16 40h32v20H16z"/></svg><b>microSD</b></div><svg viewBox="0 0 60 30" width="84" height="42" aria-hidden="true"><path class="d-seta" d="M2 15h48M38 4l13 11-13 11"/></svg><div><svg viewBox="0 0 72 60" width="92" height="77" aria-hidden="true"><path class="d-cartao" d="M4 8h24l7 8h33v40H4z"/><path class="d-pino" d="M4 24h64"/></svg><b>Copy of the card</b></div></div></div></div>
+            <h3>Messages and questions</h3>
+            <dl><div><dt>Why make a copy?</dt><dd>If something goes wrong, just copy everything back. The copy also keeps the original menu, which the site may ask for later.</dd></div><div><dt>The computer wants to format the card</dt><dd>Do not format it: that erases everything. Remove the card, insert it again and, if it still happens, try another reader.</dd></div></dl>
+          </div>
+          <div class="ip" id="ip2" role="tabpanel" aria-labelledby="in2" hidden>
+            <p class="qual-passo">Step 2 of 7: Open the microSD on the site</p>
+            <p class="faz">In Chrome or Edge, click <b>Open the microSD</b> and choose the whole card, not a folder inside it.</p>
+            <div class="quadro"><img src="../img/en/instalar/abrir.webp" width="1064" height="868" loading="lazy" alt="Home page, with the Open the microSD button highlighted"></div>
+            <h3>Messages and questions</h3>
+            <dl><div><dt>“MEGA/MEGAOS.bin was not found.”</dt><dd>You chose a folder inside the card, or another disk. Click <b>Open the microSD</b> again and choose the card, the one that shows the MEGA folder.</dd></div><div><dt>“This browser can only read the card”</dt><dd>You can go on. At the end, you download the files and copy them to the card. To write directly, use <a href="help/#navegadores">Chrome or Edge</a>.</dd></div><div><dt>Can I use my phone?</dt><dd>On Android, it should work with an up-to-date Chrome and a USB adapter for microSD, but we have not tested it yet. See <a href="help/#celular">how to try it</a>.</dd></div></dl>
+            <details><summary>Less common messages (3)</summary><dl><div><dt>“Reading the card: … games”</dt><dd>Just wait. With thousands of games, it can take a while.</dd></div><div><dt>“The card was not found. Was it removed?”</dt><dd>The card came out or stopped responding. Insert it again and open it on the site once more.</dd></div><div><dt>“Could not load the site data.”</dt><dd>Your internet connection may be down. Check it and reload the page.</dd></div></dl></details>
+          </div>
+          <div class="ip" id="ip3" role="tabpanel" aria-labelledby="in3" hidden>
+            <p class="qual-passo">Step 3 of 7: Give permission</p>
+            <p class="faz">The browser asks if the site can edit the card. Accept.</p>
+            <div class="quadro"><div class="janela"><p class="barra-j">Browser window</p><div class="pede"><b>Allow this site to edit the files in “MEGA X7”?</b><p>The site will be able to view and save files in this folder.</p><div><span>Cancel</span><span class="sim">Edit files</span></div></div><p class="ilustra">Example drawing. The text changes from one browser to another.</p></div></div>
+            <h3>Messages and questions</h3>
+            <dl><div><dt>“The browser was not allowed to use the card.”</dt><dd>Click <b>Open the microSD</b> again and choose <b>Edit files</b> or <b>Allow</b>.</dd></div><div><dt>The Mac asks about a “removable volume”</dt><dd>That is the microSD. Allow access.</dd></div><div><dt>Is it safe?</dt><dd>Yes. The site only writes to the MEGA folder, and no file leaves your computer. See <a href="help/#o-que-grava">what is written</a>.</dd></div><div><dt>The browser talks about uploading files</dt><dd>This appears when it can only read the card. You can accept: nothing is sent to the internet.</dd></div></dl>
+          </div>
+          <div class="ip" id="ip4" role="tabpanel" aria-labelledby="in4" hidden>
+            <p class="qual-passo">Step 4 of 7: Install the menu</p>
+            <p class="faz">Tick that you have copied the card and click <b>Install the menu</b>. Then click <b>Continue</b>.</p>
+            <div class="quadro"><img src="../img/en/instalar/menu.webp" width="1064" height="868" loading="lazy" alt="Step 1. Menu, with the Install the menu button highlighted"></div>
+            <h3>Messages and questions</h3>
+            <dl><div><dt>The button is grayed out</dt><dd>You still need to tick <b>I have copied the whole microSD to my computer</b>.</dd></div><div><dt>“This menu is not compatible”</dt><dd>Stop here: your cartridge uses another version of the system, and nothing was changed. Do not replace the file on your own. Use the card as it was and <a href="help/#nao-compativel">tell us about it</a>.</dd></div><div><dt>“Update to menu …”</dt><dd>The card already has MEGA X7 Plus, and there is a new version. Click <b>Update</b>: covers, favorites and saves stay there.</dd></div><div><dt>“the original MEGAOS.bin is needed”</dt><dd>Click <b>Choose the original MEGAOS.bin</b> and pick the file in the MEGA folder of the copy you made. <a href="help/#pedir-original">Why does the site ask for this?</a></dd></div><div><dt>“Your card has the latest version.”</dt><dd>Nothing is missing in this step. Click <b>Continue</b>.</dd></div></dl>
+            <details><summary>Less common messages (8)</summary><dl><div><dt>“This is an already improved menu.”</dt><dd>The file you chose is already MEGA X7 Plus. Look for MEGAOS.bin in a copy made before the first installation.</dd></div><div><dt>“This file is not the original MEGAOS.bin of the compatible version.”</dt><dd>It is the wrong file or comes from another cartridge. Look in the copy of your own card.</dd></div><div><dt>“Writing the menu. Do not remove the card...”</dt><dd>Wait for the message saying the menu was installed. It takes a few seconds.</dd></div><div><dt>“The card cannot be written to right now.”</dt><dd>Unlock the small switch on the side of the adapter and close other programs that are using the card. Then try again.</dd></div><div><dt>“There is not enough space on the card.”</dt><dd>Free up about 200 MB and try again.</dd></div><div><dt>“The file … did not match after it was written.”</dt><dd>Do not use the card in the console yet. Try writing again. If it happens again, copy the MEGA folder from your copy to the card and try another reader.</dd></div><div><dt>“The assembled menu did not match. Nothing was written.”</dt><dd>The card is still as it was. Reload the page and try again.</dd></div><div><dt>“The … on the card is in an unknown format.” or “is incomplete.”</dt><dd>The covers file or the game info file is damaged. You can go on: it is rebuilt in the next step.</dd></div></dl></details>
+          </div>
+          <div class="ip" id="ip5" role="tabpanel" aria-labelledby="in5" hidden>
+            <p class="qual-passo">Step 5 of 7: Get the covers</p>
+            <p class="faz">Click the red <b>Get</b> button and wait. It brings covers, game info and cheats. Then click <b>Continue</b>.</p>
+            <div class="quadro"><img src="../img/en/instalar/capas.webp" width="1064" height="868" loading="lazy" alt="Step 2. Covers, with the Get button highlighted"></div>
+            <h3>Messages and questions</h3>
+            <dl><div><dt>It is taking a long time</dt><dd>That is normal with many games. Keep the page open. If you click <b>Stop</b>, what is ready is saved.</dd></div><div><dt>“The collection asked for a pause.”</dt><dd>Do not close the page: it continues by itself in a moment.</dd></div><div><dt>“Several images in a row could not be downloaded.”</dt><dd>Your internet connection may be down. Check it and click <b>Get</b> again: it only asks for what is missing.</dd></div><div><dt>Some games have no cover</dt><dd>The file name is not in the collection. Click the game in the list to <a href="help/#sem-capa">choose the cover yourself</a>.</dd></div></dl>
+            <details><summary>Less common messages (8)</summary><dl><div><dt>“… images could not be downloaded.”</dt><dd>Click <b>Get</b> once more. If the same ones fail, go on without them.</dd></div><div><dt>“There are no games on this card”</dt><dd>Copy your games to the card and open it on the site again. The menu is already installed.</dd></div><div><dt>“… covers changed, not saved yet”</dt><dd>Click <b>Save and continue</b> to keep the changes.</dd></div><div><dt>“Some changed covers have not been saved yet.”</dt><dd>You were about to leave without saving. Cancel and click <b>Save and continue</b>.</dd></div><div><dt>“This image could not be used.”</dt><dd>Choose another image, in PNG, JPG or WebP.</dd></div><div><dt>“Nothing in the collection with that name.”</dt><dd>Search for a single word, or use an image from your computer.</dd></div><div><dt>“The menu accepts at most … covers”, “The menu accepts from 1 to … covers” or “There are too many games for the cheats file.”</dt><dd>The card went over the menu’s limit. Keep some of the games on another card and try again. Games open even without a cover.</dd></div><div><dt>“There is not enough space on the card.”</dt><dd>Free up about 200 MB and click <b>Get</b> again.</dd></div></dl></details>
+          </div>
+          <div class="ip" id="ip6" role="tabpanel" aria-labelledby="in6" hidden>
+            <p class="qual-passo">Step 6 of 7: Choose the theme</p>
+            <p class="faz">Click the theme you want: it is saved right away. Then click <b>Finish</b>.</p>
+            <div class="quadro"><img src="../img/en/instalar/tema.webp" width="1064" height="868" loading="lazy" alt="Step 3. Themes, with one of the three themes highlighted and the Finish button below"></div>
+            <h3>Messages and questions</h3>
+            <dl><div><dt>Can I change it later?</dt><dd>Yes, here or <a href="help/#trocar-tema">on the console itself</a>.</dd></div><div><dt>I do not want to choose now</dt><dd>Click <b>Finish</b>. The menu uses the MEGA X7 PLUS theme.</dd></div><div><dt>“The favorites list on the card is damaged”</dt><dd>Delete the <code>FAVORITO.DAT</code> file from the MEGA folder and open the card again. The favorites list starts over empty; games and saves do not change.</dd></div></dl>
+          </div>
+          <div class="ip" id="ip7" role="tabpanel" aria-labelledby="in7" hidden>
+            <p class="qual-passo">Step 7 of 7: Eject and turn on the console</p>
+            <p class="faz">Eject the card on your computer before removing it and click <b>Done</b>. Put the card in the cartridge and turn on the console: the new menu opens by itself.</p>
+            <div class="quadro"><img src="../img/en/instalar/pronto.webp" width="1064" height="868" loading="lazy" alt="Final screen, with what to do next and the Done button highlighted"></div>
+            <h3>Messages and questions</h3>
+            <dl><div><dt>“Now copy the files to the card”</dt><dd>Your browser does not write directly. Download all the files and copy them to the MEGA folder on the card, replacing the existing ones.</dd></div><div><dt>Black screen on the console</dt><dd>Turn it off, insert the card again and turn it on. If it happens again, copy <code>MEGAOS.bin</code> from your copy to the MEGA folder. <a href="help/#nao-abre">See the help</a>.</dd></div><div><dt>How do I go back to the original menu?</dt><dd>Open the card here, go to <b>1. Menu</b>, open <b>Other versions and original menu</b> and click <b>Restore the original</b>. <a href="help/#voltar-ao-original">See the help</a>.</dd></div></dl>
+            <details><summary>Less common messages (2)</summary><dl><div><dt>“There are files you have not downloaded yet.”</dt><dd>Cancel, download the missing ones and only then click <b>Done</b>.</dd></div><div><dt>“The original menu is back”</dt><dd>MEGA X7 Plus was removed from the card. Games and saves are still there, and you can install it again whenever you want.</dd></div></dl></details>
+          </div>
+          <div class="acoes"><button type="button" class="botao leve" id="ip-volta" disabled>Previous step</button><button type="button" class="botao leve" id="ip-segue">Next step</button></div>
+        </div>
+      </div>
+      <p class="lembra"><b>Keep the copy of the card.</b> MEGA X7 Plus takes the place of the original menu. With the copy, you can go back to the original whenever you want, even without this site.</p>
+    </section>
+    <section class="versoes" id="versoes"><h2>Menu versions</h2><div id="versoes-lista"></div><p><a href="https://github.com/ftbraian/MegaX7Plus/releases">See on GitHub</a></p></section>
+  </div>
+
+  <div id="cartao" class="corpo" hidden>
+    <p class="luz" aria-hidden="true">POWER <i></i> ON</p>
+    <div class="barra">
+      <div id="abas"><button data-tela="menu">1. Menu</button><button data-tela="capas">2. Covers</button><button data-tela="temas">3. Themes</button></div>
+      <p id="qual" class="nota"></p>
+    </div>
+    <p id="feito" class="feito" role="status" hidden></p>
+    <div id="andamento" hidden><progress id="barra" max="1" value="0"></progress><p id="andamento-texto" class="nota" aria-live="polite"></p></div>
+    <p id="erro" class="aviso erro" role="alert" hidden></p>
+
+    <section class="tela" data-tela="menu" hidden>
+      <h2 id="menu-titulo" tabindex="-1"></h2>
+      <p id="menu-texto"></p>
+      <div id="novidades"></div>
+      <label id="linha-copia" class="marcar" hidden><input id="copia" type="checkbox"><span><b>I have copied the whole microSD to my computer.</b> This is what lets you go back if something goes wrong.</span></label>
+      <p class="acoes"><button id="instalar" class="botao grande" hidden></button><button id="escolher-original" class="botao grande" hidden>Choose the original MEGAOS.bin</button><input id="original" type="file" accept=".bin,.bak" hidden></p>
+      <details id="mais-menu" hidden><summary>Other versions and original menu</summary><ul id="outras"></ul></details>
+    </section>
+
+    <section class="tela" data-tela="capas" hidden>
+      <h2 id="capas-titulo" tabindex="-1"></h2>
+      <p id="capas-texto"></p>
+      <p class="acoes"><button id="buscar" class="botao grande" hidden></button><button id="parar" class="botao leve" hidden>Stop and save what is ready</button></p>
+      <div id="lista" hidden>
+        <p class="nota">Click a game to change its cover.</p>
+        <div class="filtros">
+          <input id="filtro" type="search" placeholder="Find a game" aria-label="Find a game">
+          <select id="quais" aria-label="Which games to show"><option value="todos">All games</option><option value="sem">No cover</option><option value="titulo">Cover from another version</option></select>
+          <span id="quantos" class="nota"></span>
+        </div>
+        <ul id="grade"></ul>
+        <p><button id="mais" class="botao leve" hidden>Show more</button></p>
+      </div>
+    </section>
+
+    <section class="tela" data-tela="temas" hidden>
+      <h2 tabindex="-1">Themes and sounds</h2>
+      <p>Choose how the menu looks when you turn on the console. You can also change it on the console itself, in <b>Main Menu &gt; Theme and sound</b>.</p>
+      <div id="temas" role="radiogroup" aria-label="Menu theme"></div>
+      <label class="marcar"><input id="sons" type="checkbox"><span><b>Menu sounds</b><br>A short sound when you move through the list and press the buttons.</span></label>
+      <label class="marcar" id="linha-idioma"><select id="idioma"><option value="0">Português</option><option value="1">English</option></select><span><b>Menu language</b><br>The language of the text on the console.</span></label>
+    </section>
+
+    <section class="tela" data-tela="pronto" hidden>
+      <h2 id="pronto-titulo" tabindex="-1"></h2>
+      <p id="pronto-texto"></p>
+      <ul id="baixar-lista"></ul>
+      <ol class="fim"><li>Eject the microSD safely.</li><li>Put the card in the cartridge.</li><li>Turn on the console.</li></ol>
+      <div id="botoes-novos"><h3>In the game list, hold:</h3>
+      <dl class="teclas"><div><dt>A</dt><dd>mark a favorite</dd></div><div><dt>B</dt><dd>see favorites</dd></div><div><dt>C</dt><dd>search</dd></div><div><dt>START</dt><dd>recent games</dd></div></dl></div>
+      <p class="acoes"><button id="concluir" class="botao grande">Done</button><button id="outro" class="botao leve">Open another card</button></p>
+    </section>
+    <div id="passo" hidden><button id="trocar-cartao" class="botao leve">Choose another card</button><button id="voltar" class="botao leve">Back</button><span id="passo-texto" role="status"></span><button id="avancar" class="botao grande"></button></div>
+  </div>
+  <input id="pasta" type="file" webkitdirectory hidden>
+
+  <section id="ajuda">
+    <h2>Questions?</h2>
+    <ul><li><a href="help/#serve-no-meu">Will it work on my cartridge?</a></li><li><a href="help/#e-seguro">Can it damage the cartridge?</a></li><li><a href="help/#botoes">What do the buttons do?</a></li><li><a href="help/#voltar-ao-original">How do I go back to the original menu?</a></li></ul>
+    <p><a class="botao leve" href="help/">See all questions</a></p>
+  </section>
+</main>
+<footer><p>MEGA X7 Plus is a free, open source (<a href="https://github.com/ftbraian/MegaX7Plus/blob/main/LICENSE">GPL-2.0</a>) fan project, with no warranty and no connection to Sega, Krikzz or KYTECH. This site does not distribute games, covers or the manufacturer’s system. Game info and cheats data: <a href="https://github.com/libretro/libretro-database">libretro-database</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en">CC BY-SA 4.0</a>.</p><p>All projects by ftbraian: <a href="https://retroscene.com.br/@ftbraian">retroscene.com.br/@ftbraian</a></p></footer>
+
+<dialog id="trocar" aria-labelledby="trocar-nome">
+  <form method="dialog"><h3 id="trocar-nome"></h3><button class="fechar" aria-label="Close without changes">×</button></form>
+  <div class="trocar">
+    <div class="previa"><canvas id="trocar-previa" width="128" height="168"></canvas><p id="trocar-estado" role="status"></p></div>
+    <div>
+      <label for="trocar-busca">Search the collection</label><input id="trocar-busca" type="search">
+      <ul id="trocar-lista"></ul>
+      <p class="acoes"><button id="trocar-enviar" class="botao leve">Choose from computer</button><button id="trocar-tirar" class="botao leve">Remove the cover</button><input id="trocar-arquivo" type="file" accept="image/png,image/jpeg,image/webp" hidden></p>
+      <p id="trocar-aviso" class="aviso erro" role="alert" hidden></p>
+    </div>
+  </div>
+  <div class="confirmar"><button id="trocar-cancelar" class="botao leve">Cancel</button><button id="trocar-ok" class="botao">Use this cover</button></div>
+</dialog>
+</body>
+</html>

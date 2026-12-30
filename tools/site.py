@@ -10,15 +10,21 @@ trapacas docs/site/trapacas.json: trapacas de Mega Drive que mudam a ROM (libret
 import base64, collections, hashlib, json, os, re, subprocess, sys, unicodedata, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S = R + '/docs/site/'
-# a mais nova primeiro. Para lancar outra, acrescente uma linha no topo, rode make e make site, e crie a Release vX no GitHub
+# a mais nova primeiro; novidades_en aparece no site em ingles, e idioma diz que o menu tem as duas linguas. Para lancar outra, acrescente uma linha no topo, rode make e make site, e crie a Release vX no GitHub
 VERSOES = [
-    {'versao': '1.5', 'data': '2026-12-27', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'trapacas': True, 'novidades': ['Menu em português ou em inglês: a troca fica em menu principal > Tema e som']},
-    {'versao': '1.4', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'trapacas': True, 'novidades': ['Trapaças por jogo: vidas infinitas, invencível e outras. Aperte A em um jogo e escolha Trapaças']},
-    {'versao': '1.3', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'novidades': ['Jogos recentes no menu principal: os últimos jogos abertos, com o mais novo em cima']},
-    {'versao': '1.2', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'novidades': ['Ficha do jogo: foto, ano, gênero, jogadores e produtora. Aperte A em um jogo e escolha Ficha do jogo']},
-    {'versao': '1.1', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'novidades': ['A primeira tela mostra só os seus jogos: a pasta MEGA, o nome do cartão e itens ocultos não aparecem mais na lista']},
+    {'versao': '1.5', 'data': '2026-12-27', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'trapacas': True, 'idioma': True, 'novidades': ['Menu em português ou em inglês: a troca fica em menu principal > Tema e som'],
+     'novidades_en': ['Menu in English or Portuguese: switch in main menu > Tema e som > Idioma/Language']},
+    {'versao': '1.4', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'trapacas': True, 'novidades': ['Trapaças por jogo: vidas infinitas, invencível e outras. Aperte A em um jogo e escolha Trapaças'],
+     'novidades_en': ['Cheats for each game: infinite lives, invincibility and more. Press A on a game and choose Cheats']},
+    {'versao': '1.3', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'novidades': ['Jogos recentes no menu principal: os últimos jogos abertos, com o mais novo em cima'],
+     'novidades_en': ['Recent games in the main menu: the last games you opened, newest first']},
+    {'versao': '1.2', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'novidades': ['Ficha do jogo: foto, ano, gênero, jogadores e produtora. Aperte A em um jogo e escolha Ficha do jogo'],
+     'novidades_en': ['Game info: screenshot, year, genre, players and developer. Press A on a game and choose Game info']},
+    {'versao': '1.1', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'novidades': ['A primeira tela mostra só os seus jogos: a pasta MEGA, o nome do cartão e itens ocultos não aparecem mais na lista'],
+     'novidades_en': ['The first screen shows only your games: the MEGA folder, the card name and hidden items no longer appear in the list']},
     {'versao': '1.0', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'novidades': ['Capas dos jogos ao lado da lista', 'Busca em todo o cartão', 'Favoritos e jogados recentemente',
-        'Temas MEGA X7 PLUS, Hedgehog e Kombat, com sons no menu', 'Menu em português, com explicação das opções', 'Ao sair de um jogo, volta para a mesma pasta']},
+        'Temas MEGA X7 PLUS, Hedgehog e Kombat, com sons no menu', 'Menu em português, com explicação das opções', 'Ao sair de um jogo, volta para a mesma pasta'],
+     'novidades_en': ['Game covers next to the list', 'Search the whole card', 'Favorites and recently played', 'MEGA X7 PLUS, Hedgehog and Kombat themes, with menu sounds', 'Menu in Portuguese, with an explanation of each option', 'When you leave a game, you return to the same folder']},
 ]
 sha = lambda b: hashlib.sha256(b).hexdigest()
 

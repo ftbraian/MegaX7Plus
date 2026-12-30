@@ -6,6 +6,8 @@
 <title>MEGA X7 Plus: menu, capas e temas</title>
 <meta name="description" content="MEGA X7 Plus: instale e atualize o menu do cartucho Mega X7 Ultra, busque capas e escolha temas, direto do navegador.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://abacus.jasoncameron.dev; img-src 'self' blob: data:; style-src 'self'; font-src 'self'; script-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="alternate" hreflang="pt-BR" href="https://ftbraian.github.io/MegaX7Plus/">
+<link rel="alternate" hreflang="en" href="https://ftbraian.github.io/MegaX7Plus/en/">
 <link rel="icon" href="site/icone.svg">
 <link rel="stylesheet" href="site/estilo.css">
 <script type="module" src="site/app.js"></script>
@@ -15,7 +17,7 @@
 <body>
 <header class="topo">
   <a class="logo" href="./"><img src="site/placa.svg" width="1760" height="200" alt="MEGA X7 Plus"></a>
-  <nav><a class="so-inicio" href="#serve">Meu cartucho serve?</a><a class="so-inicio" href="#funcoes">Funções</a><a class="so-inicio" href="#como-instalar">Como instalar</a><a href="ajuda/">Ajuda</a><a href="https://github.com/ftbraian/MegaX7Plus">GitHub</a></nav>
+  <nav><a class="so-inicio" href="#serve">Meu cartucho serve?</a><a class="so-inicio" href="#funcoes">Funções</a><a class="so-inicio" href="#como-instalar">Como instalar</a><a href="ajuda/">Ajuda</a><a href="https://github.com/ftbraian/MegaX7Plus">GitHub</a><a class="lingua" lang="en" hreflang="en" href="en/">English</a></nav>
 </header>
 <main>
   <div id="entrada">
@@ -69,7 +71,7 @@
           </div>
         </div>
       </div>
-      <p class="nota">E ainda: tudo em português, sons que dá para desligar e uma tela com todos os botões. Ao sair de um jogo, o menu volta para onde você estava. Jogos, capas e fotos pertencem aos seus donos e aparecem só para mostrar o menu.</p>
+      <p class="nota">E ainda: menu em português ou inglês, sons que dá para desligar e uma tela com todos os botões. Ao sair de um jogo, o menu volta para onde você estava. Jogos, capas e fotos pertencem aos seus donos e aparecem só para mostrar o menu.</p>
     </section>
     <section class="instalar" id="como-instalar">
       <h2>Como instalar, passo a passo</h2>
@@ -183,9 +185,10 @@
 
     <section class="tela" data-tela="temas" hidden>
       <h2 tabindex="-1">Temas e sons</h2>
-      <p>Escolha como o menu aparece ao ligar o console. Também dá para trocar no próprio console, em menu principal &gt; Tema e som.</p>
+      <p>Escolha como o menu aparece ao ligar o console. Também dá para trocar no próprio console, em <b>menu principal &gt; Tema e som</b>.</p>
       <div id="temas" role="radiogroup" aria-label="Tema do menu"></div>
       <label class="marcar"><input id="sons" type="checkbox"><span><b>Sons do menu</b><br>Um toque curto ao andar pela lista e ao apertar os botões.</span></label>
+      <label class="marcar" id="linha-idioma"><select id="idioma"><option value="0">Português</option><option value="1">English</option></select><span><b>Idioma do menu</b><br>A língua dos textos no console.</span></label>
     </section>
 
     <section class="tela" data-tela="pronto" hidden>
@@ -207,7 +210,7 @@
     <p><a class="botao leve" href="ajuda/">Ver todas as perguntas</a></p>
   </section>
 </main>
-<footer><p>MEGA X7 Plus é um projeto de fã, gratuito, de código aberto (<a href="https://github.com/ftbraian/MegaX7Plus/blob/main/LICENSE">GPL-2.0</a>), sem garantia e sem ligação com a Sega, a Krikzz ou a KYTECH. Este site não distribui jogos, capas nem o sistema do fabricante. Dados das fichas e trapaças: <a href="https://github.com/libretro/libretro-database">libretro-database</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">CC BY-SA 4.0</a>.</p></footer>
+<footer><p>MEGA X7 Plus é um projeto de fã, gratuito, de código aberto (<a href="https://github.com/ftbraian/MegaX7Plus/blob/main/LICENSE">GPL-2.0</a>), sem garantia e sem ligação com a Sega, a Krikzz ou a KYTECH. Este site não distribui jogos, capas nem o sistema do fabricante. Dados das fichas e trapaças: <a href="https://github.com/libretro/libretro-database">libretro-database</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">CC BY-SA 4.0</a>.</p><p>Todos os projetos de ftbraian: <a href="https://retroscene.com.br/@ftbraian">retroscene.com.br/@ftbraian</a></p></footer>
 
 <dialog id="trocar" aria-labelledby="trocar-nome">
   <form method="dialog"><h3 id="trocar-nome"></h3><button class="fechar" aria-label="Fechar sem mudar">×</button></form>

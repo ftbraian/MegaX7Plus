@@ -13,8 +13,12 @@
    ],
    "fichas": true,
    "trapacas": true,
+   "idioma": true,
    "novidades": [
     "Menu em português ou em inglês: a troca fica em menu principal > Tema e som"
+   ],
+   "novidades_en": [
+    "Menu in English or Portuguese: switch in main menu > Tema e som > Idioma/Language"
    ],
    "sha": "45437d0b62535ecf51c09e64f9a578478002fe311c76fa819775aaa4a05e1430"
   },
@@ -31,6 +35,9 @@
    "novidades": [
     "Trapaças por jogo: vidas infinitas, invencível e outras. Aperte A em um jogo e escolha Trapaças"
    ],
+   "novidades_en": [
+    "Cheats for each game: infinite lives, invincibility and more. Press A on a game and choose Cheats"
+   ],
    "sha": "15a30a8ae95d894a7df62729a7a788f7924f4d510af2dcae69e54c46b6dc0133"
   },
   {
@@ -44,6 +51,9 @@
    "fichas": true,
    "novidades": [
     "Jogos recentes no menu principal: os últimos jogos abertos, com o mais novo em cima"
+   ],
+   "novidades_en": [
+    "Recent games in the main menu: the last games you opened, newest first"
    ],
    "sha": "790e72e8bc838870803abed08173ba9673f07ba413872fc75aba1407ed4ab750"
   },
@@ -59,6 +69,9 @@
    "novidades": [
     "Ficha do jogo: foto, ano, gênero, jogadores e produtora. Aperte A em um jogo e escolha Ficha do jogo"
    ],
+   "novidades_en": [
+    "Game info: screenshot, year, genre, players and developer. Press A on a game and choose Game info"
+   ],
    "sha": "42a9d3c3c9ef99f6f20765bc6ff849f035e3bfcbd903929eb4ea50201be17055"
   },
   {
@@ -71,6 +84,9 @@
    ],
    "novidades": [
     "A primeira tela mostra só os seus jogos: a pasta MEGA, o nome do cartão e itens ocultos não aparecem mais na lista"
+   ],
+   "novidades_en": [
+    "The first screen shows only your games: the MEGA folder, the card name and hidden items no longer appear in the list"
    ],
    "sha": "d7df38f66ce3b3a3065608a87044b01d5112c4c83135b750c10d255292091ba7"
   },
@@ -89,6 +105,14 @@
     "Temas MEGA X7 PLUS, Hedgehog e Kombat, com sons no menu",
     "Menu em português, com explicação das opções",
     "Ao sair de um jogo, volta para a mesma pasta"
+   ],
+   "novidades_en": [
+    "Game covers next to the list",
+    "Search the whole card",
+    "Favorites and recently played",
+    "MEGA X7 PLUS, Hedgehog and Kombat themes, with menu sounds",
+    "Menu in Portuguese, with an explanation of each option",
+    "When you leave a game, you return to the same folder"
    ],
    "sha": "dbbef5839d98dec86783c91d4f4a29e4f67f2869422fc0eb6825798dee408e46"
   }

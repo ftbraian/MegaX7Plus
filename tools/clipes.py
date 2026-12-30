@@ -1,4 +1,5 @@
 """Demonstracoes da pagina inicial do site: docs/img/demo/*.png (tiras de telas) e docs/site/demo.json (botao, tempo e legenda).
+Em ingles: docs/img/en/demo/*.png e docs/site/demo-en.json, com as legendas de EN.
 Uso: clipes.py   (no simulador; precisa das imagens de teste, make test, e de internet para as fotos das fichas)"""
 import io, json, os, subprocess, sys, urllib.parse, urllib.request
 from multiprocessing import Pool
@@ -14,11 +15,44 @@ def baixa_fichas(nomes):        # foto e dados de verdade, como o site faz
         u = 'https://raw.githubusercontent.com/libretro-thumbnails/%s/%s/Named_Snaps/%s.png' % (s['repo'], s['commit'], urllib.parse.quote(i[7] if len(i) > 7 and i[7] else n))
         r[capas.fnv(n)] = fichas.ficha(Image.open(io.BytesIO(urllib.request.urlopen(u, timeout=60).read())), [d['textos'][x] if x is not None and x >= 0 else '' for x in i[1:6]])
     fichas.pack(r, FICHAS); return len(r)
+EN = {'A capa aparece ao lado do jogo': 'The cover appears next to the game',
+      'Os lados mudam de página': 'Left and right change the page',
+      'Escolha um jogo': 'Choose a game',
+      'A abre as opções': 'A opens the options',
+      'Desça até Ficha do jogo': 'Move down to Game info',
+      'Foto, ano, gênero e produtora': 'Screenshot, year, genre, developer',
+      'B volta para a lista': 'B returns to the list',
+      'Escolha outro jogo': 'Choose another game',
+      'Cada jogo com a sua ficha': 'Each game has its own info',
+      'Desça até Trapaças': 'Move down to Cheats',
+      'Só as feitas para a versão exata': 'Only those for the exact version',
+      'A liga ou desliga': 'A turns it on or off',
+      'Escolha outra': 'Choose another one',
+      'Ligue mais de uma, se quiser': 'Turn on more than one, if you like',
+      'Muitos jogos no cartão?': 'Many games on the card?',
+      'Segure C para buscar': 'Hold C to search',
+      'Escreva parte do nome': 'Type part of the name',
+      'Os jogos já vão aparecendo': 'Games appear as you type',
+      'Mais letras, menos jogos': 'More letters, fewer games',
+      'START mostra a lista': 'START shows the list',
+      'É só escolher': 'Just choose one',
+      'Segure A para marcar': 'Hold A to add it',
+      'Escolha outro': 'Choose another one',
+      'Cabem 252 favoritos': '252 favorites fit',
+      'Segure B para ver os favoritos': 'Hold B to see the favorites',
+      'Todos em um lugar só': 'All in one place',
+      'Segure START para ver os jogos recentes': 'Hold START to see recent games',
+      'Menu principal, em Tema e som': 'Main Menu, in Theme and sound',
+      'O tema muda na hora: Hedgehog': 'The theme changes at once: Hedgehog',
+      'E o Kombat': 'And Kombat',
+      'A guarda a escolha': 'A saves your choice',
+      'O menu inteiro muda junto': 'The whole menu changes with it'}
 class Filme:
-    def __init__(s):
+    def __init__(s, en=False):
         from emu import Emu
-        img, s.trap = run.cartao_real(); subprocess.run(['mcopy', '-o', '-i', img, FICHAS, '::MEGA/FICHAS.DAT'], check=True); s.e = Emu(run.NV, img); os.remove(img); s.e.frame(400); s.q = []; s.p = R + '/build/clipe-%d.png' % os.getpid()
-    def foto(s, t, txt, b='', seg=0): s.e.shot(s.p, 1); q = {'t': t, 'b': b, 'txt': txt}; s.q.append((Image.open(s.p).convert('RGB'), {**q, 'seg': 1} if seg else q))
+        img, s.trap = run.cartao_real(en); subprocess.run(['mcopy', '-o', '-i', img, FICHAS, '::MEGA/FICHAS.DAT'], check=True); s.e = Emu(run.NV, img); os.remove(img); s.e.frame(400); s.q = []; s.en = en; s.p = R + '/build/clipe-%d.png' % os.getpid()
+        if en: s.muda('CDDDDDAUAB'); s.muda('', 0); s.e.frame(60)
+    def foto(s, t, txt, b='', seg=0): s.e.shot(s.p, 1); txt = EN[txt] if s.en else txt; q = {'t': t, 'b': b, 'txt': txt}; s.q.append((Image.open(s.p).convert('RGB'), {**q, 'seg': 1} if seg else q))
     def tecla(s, k, t, txt, n=70): s.e.press(k, 4, n); s.foto(t, txt, k)
     def segura(s, k, t, txt): run.segura(s.e, k); s.foto(t, txt, k, 1)
     def muda(s, ks, n=60): [s.e.press(k, 4, n) for k in ks]      # sem fotografar
@@ -47,9 +81,10 @@ def temas(f):
     f.muda('CDDDDDA'); f.foto(1600, 'Menu principal, em Tema e som'); f.tecla('D', 2200, 'O tema muda na hora: Hedgehog', 120); f.tecla('D', 2200, 'E o Kombat', 120); f.tecla('A', 1000, 'A guarda a escolha', 120); f.muda('B'); f.muda('A', 120); f.foto(2400, 'O menu inteiro muda junto', 'A')
 C = [capa, ficha, trapacas, busca, favoritos, temas]
 def grava(i):
-    f = Filme(); C[i](f); n = len(f.q); t = Image.new('RGB', (320, 224 * n)); [t.paste(im, (0, 224 * k)) for k, (im, _) in enumerate(f.q)]
-    t.quantize(256, dither=0).save(D + C[i].__name__ + '.png', optimize=True); return C[i].__name__, [q for _, q in f.q]
+    i, en = i % len(C), i >= len(C); f = Filme(en); C[i](f); n = len(f.q); t = Image.new('RGB', (320, 224 * n)); [t.paste(im, (0, 224 * k)) for k, (im, _) in enumerate(f.q)]
+    t.quantize(256, dither=0).save((D.replace('/demo/', '/en/demo/') if en else D) + C[i].__name__ + '.png', optimize=True); return C[i].__name__, [q for _, q in f.q]
 if __name__ == '__main__':
-    os.makedirs(D, exist_ok=True); from emu import Emu; e = run.liga('completo'); e.press('A', 4, 60); print(baixa_fichas([os.path.splitext(x)[0] for x in run.lista(e)[:12]]), 'fichas')
-    with Pool(4) as p: json.dump(dict(p.map(grava, range(len(C)), 1)), open(R + '/docs/site/demo.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    os.makedirs(D, exist_ok=True); os.makedirs(D.replace('/demo/', '/en/demo/'), exist_ok=True); from emu import Emu; e = run.liga('completo'); e.press('A', 4, 60); print(baixa_fichas([os.path.splitext(x)[0] for x in run.lista(e)[:12]]), 'fichas')
+    with Pool(6) as p: r = p.map(grava, range(2 * len(C)), 1)
+    for x, n in ((r[:len(C)], 'demo'), (r[len(C):], 'demo-en')): json.dump(dict(x), open(R + '/docs/site/%s.json' % n, 'w'), ensure_ascii=False, separators=(',', ':'))
     print(sum(os.path.getsize(D + x) for x in os.listdir(D)) >> 10, 'KB')

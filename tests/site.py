@@ -1,4 +1,4 @@
-"""Testes do site no Chrome, com um cartao de mentira. Uso: tests/site.py [pasta para as fotos]
+"""Testes do site no Chrome, com um cartao de mentira. Uso: tests/site.py [pasta para as fotos] [testes]
 Precisa de "pip install playwright" (usa o Chrome instalado), de original/MEGAOS.bin e de internet para poucas capas."""
 import asyncio, functools, hashlib, http.server, os, sys, tempfile, threading
 from playwright.async_api import async_playwright
@@ -123,7 +123,7 @@ async def publicada(nav, serv, extra=FALSO, **k):      # a pagina no endereco pu
     async def rota(r):
         u = r.request.url.split('?')[0].split('#')[0]; base = 'https://ftbraian.github.io/MegaX7Plus/'; conta = 'https://abacus.jasoncameron.dev/'
         if u.startswith(base):
-            a = R + '/docs/' + (u[len(base):] or 'index.html'); return await r.fulfill(body=rd(a), content_type=mimetypes.guess_type(a)[0] or 'text/plain') if os.path.isfile(a) else await r.fulfill(status=404)
+            a = R + '/docs/' + u[len(base):]; a += 'index.html' * a.endswith('/'); return await r.fulfill(body=rd(a), content_type=mimetypes.guess_type(a)[0] or 'text/plain') if os.path.isfile(a) else await r.fulfill(status=404)
         if not u.startswith(conta): return await r.abort()
         que, chave = u[len(conta):].split('/', 1); assert chave == 'ftbraian-mega-x7-plus/instalacoes' and r.request.method == 'GET' and not r.request.post_data and 'referer' not in r.request.headers and 'cookie' not in r.request.headers, u
         serv['pedidos'].append(que)
@@ -202,18 +202,79 @@ async def t_passo_a_passo(nav):      # navegacao, ids, links e mensagens iguais 
     await p.click('#fn-busca'); await tem(p, '#fn-busca[aria-selected=true]', 'Busca'); assert await vis() == [1]; await p.click('#in4'); assert await p.get_attribute('#fn-busca', 'aria-selected') == 'true'; await p.click('#in1')
     await cartao(p, {'jogos/a.bin': b'x'}, True); assert await p.is_disabled('#ip-volta')      # um erro ao abrir nao acende o botao
     for u in (U, U + 'ajuda/'): await p.goto(u); ids = await p.eval_on_selector_all('[id]', 'x => x.map(e => e.id)'); assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
-    aj = open(R + '/docs/ajuda/index.html').read(); ini = open(R + '/docs/index.html').read(); guia = ini[ini.index('id="como-instalar"'):ini.index('id="versoes"')]
-    for a in re.findall(r'href="ajuda/#([^"]+)"', ini): assert 'id="%s"' % a in aj, a
-    for a in re.findall(r'href="(?:\.\./)?#([^"]+)"', ini + aj): assert 'id="%s"' % a in ini, a
-    limpa = lambda t: re.sub(r'\s+', ' ', re.sub('<[^>]+>', '', t)); cod = ''.join(open(R + '/docs/site/' + f).read() for f in ('app.js', 'nucleo.js')); tudo = cod + limpa(ini.replace(guia, '')); txt = limpa(guia)
-    for dt in re.findall('<dt>(.*?)</dt>', guia):
-        for q in re.findall('“([^”]*)”', dt):
-            if q != 'volume removível': assert all(x.strip(' .') in tudo for x in q.split('…')), ('mensagem que o site nao mostra', q)
-    msgs = re.findall(r"new Error\(['`]([^'`$]+)", cod) + re.findall(r"\? '([^']{20,})'\n", cod[:cod.index('function ocupar')]) + re.findall(r"confirm\('([^']+)", cod) + re.findall(r"avisar\('erro', ['`]([^'`$]+)", cod)
-    fora = ('Este não é o MEGAOS.bin original da versão compatível.',)      # nao chega a tela: identificar() ja recusou antes
-    falta = [m for m in msgs if m not in fora and not (m.startswith('O ') and len(m) < 12) and m.split('.')[0].split(':')[0].split('?')[0][:44].strip() not in txt]; assert len(msgs) > 14 and not falta, falta
-    for i in re.findall(r'src="(img/instalar/[^"]+)" width="1064" height="868" loading="lazy" alt="[^"]+"', guia): assert os.path.exists(R + '/docs/' + i), i
-    assert guia.count('<img') == 5 and not p.erros, p.erros
+    assert not p.erros, p.erros
+def codigo(en):      # os textos do programa como aparecem em um idioma: T('a', 'b') vira 'a' ou 'b'
+    import re; return re.sub(r"\bT\((['`])((?:(?!\1)[^\\\n])*)\1, (['`])((?:(?!\3)[^\\\n])*)\3\)", lambda m: m[3] + m[4] + m[3] if en else m[1] + m[2] + m[1], ''.join(open(R + '/docs/site/' + f).read() for f in ('app.js', 'nucleo.js')))
+async def t_mensagens_do_passo_a_passo(nav):      # nos dois idiomas, a secao so cita mensagens que existem e explica todas as de erro
+    import re; n = []
+    for en, inicio, ajuda in ((False, 'index.html', 'ajuda'), (True, 'en/index.html', 'help')):
+        aj = open(R + '/docs/' + inicio.replace('index', ajuda + '/index')).read(); ini = open(R + '/docs/' + inicio).read(); guia = ini[ini.index('id="como-instalar"'):ini.index('id="versoes"')]
+        for a in re.findall(r'href="%s/#([^"]+)"' % ajuda, ini): assert 'id="%s"' % a in aj, a
+        for a in re.findall(r'href="(?:\.\./)?#([^"]+)"', ini + aj): assert 'id="%s"' % a in ini, a
+        limpa = lambda t: re.sub(r'\s+', ' ', re.sub('<[^>]+>', '', t)); cod = codigo(en); tudo = cod + limpa(ini.replace(guia, '')); txt = limpa(guia)
+        for dt in re.findall('<dt>(.*?)</dt>', guia):
+            for q in re.findall('“([^”]*)”', dt):
+                if q not in ('volume removível', 'removable volume'): assert all(x.strip(' .') in tudo for x in q.split('…')), ('mensagem que o site nao mostra', q)
+        msgs = re.findall(r"new Error\(['`]([^'`$]+)", cod) + re.findall(r"\? '([^']{20,})'\n", cod[:cod.index('function ocupar')]) + re.findall(r"confirm\('([^']+)", cod) + re.findall(r"avisar\('erro', ['`]([^'`$]+)", cod)
+        fora = ('Este não é o MEGAOS.bin original da versão compatível.', 'This is not the original MEGAOS.bin of the compatible version.')      # nao chega a tela: identificar() ja recusou antes
+        falta = [m for m in msgs if m not in fora and not (m.startswith(('O ', 'The ')) and len(m) < 12) and m.split('.')[0].split(':')[0].split('?')[0][:44].strip() not in txt]; assert len(msgs) > 14 and not falta, falta; n.append(len(msgs))
+        for i in re.findall(r'src="(?:\.\./)?(img/(?:en/)?instalar/[^"]+)" width="1064" height="868" loading="lazy" alt="[^"]+"', guia): assert os.path.exists(R + '/docs/' + i), i
+        assert guia.count('<img') == 5 and all(('img/en/' in i) == en for i in re.findall(r'<img src="([^"]+)"', guia))
+        for b in ('Abrir o microSD', 'Open the microSD')[en:en + 1] + ('Instalar o menu', 'Install the menu')[en:en + 1]: assert b in tudo
+    assert n[0] == n[1], n
+async def t_paginas_iguais(nav):      # as paginas em ingles tem as mesmas partes das em portugues; rodape com os projetos em todas; todo texto do programa nos dois idiomas
+    import re
+    from html.parser import HTMLParser
+    class P(HTMLParser):
+        def __init__(s, t): super().__init__(); s.p = []; s.feed(t)
+        def handle_starttag(s, t, a): a = dict(a); s.p.append((t, a.get('id'), a.get('class') if t != 'a' or a.get('class') != 'lingua' else 'lingua', a.get('role'), a.get('hidden', 0), a.get('width'))) if t not in ('b', 'i', 'code') else None
+    le = lambda a: open(R + '/docs/' + a).read()
+    for a, b in (('index.html', 'en/index.html'), ('ajuda/index.html', 'en/help/index.html')):
+        x, y = P(le(a)).p, P(le(b)).p; dif = [(m, n) for m, n in zip(x, y) if m != n]; assert not dif and len(x) == len(y), (b, dif[:3], len(x), len(y))
+        for f in (a, b): t = le(f); assert t.count('href="https://retroscene.com.br/@ftbraian"') == 1 and t.index('<footer>') < t.index('retroscene'); assert t.count('hreflang="pt-BR" href="https://ftbraian.github.io/MegaX7Plus/%s"' % a.replace('index.html', '')) == 1 and t.count('hreflang="en" href="https://ftbraian.github.io/MegaX7Plus/%s"' % b.replace('index.html', '')) == 1, f
+    js = ''.join(le('site/' + f) for f in ('app.js', 'nucleo.js', 'ajuda.js', 'demo.js')); js = re.sub(r'//.*', '', js).replace('áàâãéêíóôõúçÁÂÃÉÊÍÓÔÕÚÇ', ''); so = re.sub(r"\bT\((['`])(?:(?!\1)[^\n])*\1, (['`])(?:(?!\2)[^\n])*\2\)", '', js)
+    assert not re.findall(r"['`][^'`\n;]*[áâãéêíóõúç][^'`\n;]*['`]", so), re.findall(r"['`][^'`\n;]*[áâãéêíóõúç][^'`\n;]*['`]", so)
+    import json; v = json.load(open(R + '/docs/site/versoes.json'))['versoes']; assert all(len(x['novidades']) == len(x['novidades_en']) for x in v)
+PT = r'[ãõçáéíóúâêô]|\b(jogos?|cartão|capas?|fichas?|trapaças?|baixar|gravad[oa]s?|voltar|avançar|terminei|concluir|buscar|escolha|abrir|instalar|pronto|menu principal|sem|para|você|tema|sons|versão|de|não|que)\b'
+async def t_site_em_ingles(nav):      # do comeco ao fim: nada em portugues, menu ja em ingles na primeira instalacao, idioma muda sem mexer no resto
+    import re; p = await pagina(nav, FALSO); await p.click('nav .lingua'); await p.wait_for_url('**/en/'); await p.wait_for_selector('#versoes-lista li')
+    async def limpo(q='body'):
+        for l in (await p.inner_text(q)).split('\n'):
+            if re.search(r'\((USA|World|Europe|Japan|Brazil)', l): continue      # nome de jogo
+            l = re.sub(r'Português|Tema e som|Menu principal|FAVORITO\.DAT|Jogo Inexistente', '', l); assert not re.search(PT, l, re.I), l
+    await limpo(); assert await p.eval_on_selector_all('img', 'x => Promise.all(x.map(i => { i.loading = "eager"; return i.decode().then(() => 1, () => i.src); }))') == [1] * await p.locator('img').count(); await foto(p, 'en-inicio', full_page=True)
+    await p.locator('#demo').scroll_into_view_if_needed(); await p.wait_for_selector('#pe:not([hidden])'); await limpo('#demo'); await p.click('#fn-temas'); await tem(p, '#legenda-texto', 'Main Menu'); await foto(p, 'en-demo')
+    await cartao(p, sd(OR)); await limpo(); assert await p.is_hidden('nav .lingua'); await foto(p, 'en-menu'); await p.check('#copia'); await p.click('#instalar'); await tem(p, '#feito', 'Menu 1.5 installed'); await limpo(); assert await ler(p, 'MEGAOS.bin') == NV
+    f = await ler(p, 'FAVORITO.DAT'); open(F + '/FAVORITO-en.DAT', 'wb').write(f); assert f[24:28] == b'\0\0\0\1' and f[8:12] == bytes(4) and f[16:24] == bytes(8) and f[4:8] == b'\0\0\0\1'
+    await p.click('#avancar'); await tem(p, '#capas-titulo', 'Get covers, game info and cheats for your games'); await limpo('#cartao'); await foto(p, 'en-capas'); await p.click('#buscar'); await tem(p, '#feito', 'all saved to the card', timeout=60000); await limpo('#cartao'); await p.click('#grade button >> nth=0'); await limpo('#trocar'); await foto(p, 'en-trocar'); await p.keyboard.press('Escape')
+    await p.click('#avancar'); assert await p.input_value('#idioma') == '1'; await foto(p, 'en-temas'); await limpo('#cartao'); await p.select_option('#idioma', '0'); await tem(p, '#feito', 'Portuguese'); g = await ler(p, 'FAVORITO.DAT'); assert g[4096 + 24:4096 + 28] == bytes(4)
+    await p.click('#temas button:has-text("Kombat")'); await tem(p, '#feito', 'Kombat theme: saved'); await p.click('#avancar'); await tem(p, '#pronto-titulo', 'Ready to play'); await limpo(); await foto(p, 'en-pronto'); await p.click('#concluir'); assert await p.is_visible('#abrir') and await p.is_visible('nav .lingua')
+    fav = fav_real(); await cartao(p, sd(NV, FAVORITO_DAT=fav)); await aba(p, 'temas'); assert await p.input_value('#idioma') == '0' and await ler(p, 'FAVORITO.DAT') == fav      # quem ja tem o menu nao e mudado sem pedir
+    await p.select_option('#idioma', '1'); await tem(p, '#feito', 'Menu in English'); a = await ler(p, 'FAVORITO.DAT'); assert a[4096:] == fav[4096:] and a[8:12] == fav[4104:4108] and a[16:24] == fav[4112:4120] and a[24:28] == b'\0\0\0\1' and a[28:4096] == fav[4124:]
+    await p.click('#temas button:has-text("Kombat")'); await tem(p, '#feito', 'Kombat'); assert (await ler(p, 'FAVORITO.DAT'))[4096 + 24:4096 + 28] == b'\0\0\0\1'      # trocar o tema nao muda o idioma
+    await cartao_de_novo(p, sd(publicado('1.3'), FAVORITO_DAT=fav)); await aba(p, 'temas'); assert await p.is_hidden('#linha-idioma'); await cartao_de_novo(p, sd(b'z' * len(OR))); await limpo(); assert not p.erros, p.erros
+    p = await pagina(nav, FALSO); await p.goto(U + 'en/'); await p.route('**/fichas.json', lambda r: r.abort()); await cartao(p, sd(OR), True); assert 'Could not load' in await p.inner_text('#aviso-cartao')
+async def t_ajuda_em_ingles(nav):
+    p = await pagina(nav, FALSO); await p.goto(U + 'ajuda/#favoritos'); await p.wait_for_selector('#favoritos[open]'); await p.click('.lingua'); await p.wait_for_url('**/en/help/#favoritos'); await p.wait_for_selector('#favoritos[open]'); await foto(p, 'en-ajuda')      # a mesma pergunta, no outro idioma
+    await p.fill('#procurar', 'button'); await tem(p, '#achadas', 'found'); await p.fill('#procurar', 'xyzw'); await tem(p, '#achadas', 'No question'); assert 'All ' in await p.inner_text('#assuntos')
+    for u in ('en/', 'en/help/', 'ajuda/', ''):
+        await p.goto(U + u)
+        for a in await p.eval_on_selector_all('a[href]', 'x => x.map(a => a.href)'):
+            if a.startswith(U): assert (await p.request.get(a)).ok, a
+    await p.goto(U + 'en/'); await cartao(p, sd(NV)); assert await p.get_attribute('nav a:has-text("Help")', 'target') == '_blank'; assert not p.erros, p.erros
+async def t_ingles_larguras(nav):
+    async def um(w):
+        p = await pagina(nav, FALSO, larg=w); larg = lambda: p.evaluate('document.documentElement.scrollWidth')
+        for u in ('', 'ajuda/', 'en/', 'en/help/'):
+            await p.goto(U + u); await p.wait_for_timeout(200); assert await larg() <= w, (w, u); assert await p.eval_on_selector_all('.topo .logo, .topo a', 'x => x.every(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })'), (w, u, 'topo cortado'); await foto(p, 'nav-%d%s' % (w, u.replace('/', '-')))
+        await p.goto(U + 'en/')
+        for k in range(1, 8): await p.click('#in%d' % k); await p.eval_on_selector_all('#ip%d details' % k, 'x => x.forEach(d => d.open = true)'); assert await larg() <= w, (w, k)
+        await cartao(p, sd(NV))
+        for n in ('menu', 'capas', 'temas'): await aba(p, n); assert await larg() <= w, (w, n)
+        await foto(p, 'en-temas-%d' % w); assert not p.erros, p.erros
+    await asyncio.gather(*[um(w) for w in (360, 800, 1280)])
+async def t_contador_em_ingles(nav):
+    s = {'n': 1234, 'pedidos': []}; p = await publicada(nav, s); await p.goto('https://ftbraian.github.io/MegaX7Plus/en/'); await tem(p, '#conta', '1,281 installations so far'); await cartao(p, sd(OR)); await p.check('#copia'); await p.click('#instalar'); await tem(p, '#feito', 'installed'); await p.wait_for_timeout(300); assert s['pedidos'] == ['get', 'get', 'hit'] and not p.erros, (s, p.erros)
 async def t_passo_a_passo_larguras(nav):
     for w in (1280, 800, 390):
         p = await pagina(nav, FALSO, larg=w)
@@ -242,10 +303,10 @@ async def t_celular(nav):
 async def main():
     async with async_playwright() as pw:
         # segunda trava: o endereco do contador de verdade nem e encontrado
-        nav = await pw.chromium.launch(channel='chrome', args=['--host-resolver-rules=MAP abacus.jasoncameron.dev ~NOTFOUND']); ts = [(n, f) for n, f in globals().items() if n.startswith('t_')]; vez = asyncio.Semaphore(3)
+        nav = await pw.chromium.launch(channel='chrome', args=['--host-resolver-rules=MAP abacus.jasoncameron.dev ~NOTFOUND']); ts = [(n, f) for n, f in globals().items() if n.startswith('t_')]; vez = asyncio.Semaphore(5); so = sys.argv[2:]; ts = [t for t in ts if not so or t[0] in so]
         async def um(n, f):
             async with vez:
                 try: await asyncio.wait_for(f(nav), 110); print('ok   ', n); return 0
-                except BaseException as e: print('FALHA', n, repr(e)[:600]); return 1
+                except BaseException as e: print('FALHA', n, repr(e)[:600], [x.lineno for x in __import__('traceback').extract_tb(e.__traceback__)]); return 1
         ruim = sum(await asyncio.gather(*[um(*t) for t in ts])); await nav.close(); print(len(ts) - ruim, 'ok,', ruim, 'falhas'); return ruim
 if __name__ == '__main__': sys.exit(asyncio.run(main()) > 0)

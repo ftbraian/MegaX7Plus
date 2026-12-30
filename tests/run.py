@@ -426,10 +426,10 @@ def trapacas_jogo(modo):  # os codigos entram so no jogo escolhido, com o mestre
     volta(e); e.press('U', 4, 40); assert roda_ja(e, 'AA')[:131072] == limpa(n[0]), 'a escolha tinha de ser esquecida'
     volta(e); abre_trapacas(e); assert not tela(e, 6).startswith('*'); e.press('A', 4, 40); assert roda_ja(e, 'S')[:131072] == com_codigos(n[0], [0]); volta(e); abre_trapacas(e); e.press('A', 4, 40); assert roda_ja(e, 'S')[:131072] == limpa(n[0]), 'desligar tudo'
     volta(e); abre_trapacas(e); e.press('A', 4, 40); e.press('B', 4, 60); roda_ja(e, 'AA'); g = list(e.wrote); e = liga(modo, g); assert roda_ja(e, 'S')[:131072] == limpa(n[0]), 'depois de desligar o console, comeca limpo'
-def cartao_real():   # o cartao de teste com as trapacas de verdade, de docs/site/trapacas.json
+def cartao_real(ing=False):   # o cartao de teste com as trapacas de verdade, de docs/site/trapacas.json
     import json, capas, trapacas; d = json.load(open(R + '/docs/site/trapacas.json')); cs = lambda h: [(int(h[i:i + 6], 16), int(h[i + 6:i + 10], 16)) for i in range(0, len(h), 10)]
     a = R + '/build/t-real%d' % os.getpid(); subprocess.run(['cp', '-c', sd('completo'), a + '.img'], check=True)
-    trapacas.pack({capas.fnv(i[0]): trapacas.jogo(cs(i[1]), [(d['textos'][x], cs(h)) for x, h in zip(i[2::2], i[3::2])]) for i in d['itens']}, a + '.dat')
+    trapacas.pack({capas.fnv(i[0]): trapacas.jogo(cs(i[1]), [(trapacas.dois(d['textos'][x], d['ingles'][x]) if ing else d['textos'][x], cs(h)) for x, h in zip(i[2::2], i[3::2])]) for i in d['itens']}, a + '.dat')
     subprocess.run(['mcopy', '-o', '-i', a + '.img', a + '.dat', '::MEGA/TRAPACAS.DAT'], check=True); os.remove(a + '.dat'); return a + '.img', {i[0]: (cs(i[1]), [(d['textos'][x], cs(h)) for x, h in zip(i[2::2], i[3::2])]) for i in d['itens']}
 def trapacas_reais():
     from cartao import rom; from emu import Emu; img, T = cartao_real(); e = Emu(NV, img); os.remove(img); e.frame(400); e.press('A', 4, 60); n = lista(e); vistos = 0

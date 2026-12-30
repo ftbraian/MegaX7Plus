@@ -17,7 +17,7 @@ p { max-width: 62ch; margin: 0 0 1.1rem; } code { font-size: .92em; }
 /* topo */
 .topo { display: flex; justify-content: flex-end; align-items: center; gap: 1rem; padding: .35rem max(1.25rem, calc(50vw - 36rem)); background: var(--preto); border-bottom: 2px solid var(--linha); }
 .logo { display: none; margin-right: auto; } .logo img { display: block; width: 17rem; height: auto; } .no-cartao .logo, .ajuda .logo { display: block; } .no-cartao .so-inicio, .no-cartao .lingua { display: none; }
-nav { display: flex; gap: .5rem; } nav a { text-decoration: none; padding: .6rem .7rem; } nav a:hover { text-decoration: underline; }
+nav { display: flex; gap: .5rem; } nav a { text-decoration: none; padding: .6rem .7rem; } .lingua img { width: 1.5rem; height: 1rem; margin-right: .5rem; vertical-align: -.12em; border-radius: 2px; } nav a:hover { text-decoration: underline; }
 .placa { display: block; width: min(100%, 66rem); height: auto; margin: 2.75rem auto; }
 
 /* o plastico: cantos chanfrados, com um friso claro na borda. Fica atras, para nao cortar o contorno do foco */

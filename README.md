@@ -61,7 +61,7 @@ As imagens foram feitas no simulador do projeto, com arquivos de teste no lugar 
 | Ficha do jogo (1.2) | ✅ | ✅ |
 | Jogos recentes no menu principal (1.3) | ✅ | ✅ |
 | Trapaças por jogo (1.4) | ✅ | ✅ |
-| Menu em inglês (1.5) | ✅ | ainda não |
+| Menu em inglês (1.5) | ✅ | ✅ |
 | Explicação das opções no rodapé | ✅ | ainda não |
 
 O site é testado no Chrome com um cartão simulado, e já instalou o menu em um microSD de verdade.

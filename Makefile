@@ -3,6 +3,7 @@
 # make test    roda os testes no simulador
 # make ferramentas  baixa e prepara mtools, mkfs.fat e Python 3.12 dentro do projeto
 # make site    poe o menu de dist/MEGA no site, como a versao mais nova de tools/site.py
+# make controle   compila o Teste de controle (docs/site/controle)
 # make temas   redesenha src/temas.bin
 # make compilador   compila o gcc do 68000 dentro do projeto (alguns minutos)
 # make tela K=_,A,D,D   aperta botoes no simulador e grava build/tela.png
@@ -18,17 +19,23 @@ K   ?= _,A,D,D
 
 all: build/hook.bin src/temas.bin
 	$(PY) tools/patch.py build/hook.bin
-build/hook.bin: src/hook.s src/hook.c src/idioma.h src/busca.h src/favoritos.h src/tema.h src/sobre.h src/troca.h src/som.h src/volta.h src/ficha.h src/trapaca.h src/link.ld
+build/hook.bin: src/hook.s src/hook.c src/idioma.h src/busca.h src/favoritos.h src/tema.h src/sobre.h src/troca.h src/som.h src/volta.h src/ordem.h src/ficha.h src/trapaca.h src/menu.h src/link.ld
 	@test -n "$(GCC)" || { echo "falta o compilador: make compilador (ou use make patch)"; exit 1; }
 	@mkdir -p build
 	$(GCC) $(CF) -Wl,--build-id=none,--no-warn-rwx-segments -T src/link.ld src/hook.s src/hook.c -o build/hook.elf
 	$(PY) tools/conferir.py $(PRE)objdump build/hook.elf
-	$(PRE)objcopy -O binary build/hook.elf build/hook.bin
+	$(PRE)objcopy -O binary -j .text -j .data build/hook.elf build/hook.bin
+	$(PRE)objcopy -O binary -j .velho build/hook.elf build/velho.bin
 	cp build/hook.bin src/hook.prebuilt.bin
+	cp build/velho.bin src/velho.prebuilt.bin
 patch:
 	$(PY) tools/patch.py src/hook.prebuilt.bin
 test:
 	$(PY) tests/run.py
+	$(PY) tests/controle.py
+	$(PY) tests/sair.py
+controle:
+	$(PY) tools/controle.py
 tela:
 	$(PY) sim/tela.py $(K)
 ferramentas:
@@ -41,4 +48,4 @@ compilador:
 	tools/compilador.sh
 clean:
 	rm -rf build dist
-.PHONY: site all patch test tela ferramentas compilador temas clean
+.PHONY: controle site all patch test tela ferramentas compilador temas clean

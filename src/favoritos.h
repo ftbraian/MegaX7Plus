@@ -17,7 +17,8 @@ struct item { u32 lba; u16 idx, zero; u32 key; };              /* onde esta o jo
 #define F_LING F[6]                   /* 1 = menu em ingles; 0 tambem nos arquivos de antes da 1.5 */
 #define F_TEMA F[4]                   /* 0 = MEGA X7 PLUS, tambem nos arquivos de antes dos temas */
 static u16 again, cand;
-static u32 flba[16]; static u16 favok=0, slot=0, ver=0;
+#define flba ((u32*)0xD1400)          /* onde esta cada setor; fav_open refaz */
+static u16 favok=0, slot=0, ver=0;
 
 static struct item*rec_at(u16 i){ return (struct item*)(F+129)+i; }
 static struct item*fav_at(u16 i){ return (struct item*)(F+257+(u32)(i/PERS)*128)+i%PERS; }
@@ -100,41 +101,35 @@ void launch_c(void){
     rec_at(0)->lba=lba; rec_at(0)->idx=idx; rec_at(0)->zero=0; rec_at(0)->key=key;
     fav_save();
 }
-static void legend(u16 longo){              /* letras dos botoes em amarelo */
-    static const char*const t[2][4]={{T("A Abrir","A Open"),T("B Volta","B Back"),"C Menu",T("START \265ltimo","START Last")},{"A *",T("B Favoritos","B Favorites"),T("C Busca","C Search"),"ST Rec."}};
-    u16 i,x=1; const char*s; char k[8]; u16 n;
-    os_fill(0,0,26,40,1);
-    if(longo){ text(T("Segure","Hold"),1,26,2); x=8; }
-    for(i=0;i<4;i++){
-        s=tr(t[longo][i]);
-        for(n=0;s[n]!=' ';n++) k[n]=s[n];
-        k[n]=0; text(k,x,26,1); text(s+n,x+n,26,0);
-        while(s[n]) n++;
-        x+=n+(longo?1:2);
-    }
+static void legend(u16 longo){
+    if(longo){ text(T("Segure","Hold"),1,26,2); legenda(T("A *|B Favoritos|C Busca|ST Rec.","A *|B Favorites|C Search|ST Rec."),8,1); }
+    else legenda(T("A Abrir|B Volta|C Menu|START \265ltimo","A Open|B Back|C Menu|START Last"),1,2);
 }
-/* icones, asterisco dos favoritos (coluna 22), titulo das listas especiais e legenda */
+/* as linhas da lista, no lugar das que o sistema escreveu: icone, nome, asterisco dos favoritos; titulo das listas especiais e legenda */
 static void marks(void){
-    static u32 olba=0, bits=0; static u16 oidx=0, over=0, on=0;
-    const u8*l=(const u8*)V32(0xF01A2),*r=(const u8*)0xF3E2A,*p; u16 n=V16(l), pos=V16(0xF0008), i, k; volatile u16*d=(volatile u16*)0xF2E38+3*64;
+    const u8*l=(const u8*)V32(0xF01A2),*r=(const u8*)0xF3E2A,*p; u16 n=V16(l), pos=V16(0xF0008), sel=pos%PAG, i, k, y=L0, c, f; volatile u16*d; char b[20];
+    os_hold(1); V16(0xF2D32)=0xC000;
     if(n&&!V32(V32(l+0x6012)+4)&&title) text(title,30,1,2);
+    else os_fill(0,28,1,12,1);              /* apaga a contagem da pasta de antes */
     legend(0);
-    pos-=pos%21; n= n>pos?n-pos:0; if(n>21) n=21;
-    if(n&&(*(u32*)(r+8)!=olba||*(u16*)(r+12)!=oidx||ver!=over||n!=on)){
-        olba=*(u32*)(r+8); oidx=*(u16*)(r+12); over=ver; on=n; bits=0;
-        if(favok) for(i=0,p=r;i<n;i++,p+=272) if(!*(u16*)(p+270)&&fav_find(*(u32*)(p+8),*(u16*)(p+12))!=0xFFFF) bits|=1UL<<i;
-    }
-    for(i=0;i<n;i++,d+=64,r+=272){
-        k=1;
-        if(*(u16*)(r+270)) k=0;
+    os_fill(0,0,Y0,40,23);
+    pos-=sel; n= n>pos?n-pos:0; if(n>PAG) n=PAG;
+    for(i=0;i<n;i++,r+=272,y+=3){
+        k=1; c=0;
+        if(*(u16*)(r+270)) k=0,c=1;
         else { const u8*e=0; for(p=r+14;*p;p++) if(*p=='.') e=p+1; if(e){ if((e[0]|32)=='s') k=2; else if(e[0]=='3') k=3; } }
-        d[1]=tm->icon[k]; d[22]=bits>>i&1?0x2000+0x4E0+'*':0;
+        f=k&&favok&&fav_find(*(u32*)(r+8),*(u16*)(r+12))!=0xFFFF;
+        curto((const char*)r+14,b,18-f,k); texto(b,3,y,i==sel?2:c);
+        d=PLANE_A+(y>>1)*64+1;
+        if(y&1){ d[0]=0x4000|(ICO+k*2); d[64]=0x4001|(ICO+k*2); } else d[0]=tm->icon[k];
+        if(f) texto("*",21,y,1);
+        if(i==sel) rodape((const char*)r+14,k);
     }
-    DIRTY=1;
+    os_hold(0); DIRTY=1;
 }
 static void message(const char*s){          /* aviso no rodape, por 2 segundos ou ate apertar um botao */
     u32 t;
-    os_hold(1); os_fill(0,0,24,40,3); text(s,1,25,1); os_hold(0);
+    os_hold(1); os_fill(0,0,24,40,3); texto(s,1,49,1); GB[0]=0; os_hold(0);
     while(PAD);
     for(t=FRAMES;FRAMES-t<120&&!PAD;);
     while(PAD);
@@ -152,12 +147,12 @@ static u16 item_fix(struct item*p){
     return 0;
 }
 static void show_items(u16 favs){
-    u16 i, k=0, n=favs?F_NF:F_NR, bad=0, r=0; static u8 lost[MAXF];
+    u16 i, k=0, n=favs?F_NF:F_NR, bad=0, r=0; u8*lost=(u8*)0xD2000;      /* memoria livre, usada so aqui e em ordem.h */
     if(!favok){ message(nofile); return; }
     if(!n){ message(favs?T("Sem favoritos. Segure A em um jogo.","No favorites. Hold A on a game."):T("Nenhum jogo aberto ainda.","No games opened yet.")); return; }
     for(i=0;i<n;i++){ lost[i]=!item_ok(favs?fav_at(i):rec_at(i)); bad+=lost[i]; }
     if(bad){                                /* o cartao mudou: acha de novo pelo nome */
-        backdrop(0xFFFF,0); os_hold(1); os_fill(0,0,0,40,28); text(T("Procurando jogos que mudaram de lugar","Looking for games that were moved"),1,12,1); os_hold(0);
+        backdrop(0); os_hold(1); os_fill(0,0,0,40,28); text(T("Procurando jogos que mudaram de lugar","Looking for games that were moved"),1,12,1); os_hold(0);
         while(PAD);                         /* B aberto ainda pode estar apertado, e B cancela a leitura */
         r=indexed();
         if(!r){
@@ -177,4 +172,3 @@ static void show_items(u16 favs){
     end_list(k); title=favs?T("Favoritos","Favorites"):T("Recentes","Recent");
     if(!k) message(r?T("Leitura do cart\243o n\243o terminou.","Card reading was not finished."):T("Esses jogos n\243o est\243o mais no cart\243o.","These games are no longer on the card."));
 }
-void recentes_c(void){ if(V16(0xF000A)<60) show_items(0); }      /* menu principal > Jogos recentes */

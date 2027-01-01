@@ -18,9 +18,9 @@ def baixa_fichas(nomes):        # foto e dados de verdade, como o site faz
 EN = {'A capa aparece ao lado do jogo': 'The cover appears next to the game',
       'Os lados mudam de página': 'Left and right change the page',
       'Escolha um jogo': 'Choose a game',
-      'A abre as opções': 'A opens the options',
-      'Desça até Ficha do jogo': 'Move down to Game info',
-      'Foto, ano, gênero e produtora': 'Screenshot, year, genre, developer',
+      'A abre a ficha do jogo': 'A opens the game page',
+      'A de novo joga': 'A again plays',
+      'Ou marque como favorito': 'Or add it to your favorites',
       'B volta para a lista': 'B returns to the list',
       'Escolha outro jogo': 'Choose another game',
       'Cada jogo com a sua ficha': 'Each game has its own info',
@@ -42,7 +42,9 @@ EN = {'A capa aparece ao lado do jogo': 'The cover appears next to the game',
       'Segure B para ver os favoritos': 'Hold B to see the favorites',
       'Todos em um lugar só': 'All in one place',
       'Segure START para ver os jogos recentes': 'Hold START to see recent games',
-      'Menu principal, em Tema e som': 'Main Menu, in Theme and sound',
+      'C abre o menu, com tudo': 'C opens the menu, with everything',
+      'Desça até Tema, sons e idioma': 'Move down to Theme',
+      'Cima e baixo trocam o tema': 'Up and down change the theme',
       'O tema muda na hora: Hedgehog': 'The theme changes at once: Hedgehog',
       'E o Kombat': 'And Kombat',
       'A guarda a escolha': 'A saves your choice',
@@ -51,7 +53,7 @@ class Filme:
     def __init__(s, en=False):
         from emu import Emu
         img, s.trap = run.cartao_real(en); subprocess.run(['mcopy', '-o', '-i', img, FICHAS, '::MEGA/FICHAS.DAT'], check=True); s.e = Emu(run.NV, img); os.remove(img); s.e.frame(400); s.q = []; s.en = en; s.p = R + '/build/clipe-%d.png' % os.getpid()
-        if en: s.muda('CDDDDDAUAB'); s.muda('', 0); s.e.frame(60)
+        if en: s.muda('CDDDDDAUABB'); s.muda('', 0); s.e.frame(60)
     def foto(s, t, txt, b='', seg=0): s.e.shot(s.p, 1); txt = EN[txt] if s.en else txt; q = {'t': t, 'b': b, 'txt': txt}; s.q.append((Image.open(s.p).convert('RGB'), {**q, 'seg': 1} if seg else q))
     def tecla(s, k, t, txt, n=70): s.e.press(k, 4, n); s.foto(t, txt, k)
     def segura(s, k, t, txt): run.segura(s.e, k); s.foto(t, txt, k, 1)
@@ -61,11 +63,10 @@ def capa(f):
     for _ in range(5): f.tecla('D', 1000, 'A capa aparece ao lado do jogo', 90)
     f.tecla('R', 1500, 'Os lados mudam de página', 120); f.tecla('L', 1500, 'Os lados mudam de página', 120)
 def ficha(f):
-    f.muda('ADDDDD'); f.foto(1000, 'Escolha um jogo'); f.tecla('A', 1200, 'A abre as opções'); f.tecla('D', 600, 'Desça até Ficha do jogo'); f.tecla('D', 1300, 'Desça até Ficha do jogo'); f.tecla('A', 3400, 'Foto, ano, gênero e produtora', 150)
-    f.tecla('B', 1000, 'B volta para a lista', 120); f.tecla('D', 900, 'Escolha outro jogo', 90); f.muda('ADD'); f.tecla('A', 3400, 'Cada jogo com a sua ficha', 150)
+    f.muda('ADDDDD'); f.foto(1000, 'Escolha um jogo'); f.tecla('A', 2600, 'A abre a ficha do jogo', 150); f.foto(2200, 'A de novo joga'); f.tecla('D', 1100, 'Ou marque como favorito'); f.tecla('A', 1800, 'Ou marque como favorito', 120)
+    f.tecla('B', 1000, 'B volta para a lista', 120); f.tecla('D', 900, 'Escolha outro jogo', 90); f.tecla('A', 3400, 'Cada jogo com a sua ficha', 150)
 def trapacas(f):
-    f.muda('A'); i = next(i for i, g in enumerate(run.lista(f.e)) if len(f.trap.get(os.path.splitext(g)[0], ([], []))[1]) > 8); f.muda('D' * i); f.foto(1000, 'Escolha um jogo'); f.tecla('A', 1200, 'A abre as opções')
-    for _ in 'xx': f.tecla('D', 450, 'Desça até Trapaças')
+    f.muda('A'); i = next(i for i, g in enumerate(run.lista(f.e)) if len(f.trap.get(os.path.splitext(g)[0], ([], []))[1]) > 8); f.muda('D' * i); f.foto(1000, 'Escolha um jogo'); f.tecla('A', 1600, 'A abre a ficha do jogo', 150); f.tecla('D', 450, 'Desça até Trapaças')
     f.tecla('D', 1200, 'Desça até Trapaças'); f.tecla('A', 2200, 'Só as feitas para a versão exata', 120); f.tecla('A', 1500, 'A liga ou desliga'); f.tecla('D', 700, 'Escolha outra'); f.tecla('D', 700, 'Escolha outra'); f.tecla('A', 2400, 'Ligue mais de uma, se quiser')
 def busca(f):
     f.muda('A'); f.foto(1000, 'Muitos jogos no cartão?'); run.segura_c(f.e); f.foto(1500, 'Segure C para buscar', 'C', 1)
@@ -78,7 +79,9 @@ def favoritos(f):
     f.muda('D'); f.foto(1000, 'Escolha um jogo'); f.segura('A', 1800, 'Segure A para marcar'); f.tecla('D', 700, 'Escolha outro', 90); f.tecla('D', 700, 'Escolha outro', 90); f.segura('A', 1600, 'Cabem 252 favoritos')
     f.segura('B', 2200, 'Segure B para ver os favoritos'); f.tecla('D', 1200, 'Todos em um lugar só', 90); f.tecla('B', 900, 'B volta para a lista', 120); f.segura('S', 2600, 'Segure START para ver os jogos recentes')
 def temas(f):
-    f.muda('CDDDDDA'); f.foto(1600, 'Menu principal, em Tema e som'); f.tecla('D', 2200, 'O tema muda na hora: Hedgehog', 120); f.tecla('D', 2200, 'E o Kombat', 120); f.tecla('A', 1000, 'A guarda a escolha', 120); f.muda('B'); f.muda('A', 120); f.foto(2400, 'O menu inteiro muda junto', 'A')
+    f.tecla('C', 2000, 'C abre o menu, com tudo', 90)
+    for _ in 'xxxxx': f.tecla('D', 350, 'Desça até Tema, sons e idioma', 40)
+    f.tecla('A', 1400, 'Cima e baixo trocam o tema', 90); f.tecla('D', 2200, 'O tema muda na hora: Hedgehog', 120); f.tecla('D', 2200, 'E o Kombat', 120); f.tecla('A', 1000, 'A guarda a escolha', 120); f.muda('B'); f.muda('A', 120); f.foto(2400, 'O menu inteiro muda junto', 'A')
 C = [capa, ficha, trapacas, busca, favoritos, temas]
 def grava(i):
     i, en = i % len(C), i >= len(C); f = Filme(en); C[i](f); n = len(f.q); t = Image.new('RGB', (320, 224 * n)); [t.paste(im, (0, 224 * k)) for k, (im, _) in enumerate(f.q)]

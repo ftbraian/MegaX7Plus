@@ -4,6 +4,38 @@
  "shaBase": "c4dee7d85d3960520f6406fa1bee92863b20debeb80eae2154826388a08fe825",
  "versoes": [
   {
+   "versao": "1.6",
+   "data": "2027-01-01",
+   "temas": [
+    "MEGA X7 PLUS",
+    "Hedgehog",
+    "Kombat"
+   ],
+   "fichas": true,
+   "trapacas": true,
+   "idioma": true,
+   "meuTema": true,
+   "novidades": [
+    "A em um jogo abre a ficha dele, com Jogar, Favorito e Trapaças. A de novo joga",
+    "Menu principal refeito, com favoritos, jogos recentes, busca, último jogo, tema e ajuda",
+    "Telas com mais espaço entre as linhas, e nada mais cortado na borda",
+    "Quantos jogos há em cada pasta",
+    "Lista em ordem natural: Sonic 2 antes de Sonic 10",
+    "Tema com a sua imagem, feito aqui no site",
+    "No site: capas em caixa 3D, trapaças suas e um teste de controle"
+   ],
+   "novidades_en": [
+    "A on a game opens its page, with Play, Favorite and Cheats. A again plays",
+    "New main menu, with favorites, recent games, search, last game, theme and help",
+    "More space between the lines, and nothing cut off at the edge",
+    "How many games each folder has",
+    "Natural order in the list: Sonic 2 before Sonic 10",
+    "A theme with your own picture, made here on the site",
+    "On the site: 3D box covers, your own cheats and a controller test"
+   ],
+   "sha": "9220f68e5641cf05078687af76ba58239e3dffa33ffc4ee76907dd8ad939cbdc"
+  },
+  {
    "versao": "1.5",
    "data": "2026-12-27",
    "temas": [

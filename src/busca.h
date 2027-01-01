@@ -8,13 +8,6 @@
 #define B_C 0x20
 #define B_A 0x40
 #define B_S 0x80
-#define os_entry ((u32(*)(const void*,void*))0x2759A)          /* entrada -> linha de 272 bytes */
-#define os_text  ((void(*)(const char*,u32,u32,u32))0x2A0CC)   /* texto, x, y, maximo de letras */
-#define os_color ((void(*)(u32))0x2A2EA)
-#define os_fill  ((void(*)(u32,u32,u32,u32,u32))0x2A30E)       /* bloco, x, y, largura, altura */
-#define os_plane ((void(*)(u32))0x29758)
-#define os_hold  ((void(*)(u32))0x2A5D6)
-
 /* area temporaria do sistema (0x41000-0x7FFFF); a soma acusa se outra funcao do menu escrever nela */
 struct rec { u32 lba, name; u16 idx, dir; };                   /* igual a entrada do sistema; name = nome simplificado */
 #define MAXG   6000
@@ -28,17 +21,20 @@ struct rec { u32 lba, name; u16 idx, dir; };                   /* igual a entrad
 #define MAXD   256
 #define MAXQ   19
 #define MAXL   2048                   /* limite de linhas do sistema */
-#define SHOW   10
+#define SHOW   7
 
 static u16 ng=0, full=0, nhit=0, nres=0, hitok=0, qn=0, held=0;
 static u32 gsum=0, rt=0; static u8*nend=0;
 static const char*title=0;                   /* nome da lista especial aberta */
-static u8 q[MAXQ+2], words[MAXQ+2], flat[MAXQ+2];
+#define q     ((u8*)0xA3200)          /* texto da busca; so valem com ela aberta */
+#define words ((u8*)0xA3220)
+#define flat  ((u8*)0xA3240)
 static const char keys[]="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 static const char acc[]="aaaaaaaceeeeiiiidnooooo\0ouuuuypy";
 
 /* guarda os toques feitos durante uma conta, para nenhum se perder; devolve quantos esperam */
-static u16 fila[8], qh=0, qt=0;
+#define fila ((u16*)0xA3260)
+static u16 qh=0, qt=0;
 static u16 poll(void){
     u16 p=PAD, n=p&~held; held=p;
     if(n&&(u16)(qt-qh)<8){ fila[qt++&7]=n; rt=FRAMES+15; }
@@ -64,34 +60,69 @@ static u32 checksum(void){
 /* le as entradas de um trecho de pasta; 1 = fim da pasta. Antes de e ficam as ultimas 32 entradas do trecho anterior */
 #define TAIL 1024
 #define TAB ((u8*)0xA4C08)                  /* letra -> letra simplificada, 0 = ignorar, 1 = ponto */
-static u16 nd;
+static u16 nd, pasta=0;                     /* pasta: 0 = le para a busca; 1 = le uma pasta para a lista; 2 = a raiz; 3 = so conta os jogos */
+static struct rec*RB=REC;                   /* onde ficam as entradas lidas */
+#define KEYS   ((u8*)0xA5000)               /* lista: ate 2048 chaves de ate 84 bytes, ate 0xCFFFF */
+#define OTMP   ((u16*)0xD2000)              /* lista: duas ordens de 2048 */
+#define RAW    ((u8*)0xA3000)
+static u16 rom(u8 c){ return c=='i'?1:c=='v'?5:c=='x'?10:0; }
+/* nome -> chave que, comparada letra por letra, ja da a ordem natural. Em s, 2 = espaco ou sinal e 3 = parentese. Na chave, 1 vem
+ * antes de parentese e 2 antes das outras palavras; numero = quantidade de algarismos e os algarismos; II a IX valem como numero */
+static u8*chave(const u8*s,u8*o){
+    u8*fim=o+70; const u8*t; u8 c, sep=0; u16 v, x, y, ini=1;
+    while((c=*s)&&o<fim){
+        if(c<4){ if(c==3) sep=1; else if(!sep) sep=2; ini=1; s++; continue; }
+        if(ini){
+            if(sep) *o++=sep;
+            ini=sep=0;
+            if(rom(c)){
+                for(v=0,t=s;(x=rom(*t));t++){ y=rom(t[1]); v+=x<y?-x:x; }
+                if(t>s+1&&v<10&&*t<4){ *o++='1'; *o++='0'+v; s=t; continue; }
+            }
+        }
+        if(c<='9'){
+            while(*s=='0') s++;
+            for(t=s;*t>='0'&&*t<='9'&&t<s+9;t++);
+            *o++='0'+(t-s); while(s<t) *o++=*s++;
+        } else { *o++=c; s++; }
+    }
+    return o;
+}
 static const char ext3[][3]={"BIN","SMS","GEN","32X","MD ","SMD","SG "};       /* extensoes de jogos */
+static void tabela(void){
+    u16 i; u8 k;
+    for(i=0;i<256;i++){ k=norm(i); TAB[i]= i=='.'?1:k||!pasta||i=='\''?k:i=='('||i=='['?3:2; }
+}
 static u16 parse(u32 lba,u16 n,u16 root){
     const u8*e=BUF+TAIL,*l; const u8*tab=TAB; u16 i,k; u8*o,*dot; u8 a,t;
     for(i=0;i<n;i++,e+=32){
         if(!e[0]) return 1;
         a=e[11];
-        if(e[0]==0xE5||a==15||(a&10)||e[0]=='.') continue;
+        if(e[0]==0xE5||a==15||e[0]=='.'||(pasta!=1&&(a&14))) continue;
         l=e-32; if(l[11]!=15||(l[0]&31)!=1||l[0]==0xE5) l=0;
         if(l&&l[1]=='.') continue;
+        if((a&16)&&root&&*(const u32*)e==0x4D454741UL&&e[4]==' ') continue;      /* MEGA */
+        if(pasta&&pasta<3) goto nome;
         if(a&16){
-            if(root&&*(const u32*)e==0x4D454741UL&&e[4]==' ') continue;      /* MEGA */
             if(nd<MAXD) DIRS[nd++]=e[26]|(u32)e[27]<<8|(u32)e[20]<<16|(u32)e[21]<<24; else full=1;
             continue;
         }
         for(k=0;k<7;k++) if(e[8]==ext3[k][0]&&e[9]==ext3[k][1]&&e[10]==ext3[k][2]) break;
         if(k==7) continue;
-        if(ng>=MAXG||nend+272>NAMEND){ full=1; continue; }
-        o=nend; dot=0;
+        if(pasta==3){ ng++; continue; }
+nome:
+        if(ng>=(pasta?MAXL:MAXG)||(!pasta&&nend+272>NAMEND)){ full=1; continue; }
+        o=pasta?RAW:nend; dot=0;
 #define L(x) if(!(a=l[x])) break; if((t=tab[a])){ if(t==1) dot=o; else *o++=t; }
         if(l) for(k=0;k<20;k++,l-=32){
             L(1) L(3) L(5) L(7) L(9) L(14) L(16) L(18) L(20) L(22) L(24) L(28) L(30)
             if(l[0]&0x40) break;
         }
         else for(k=0;k<8;k++) if((t=tab[e[k]])>1) *o++=t;
-        if(dot) o=dot;
-        { struct rec*r=REC+ng; r->lba=lba+(i>>4); r->idx=i&15; r->dir=0; r->name=(u32)nend; }
-        ORD[ng]=ng; ng++;
+        if(dot&&!(e[11]&16)) o=dot;
+        { struct rec*r=RB+ng; r->lba=lba+(i>>4); r->idx=i&15; r->dir=e[11]>>4&1; r->name=(u32)nend; }
+        if(pasta){ *o=0; *nend=e[11]&16?1:2; o=chave(RAW,nend+1); OTMP[ng]=ng; } else ORD[ng]=ng;
+        ng++;
         do *o++=0; while((u32)o&3);         /* completa com zeros: a ordenacao compara 4 letras por vez */
         nend=o;
     }
@@ -102,9 +133,9 @@ static u16 after(const u32*x,const u32*y){  /* nome x vem depois de y? */
     do { a=*x++; b=*y++; } while(a==b&&(u8)a);
     return a>b;
 }
-#define NAME(g) ((const u32*)REC[g].name)
-static void sort(void){                     /* intercalacao; trechos ja em ordem so sao copiados */
-    u16*s=ORD,*d=HIT,*t; u32 w,i,m,e;
+#define NAME(g) ((const u32*)R[g].name)
+static void sort(u16*ord,u16*d,const struct rec*R,u16 ng){                     /* intercalacao; trechos ja em ordem so sao copiados */
+    u16*s=ord,*t; u32 w,i,m,e;
     for(w=1;w<ng;w<<=1){
         u16*o=d;
         for(i=0;i<ng;i=e){
@@ -123,34 +154,43 @@ static void sort(void){                     /* intercalacao; trechos ja em ordem
         }
         t=s; s=d; d=t;
     }
-    if(s!=ORD) for(i=0;i<ng;i++) ORD[i]=s[i];
+    if(s!=ord) for(i=0;i<ng;i++) ord[i]=s[i];
 }
-static u16 scan(void){                      /* 0 = pronto, 1 = erro de leitura, 2 = cancelado */
-    u32 fs=V32(0xF019E), c, lba; u16 d, left, k, i, shown_n=0xFFFF, end; u32*b=(u32*)BUF;
-    for(i=0;i<256;i++) TAB[i]=i=='.'?1:norm(i);
-    ng=full=0; nend=NAMES; nd=1; DIRS[0]=0;
-    for(d=0;d<nd;d++){
-        c=DIRS[d]; end=0; for(i=0;i<TAIL/4;i++) b[i]=0;
-        if(!c&&V16(fs+28)==1){ lba=V32(fs+4); left=32; }       /* raiz da FAT16: area fixa */
-        else { if(!c) c=2; lba=clba(c); left=V16(fs+30); }
-        for(;;){
-            while(left&&!end){
-                k=left<16?left:16;
-                if((u8)os_disk(lba,BUF+TAIL,k)){ ng=0; return 1; }
-                end=parse(lba,k<<4,!d);
-                { const u32*f=(const u32*)(BUF+((u32)k<<9)); for(i=0;i<TAIL/4;i++) b[i]=f[i]; } lba+=k; left-=k;
-                if(ng!=shown_n){ counter(ng); shown_n=ng; }
-                if(PAD&B_B){ ng=0; return 2; }
-            }
-            if(end||!c) break;
-            c=fatnext(c); if(c==1){ ng=0; return 1; }
-            if(!c) break;
-            lba=clba(c); left=V16(fs+30);
+static u16 walk(u32 c){                     /* le uma pasta inteira, 0 = raiz. 0 = pronto, 1 = erro de leitura, 2 = cancelado */
+    u32 fs=V32(0xF019E), lba; u16 left, k, i, end=0, root=!c, antes; u32*b=(u32*)BUF;
+    tabela(); for(i=0;i<TAIL/4;i++) b[i]=0;
+    if(!c&&V16(fs+28)==1){ lba=V32(fs+4); left=32; }       /* raiz da FAT16: area fixa */
+    else { if(!c) c=2; lba=clba(c); left=V16(fs+30); }
+    for(;;){
+        while(left&&!end){
+            k=left<16?left:16; antes=ng;
+            if((u8)os_disk(lba,BUF+TAIL,k)) return 1;
+            end=parse(lba,k<<4,root);
+            { const u32*f=(const u32*)(BUF+((u32)k<<9)); for(i=0;i<TAIL/4;i++) b[i]=f[i]; } lba+=k; left-=k;
+            if(!pasta){ if(ng!=antes) counter(ng); if(PAD&B_B) return 2; }
+            else if(pasta==3&&PAD) return 2;
         }
+        if(end||!c) return 0;
+        c=fatnext(c); if(c==1) return 1;
+        if(!c) return 0;
+        lba=clba(c); left=V16(fs+30);
     }
-    sort();
+}
+static u16 scan(void){                      /* le todas as pastas; devolve como walk */
+    u16 d, r;
+    ng=full=0; nend=NAMES; nd=1; DIRS[0]=0; counter(0);
+    for(d=0;d<nd;d++) if((r=walk(DIRS[d]))){ ng=0; return r; }
+    sort(ORD,HIT,REC,ng);
     gsum=checksum();
     return 0;
+}
+static u32 ndir=0;                          /* pasta escolhida na lista, ainda sem contar */
+static void conta(void){              /* quantos jogos ha nela e nas de dentro; para se um botao for apertado */
+    u16 g=ng, fu=full, d, r=0;
+    pasta=3; ng=0; nd=1; DIRS[0]=ndir; ndir=0;
+    for(d=0;d<nd&&!r;d++) r=walk(DIRS[d]);
+    d=ng; ng=g; full=fu; pasta=0;
+    if(!r&&d){ os_hold(1); counter(d); os_hold(0); }
 }
 static u16 has(const u8*n,const u8*w){
     u8 f=*w; const u8*a,*b;
@@ -183,22 +223,23 @@ static u16 find_games(void){
 static u16 key(void){                       /* espera um botao; as direcoes repetem */
     for(;;){
         if(poll()) return fila[qh++&7];
+        gira();
         if((held&15)&&(long)(FRAMES-rt)>=0){ rt=FRAMES+4; return held&15; }
     }
 }
 static void draw_key(u16 k,u16 on){
     char b[4]; b[0]=on?'[':' '; b[1]=keys[k]; b[2]=on?']':' '; b[3]=0;
-    text(b,4+(k%10)*3,5+(k/10)*2,on?2:0);
+    texto(b,4+(k%10)*3,12+(k/10)*3,on?2:0);
 }
 static void draw_query(void){
     char b[MAXQ+2]; u16 i;
     for(i=0;i<MAXQ+1;i++) b[i]= i<qn?(q[i]>='a'?q[i]-32:q[i]): i==qn?'_':' ';
-    b[i]=0; os_color(2); os_text(b,7,3,MAXQ+1);
+    b[i]=0; os_color(2); os_text(b,7,4,MAXQ+1);
 }
-static u16 draw_results(void){             /* 0 se parou no meio por causa de um botao */
+static VELHO u16 draw_results(void){             /* 0 se parou no meio por causa de um botao */
     u16 i; os_hold(1);
-    counter(qn?nres:ng); os_fill(0,0,13,40,SHOW);
-    for(i=0;i<SHOW&&i<nres&&!poll();i++) if(!(u8)os_entry(REC+RES[i],BUF)) text((const char*)BUF+14,1,13+i,0);
+    counter(qn?nres:ng); os_fill(0,0,13,40,11);
+    for(i=0;i<SHOW&&i<nres&&!poll();i++) if(!(u8)os_entry(REC+RES[i],BUF)){ char b[40]; curto((const char*)BUF+14,b,38,1); texto(b,1,26+i*3,0); }
     if(qn&&!nres) text(T("Nenhum jogo encontrado","No games found"),1,13,1);
     else if(!qn&&full) text(T("H\240 jogos demais: alguns ficaram fora","Too many games: some were left out"),1,13,1);
     os_hold(0);
@@ -219,14 +260,14 @@ static void put_list(u16 i,u32 lba,u16 idx){
 static void end_list(u16 n){ V16(V32(0xF01A2))=n; V16(0xF0008)=0; V16(0xF547E)=0xFFFF; }
 static u16 indexed(void){                   /* garante o indice; 0 = pronto */
     if(ng&&checksum()==gsum) return 0;
-    text(T("Lendo os jogos do cart\243o...","Reading the games on the card..."),1,13,1); text(T("B cancela","B cancel"),1,25,0);
+    text(T("Lendo os jogos do cart\243o...","Reading the games on the card..."),1,13,1); legenda(T("B cancela","B cancel"),1,2);
     return scan();
 }
 static void busca(void){
     u16 k,pos=0,i,dirty=0,r;
-    held=PAD; qh=qt; backdrop(0xFFFF,0); os_plane(0xC000);
+    held=PAD; qh=qt; backdrop(0); os_plane(0xC000);
     os_hold(1); os_fill(0,0,0,40,28);
-    text(T("Busca","Find"),1,3,0); os_hold(0);
+    text(T("Busca","Find"),1,1,2); GB[0]=0; os_hold(0);
     r=indexed();
     if(r==1){ text(T("Erro ao ler o cart\243o. Aperte B       ","Could not read the card. Press B     "),1,13,1); while(key()!=B_B); }
     if(r||!ng) goto fim;
@@ -234,7 +275,7 @@ static void busca(void){
     qn=0; q[0]=0; hitok=0; nres=0;
     os_hold(1);
     for(i=0;i<36;i++) draw_key(i,!i);
-    draw_query(); text(T("A digita B apaga C espa\253o START lista","A type  B delete  C space  START list"),1,25,0);
+    text(T("Nome:","Name:"),1,4,1); draw_query(); legenda(T("A digita|B apaga|C espa\253o|START lista","A type|B delete|C space|START list"),1,1);
     draw_results();
     for(;;){
         if(dirty&&!poll()&&find_games()) dirty=!draw_results();

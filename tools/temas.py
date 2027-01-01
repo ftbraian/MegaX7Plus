@@ -113,7 +113,8 @@ def kombat():      # selecao de lutadores: pedra talhada, molduras e um medalhao
         d.polygon(P((-33, -31), (-24, -29), (17, 12), (12, 17), (-29, -24)), 1); d.line(P((-30, -28), (13, 15)), 5)          # lamina e fio
         d.polygon(P((6, 20), (20, 6), (23, 9), (9, 23)), 1); d.polygon(P((15, 19), (19, 15), (30, 26), (26, 30)), 1); d.ellipse((P((30, 0))[0][0] - 4, cy + 26, P((30, 0))[0][0] + 4, cy + 34), 1)
     e = pontos(i); recorte(p, (194, 53, 302, 161), lambda x, y: e[y][x] and q(x, y) < 47, lambda x, y: e[y][x])
-    for y in (*range(21), *range(192, 224)): p[y] = [1 if v == 2 else 2 for v in (pedra(x, y) for x in range(320))]       # escura sob os textos
+    for y in range(21): p[y] = [1 if v == 2 else 2 for v in (pedra(x, y) for x in range(320))]       # escura sob os textos
+    for y in range(192, 224): p[y] = [1] * 320
     p[191] = [6] * 320; placa(p); return cor, p, 9, 10, 'ccc', '6ee', ('222', '008', '888')
 def bloco(l): return b''.join(bytes(a << 4 | b for a, b in zip(x[::2], x[1::2])) for x in l)
 def monta(cor, p, barra, ico, c0, c1, jan):
@@ -133,4 +134,6 @@ if __name__ == '__main__':
     # mesma ordem dos nomes em src/troca.h
     t = [monta(*f()) for f in (megax7, hedgehog, kombat)]; l = bytes(32 * len(ACENTOS)); o = struct.pack('>HH', len(t), len(ACENTOS)); i = len(o) + 4 * len(t) + len(l)
     for x in t: o += struct.pack('>I', i); i += len(x)
+    p = [[PRETO] * 320 for _ in range(224)]; placa(p)      # a placa sozinha, para o tema feito no site com a imagem da pessoa (docs/site/tema.js)
+    import json; json.dump({'cores': [c for c in PLACA], 'pontos': [''.join('%x' % v for v in l[88:232]) for l in p[:24]]}, open(R + '/docs/site/placa.json', 'w'), separators=(',', ':'))
     open(R + '/src/temas.bin', 'wb').write(o + l + b''.join(t)); print('src/temas.bin', i, 'bytes')

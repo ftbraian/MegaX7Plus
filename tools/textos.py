@@ -2,9 +2,10 @@
 o guarda em 0x3FC00 e troca todos os ponteiros. Acentos (ACENTOS, em ordem, viram 0xA0, 0xA1...) so existem depois
 que a lista aparece: mensagens de partida, erros do sistema e o menu dentro do jogo ficam sem acento.
 O menu em ingles usa o texto original, menos os de INGLES e os que a traducao apagou."""
-ACENTOS = 'áàâãéêíóôõúçÁÂÃÉÊÍÓÔÕÚÇ'
+ACENTOS = 'áàâãéêíóôõúçÁÂÃÉÊÍÓÔÕÚÇ…'
 def cod(s): return bytes(0xA0 + ACENTOS.index(c) if c in ACENTOS else ord(c) for c in s)
 def letra(c, o):    # a fonte do menu (original, a partir do espaco) com o acento desenhado por cima
+    if c == '…': return bytes(20) + bytes.fromhex('0ff0ff0f' * 1) + bytes(8)
     b, m = {**{x: ('a', y) for x, y in zip('áàâã', '/\\^~')}, 'é': ('e', '/'), 'ê': ('e', '^'), 'í': ('i', '/'), 'ó': ('o', '/'), 'ô': ('o', '^'), 'õ': ('o', '~'), 'ú': ('u', '/'), 'ç': ('c', ',')}[c.lower()]
     G = lambda ch: [list(o[(a := 0x20690 + (ord(ch) - 32) * 32) + y * 4:a + y * 4 + 4].hex()) for y in range(8)]
     g = G(b.upper() if c.isupper() else b); L = lambda s: ['f' if k == '#' else '0' for k in s]
@@ -18,7 +19,6 @@ TEXTOS = {
  0x33665: ('System Info', 'Sistema'), 0x33671: ('About', 'Sobre'),
  0x33787: ('Game Region:', 'Região:'), 0x33794: ('Megakey State:', 'Megakey:'), 0x337a3: ('In-game Menu:', 'Menu no jogo:'), 0x337b9: ('Reset To Game:', 'Reset p/ jogo:'),
  0x337c8: ('MULTI', 'TODAS'), 0x337ce: ('OFF', 'NÃO'), 0x337d2: ('ON', 'SIM'),
- 0x33452: ('Par code', 'Código PAR'), 0x3345b: ('GG code', 'Código GG'), 0x33463: ('Cheats Menu', 'Trapaças'),
  0x33476: ('System Information', 'Informações do sistema'), 0x33489: ('Firm. Version: ', 'Versão firm.:'), 0x33499: ('OS Version: ', 'Versão do OS:'),
  0x334a6: ('MegaKey Mode: ', 'Modo MegaKey:'), 0x334be: ('System Type: ', 'Console:'), 0x334d5: ('Build Marker : ', 'Montagem:'), 0x334e5: ('KY Identifer : ', 'Código KY:'),
  # as instrucoes de uso da tela Sobre agora estao em src/sobre.h

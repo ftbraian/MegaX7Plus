@@ -1,5 +1,5 @@
     .section .text.start,"ax"
-    .globl draw_stub, idle_stub, held_stub, launch_stub, about_stub, theme_stub, root_stub, vint_stub, opt_stub, back_stub, opcoes_stub, ficha_stub
+    .globl draw_stub, idle_stub, held_stub, launch_stub, menu_stub, root_stub, vint_stub, opt_stub, back_stub, ficha_stub, enter_stub
 /* 0x34000: chamado no fim do desenho da lista (a4 = linha escolhida) */
 draw_stub:
     move.l %a4,-(%sp)
@@ -25,19 +25,14 @@ held_stub:
 launch_stub:
     jsr launch_c
     jmp 0x2a5d6
-    .org 0x50
-/* 0x34050: menu principal > Sobre */
-about_stub:
-    jmp about_c
     .org 0x60
-/* 0x34060: menu principal, itens 3 (sistema, original), 4 (jogos recentes) e 5 (tema) */
-theme_stub:
-    cmp.w #4,%d3
-    bhi.s 1f
-    beq.s 3f
-    jmp 0x2b07e
-1:  jmp tema_menu
-3:  jmp recentes_menu
+/* 0x34060: menu principal */
+menu_stub:
+    jmp menu_c
+    .org 0x7A
+/* 0x3407A: A em uma pasta */
+enter_stub:
+    jmp enter_c
     .org 0x80
 /* 0x34080: abertura da pasta inicial */
 root_stub:
@@ -45,7 +40,7 @@ root_stub:
     .org 0x88
 /* 0x34088: B na lista, volta para a pasta de cima */
 back_stub:
-    jmp back_c
+    jmp enter_c
     .org 0x90
 /* 0x34090: fim da rotina de video, a cada quadro */
 vint_stub:
@@ -60,46 +55,21 @@ opt_stub:
     moveq #0,%d2
     rts
     .org 0xB0
-/* 0x340B0: janela do arquivo (a2 = linha escolhida), textos das opcoes */
-opcoes_stub:
-    move.l %a2,-(%sp)
-    jsr opcoes_c
-    addq.l #4,%sp
-    move.l %d0,-10(%fp)
-    move.w opn,%d0
-    move.b %d0,-2(%fp)
-    clr.b %d3
-    rts
-    .org 0xD0
-/* 0x340D0: terceira opcao da janela (d0 = 4): ficha do jogo; nos outros arquivos, ver em hexa. Quarta (d0 = 6): trapacas */
+/* 0x340B0: A em um arquivo (a2 = linha escolhida), antes da janela. Jogo: abre a ficha e segue para o endereco devolvido */
 ficha_stub:
-    move.l 4(%sp),-(%sp)
-    cmp.w #6,%d0
-    beq.s 3f
+    move.l %a2,-(%sp)
     jsr ficha_c
-2:
     addq.l #4,%sp
     tst.l %d0
     beq.s 1f
-    addq.l #8,%sp                  /* o endereco de volta e a linha */
-    move.l %d0,%a0
-    jmp (%a0)
-1:  jmp 0x2b824
-3:  jsr trapaca_c
-    bra.s 2b
+    move.l %d0,(%sp)
+    rts
+1:  clr.b %d3                      /* outro arquivo: a janela original */
+    move.l #0x339E4,-10(%fp)
+    rts
 /* o gcc troca copias por esta funcao: memcpy(destino, origem, n) */
     .globl memcpy
     .text
-tema_menu:
-    jsr theme_c
-    tst.w %d0
-    beq.s 2f
-    move.l #0x2bc90,(%sp)          /* fecha o menu */
-2:  rts
-recentes_menu:
-    jsr recentes_c
-    move.l #0x2bc90,(%sp)          /* fecha o menu */
-    rts
 memcpy:
     move.l 4(%sp),%a0
     move.l 8(%sp),%a1

@@ -1,12 +1,13 @@
 import { EN, T, BASE, FOTOS } from './idioma.js';
 import { copiar } from './copiar.js';
-import { sha, jogo, Acervo, acervoFichas, montarFicha, acervoTrapacas, gravarTrapacas, lerTrapacas, lerCapas, gravarCapas, desenhar, identificar, montar, favoritosVazios, lerPreferencias, mudarPreferencias, MAX_CAPAS } from './nucleo.js';
+import { sha, jogo, Acervo, acervoFichas, montarFicha, acervoTrapacas, gravarTrapacas, lerTrapacas, lerCapas, gravarCapas, desenhar, identificar, montar, favoritosVazios, lerPreferencias, mudarPreferencias, MAX_CAPAS, MAX_CODIGOS, lerCodigos, mostrarCodigos, lerSuas, codigosMestre } from './nucleo.js';
+import { criarTema, desenharTema, temaServe } from './tema.js';
 const $ = id => document.getElementById(id), num = n => n.toLocaleString(EN ? 'en' : 'pt-BR'), GRAVA = 'showDirectoryPicker' in window, BAK = 'MEGAOS-original.bak';
 const plural = (n, um, varios) => `${num(n)} ${n === 1 ? um : varios}`, nJogos = n => plural(n, T('jogo', 'game'), T('jogos', 'games')), nCapas = n => plural(n, T('capa', 'cover'), T('capas', 'covers'));
 const dados = n => fetch(`${BASE}site/${n}.json`).catch(() => ({})).then(r => { if (!r.ok) throw new Error(T('Não consegui carregar os dados do site. Recarregue a página.', 'Could not load the site data. Reload the page.')); return r.json(); });
 let infoP, acervoP, info, acervo, dadosFichas, dadosTrapacas;
 let cartao = null;        // { arquivos: Map nome minusculo -> {nome, ler()}, pasta?, jogos }
-let original = null, estado = null, prefs = null, capas = new Map(), fichas = new Map(), trapacas = new Set(), mudancas = 0, ocupado = false, parou = false, tela = 'entrada';
+let original = null, estado = null, prefs = null, capas = new Map(), fichas = new Map(), trapacas = new Set(), suas = new Map(), mudancas = 0, ocupado = false, parou = false, tela = 'entrada';
 const porBaixar = new Set();      // os que a pessoa ainda nao baixou
 const baixar = new Map();  // arquivos prontos quando o navegador nao grava no cartao
 const nova = () => info.versoes[0], nosso = () => estado?.tipo === 'nosso', emDia = () => estado?.v === nova(), data = d => EN ? new Date(d).toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' }) : d.split('-').reverse().join('/');
@@ -17,7 +18,7 @@ const explicar = e => e.name === 'NotAllowedError' || e.name === 'SecurityError'
   : e.name === 'NoModificationAllowedError' || e.name === 'InvalidStateError' ? T('O cartão não aceita gravação agora. Veja a trava do adaptador e feche outros programas que usem o cartão.', 'The card cannot be written to right now. Check the lock switch on the adapter and close other programs that are using the card.')
   : e.name === 'QuotaExceededError' ? T('Falta espaço no cartão.', 'There is not enough space on the card.') : e.message || String(e);
 function ocupar(v) {
-  ocupado = v; document.querySelectorAll('.botao:not(a), #abas button, #temas button, #sons, #idioma, #outras button').forEach(b => { if (b.id !== 'parar' && !b.closest('dialog, .guia, .palco, #incompativel')) b.disabled = v; });
+  ocupado = v; document.querySelectorAll('.botao:not(a), #abas button, #temas button, #sons, #idioma, #estilo, #outras button').forEach(b => { if (b.id !== 'parar' && !b.closest('dialog, .guia, .palco, #incompativel')) b.disabled = v; });
   if (!v) { abas(); botaoInstalar(); } passo();
 }
 addEventListener('beforeunload', e => { if (ocupado || mudancas) e.preventDefault(); });
@@ -69,13 +70,14 @@ const carregarInfo = () => infoP ??= dados('versoes').catch(e => { infoP = null;
 carregarInfo().then(i => { const [v, ...velhas] = i.versoes.map(novidades), d = el('details'), c = el('div', '', 'velhas'); c.append(...velhas); d.append(el('summary', T(`Versões anteriores (${velhas.length})`, `Previous versions (${velhas.length})`)), c); $('versoes-lista').replaceChildren(v, d); }).catch(() => { $('versoes').hidden = true; });
 
 // ---- ler o cartao
+const TESTES = ['Teste de controle.bin', 'Controller test.bin'], TESTE = T(...TESTES);      // o nosso teste de controle fica na raiz e nao conta como jogo
 const deFile = f => ({ nome: f.name, ler: async () => new Uint8Array(await f.arrayBuffer()) });
 async function lerPorPasta(raiz) {
-  const c = { arquivos: new Map(), jogos: [], pasta: null };
+  const c = { arquivos: new Map(), jogos: [], pasta: null, raiz, soltos: new Set() };
   async function anda(dir, nivel) {
     for await (const h of dir.values()) {
       if (h.name.startsWith('.')) continue;
-      if (h.kind === 'file') { const j = jogo(h.name); if (j) c.jogos.push(j); }
+      if (h.kind === 'file') { if (nivel === 0) { c.soltos.add(h.name); if (TESTES.includes(h.name)) continue; } const j = jogo(h.name); if (j) c.jogos.push(j); }
       else if (nivel === 0 && h.name.toUpperCase() === 'MEGA') {
         c.pasta = h; for await (const f of h.values()) if (f.kind === 'file') c.arquivos.set(f.name.toLowerCase(), { nome: f.name, ler: async () => deFile(await f.getFile()).ler() });
       } else if (h.name !== 'System Volume Information') await anda(h, nivel + 1);
@@ -85,11 +87,12 @@ async function lerPorPasta(raiz) {
   await anda(raiz, 0); return c;
 }
 function lerPorLista(fs) {
-  const c = { arquivos: new Map(), jogos: [], pasta: null };
+  const c = { arquivos: new Map(), jogos: [], pasta: null, soltos: new Set() };
   for (const f of fs) {
     const p = f.webkitRelativePath.split('/').slice(1);
     if (p.some(x => x.startsWith('.'))) continue;
     if (p[0].toUpperCase() === 'MEGA' && p.length > 1) { if (p.length === 2) c.arquivos.set(f.name.toLowerCase(), deFile(f)); continue; }
+    if (p.length === 1) { c.soltos.add(f.name); if (TESTES.includes(f.name)) continue; }
     const j = jogo(f.name); if (j) c.jogos.push(j);
   }
   return c;
@@ -105,9 +108,12 @@ async function abrir(ler) {
     const vistos = new Map(); for (const j of c.jogos) if (!vistos.has(j.chave)) vistos.set(j.chave, j);
     c.total = c.jogos.length; c.jogos = [...vistos.values()].sort((a, b) => a.nome.localeCompare(b.nome));
     for (const j of c.jogos) { const a = acervo.achar(j); j.achada = a?.capa; j.como = a?.como; j.ficha = dadosFichas.achar(j)?.capa; j.trapacas = dadosTrapacas.achar(j); }
-    capas = new Map(); fichas = new Map(); trapacas = c.arquivos.has('trapacas.dat') ? lerTrapacas(await c.arquivos.get('trapacas.dat').ler()) : new Set();
+    capas = new Map(); fichas = new Map(); trapacas = new Set(); suas = new Map(); c.meuTema = null;
+    if (c.arquivos.has('trapacas.dat')) { const b = await c.arquivos.get('trapacas.dat').ler(); trapacas = lerTrapacas(b); suas = lerSuas(b); }
+    if (c.arquivos.has('tema.dat')) { const b = await c.arquivos.get('tema.dat').ler(); if (temaServe(b)) c.meuTema = b; }
     if (c.arquivos.has('covers.dat')) try { capas = lerCapas(await c.arquivos.get('covers.dat').ler()); } catch (e) { problema = e.message + T(' Ele será substituído quando você gravar capas.', ' It will be replaced when you save covers.'); }
     if (c.arquivos.has('fichas.dat')) try { fichas = lerCapas(await c.arquivos.get('fichas.dat').ler(), 'FICHAS.DAT'); } catch (e) { problema = T(`${problema} ${e.message} Ele será refeito quando você buscar as fichas.`, `${problema} ${e.message} It will be rebuilt when you get the game info.`).trim(); }
+    const feitas = [...capas.values()]; $('estilo').value = feitas.filter(emCaixa).length * 2 > feitas.length ? 'caixa' : 'frente';
     cartao = c; $('qual').textContent = (c.nome ? T(`Cartão ${c.nome}, `, `Card ${c.nome}, `) : '') + nJogos(c.total); await conferirMenu(); await lerPrefs(); $('filtro').value = ''; $('quais').value = 'todos'; limite = 60; destino = 'menu';
   } catch (e) { acervoP = cartao = estado = null; avisar('aviso-cartao', explicar(e), true); }
   modo(); ocupar(false); ir(destino); avisar('erro', problema, true); if (!$('aviso-cartao').hidden) $('aviso-cartao').scrollIntoView({ block: 'nearest' });
@@ -124,12 +130,12 @@ $('abrir').onclick = $('outro').onclick = $('trocar-cartao').onclick = async () 
 $('pasta').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) abrir(async () => Object.assign(lerPorLista(fs), { nome: fs[0].webkitRelativePath.split('/')[0] })); };
 
 // ---- gravar
-async function gravar(nome, bytes) {
-  const h = await cartao.pasta.getFileHandle(cartao.arquivos.get(nome.toLowerCase())?.nome ?? nome, { create: true });
+async function gravar(nome, bytes, dir = cartao.pasta) {
+  const h = await dir.getFileHandle(cartao.arquivos.get(nome.toLowerCase())?.nome ?? nome, { create: true });
   const w = await h.createWritable(); try { await w.write(bytes); await w.close(); } catch (e) { await w.abort().catch(() => {}); throw e; }
   const lido = new Uint8Array(await (await h.getFile()).arrayBuffer());
   if (await sha(lido) !== await sha(bytes)) throw new Error(T(`O arquivo ${nome} não ficou igual depois de gravado. Não ligue o console com este cartão: tente de novo ou use a sua cópia.`, `The file ${nome} did not match after it was written. Do not turn on the console with this card: try again or use your copy.`));
-  cartao.arquivos.set(nome.toLowerCase(), { nome: h.name, ler: async () => new Uint8Array(await (await h.getFile()).arrayBuffer()) });
+  if (dir === cartao.pasta) cartao.arquivos.set(nome.toLowerCase(), { nome: h.name, ler: async () => new Uint8Array(await (await h.getFile()).arrayBuffer()) });
 }
 async function entregar(nome, bytes) { if (cartao.pasta) await gravar(nome, bytes); else baixar.set(nome, bytes); }
 
@@ -138,7 +144,7 @@ async function conferirMenu() {
   const b = await cartao.arquivos.get('megaos.bin').ler(); estado = await identificar(b, info); original = estado.tipo === 'original' ? b : null;
   if (!original && cartao.arquivos.has(BAK.toLowerCase())) { const k = await cartao.arquivos.get(BAK.toLowerCase()).ler(); if ((await identificar(k, info)).tipo === 'original') original = k; }
 }
-const GANHOS = [T('Capa de cada jogo ao lado da lista', 'A cover for each game, next to the list'), T('Ficha com foto, ano, gênero e produtora', 'Game info with screenshot, year, genre and developer'), T('Trapaças feitas para a versão exata do jogo', 'Cheats made for the exact version of the game'), T('Busca em todo o cartão', 'Search the whole card'), T('Favoritos e jogos recentes', 'Favorites and recent games'), T('Três temas, com sons que dá para desligar', 'Three themes, with sounds you can turn off'), T('Menu em português ou inglês', 'Menu in English or Portuguese')];
+const GANHOS = [T('Ficha de cada jogo, com foto, dados e as opções de jogar, favoritar e usar trapaças', 'A page for each game, with screenshot, details and options to play, favorite and use cheats'), T('Menu principal com favoritos, recentes, busca e tema', 'Main menu with favorites, recent games, search and theme'), T('Capa de cada jogo ao lado da lista', 'A cover for each game, next to the list'), T('Trapaças feitas para a versão exata do jogo', 'Cheats made for the exact version of the game'), T('Busca em todo o cartão', 'Search the whole card'), T('Três temas, ou um feito com a sua imagem', 'Three themes, or one made from your own picture'), T('Menu em português ou inglês', 'Menu in English or Portuguese')];
 function ganhos() { const d = el('div', '', 'versao'), u = el('ul'); u.append(...GANHOS.map(t => el('li', t))); d.append(el('h3', T('O que você ganha', 'What you get')), u); return d; }
 $('copiar-codigo').onclick = async () => { $('copiado').textContent = await copiar(estado.sha, $('codigo')) ? T('Código copiado.', 'Code copied.') : T('Não deu para copiar sozinho. O código está selecionado: copie com Ctrl+C.', 'It could not be copied automatically. The code is selected: copy it with Ctrl+C.'); };
 function verMenu() {
@@ -151,7 +157,7 @@ function verMenu() {
   $('novidades').replaceChildren(...(t === 'outro' ? [] : [t === 'original' ? ganhos() : novidades(n)]));
   $('incompativel').hidden = t !== 'outro'; $('codigo').textContent = estado.sha; $('copiado').textContent = ''; $('contar-codigo').href = `${EN ? 'help/' : 'ajuda/'}#relatar-cartucho=${estado.sha}`;
   $('escolher-original').hidden = !falta || dia; $('instalar').hidden = !original || dia || t === 'outro'; $('instalar').textContent = t === 'original' ? T('Instalar o menu', 'Install the menu') : T(`Atualizar para a ${n.versao}`, `Update to ${n.versao}`);
-  $('linha-copia').hidden = t !== 'original'; $('mais-menu').hidden = t !== 'nosso';
+  $('linha-copia').hidden = t !== 'original'; $('mais-menu').hidden = t !== 'nosso'; verTeste();
   const linha = (texto, rotulo, f) => { const li = el('li'), b = el('button', rotulo, 'botao leve'); b.onclick = f; li.append(el('span', texto), b); return li; };
   $('outras').replaceChildren(...(falta ? [linha(T('Para trocar de versão, preciso do MEGAOS.bin original, da cópia que você fez do cartão.', 'To change versions, the original MEGAOS.bin is needed, from the copy you made of the card.'), T('Escolher o arquivo', 'Choose the file'), () => $('original').click())]
     : [...info.versoes.filter(v => v !== n && v !== estado.v).map(v => linha(T(`Versão ${v.versao}, de ${data(v.data)}`, `Version ${v.versao}, ${data(v.data)}`), T('Instalar esta', 'Install this one'), () => trocarMenu(v))), linha(T('Menu original do fabricante', 'The manufacturer’s original menu'), T('Voltar ao original', 'Restore the original'), () => trocarMenu(null))]));
@@ -180,18 +186,59 @@ async function trocarMenu(v) {       // null = voltar ao original
 }
 $('instalar').onclick = () => trocarMenu(nova());
 
+// ---- teste de controle: um programa nosso, na raiz do cartao, que abre como um jogo. Leva junto a capa e a ficha, tambem nossas
+const CHAVE_TESTE = jogo(TESTE).chave;
+async function enfeitarTeste() {        // false se nao gravou. Um arquivo que existe e nao foi lido fica como esta
+  const ok = (n, m) => (m.size || !cartao.arquivos.has(n)) && (m.has(CHAVE_TESTE) || m.size < MAX_CAPAS);
+  const pega = async (n, p) => { const r = await fetch(`${BASE}site/controle/${EN ? 'en' : 'pt'}-${n}.png`).catch(() => ({})); return r.ok ? (await converter({ arquivo: await r.blob(), ...p })).capa : null; };
+  if (ok('covers.dat', capas)) { const c = await pega('capa', { caixa: estilo(), nome: TESTE.replace(/\.bin$/, ''), propria: true }); if (c) { capas.set(CHAVE_TESTE, c); if (!await gravarTudo()) return false; } }
+  if (estado.v.fichas && ok('fichas.dat', fichas)) { const f = await pega('foto', { foto: true }); fichas.set(CHAVE_TESTE, montarFicha(f, ['2027', T('Utilitário', 'Utility'), T('até 2', 'up to 2'), 'MEGA X7 Plus', 'ftbraian'])); if (!await gravarFichas()) return false; }
+  return true;
+}
+function verTeste() {
+  const tem = cartao.soltos.has(TESTE), dir = cartao.raiz; $('teste').hidden = !nosso();
+  $('teste-estado').textContent = tem ? T(`Já está no cartão: abra “${TESTE}” na primeira lista do menu. Para tirar, apague esse arquivo.`, `It is on the card: open “${TESTE}” in the first list of the menu. To remove it, delete that file.`) : dir ? '' : T(`Depois de baixar, copie o arquivo para a raiz do cartão, fora da pasta MEGA.`, `After downloading, copy the file to the root of the card, outside the MEGA folder.`);
+  $('teste-por').textContent = tem ? T('Gravar de novo', 'Write it again') : dir ? T('Pôr no cartão', 'Add to the card') : T('Baixar o teste', 'Download the test');
+}
+$('teste-por').onclick = async () => {
+  ocupar(true); avisar('erro'); $('feito').hidden = true;
+  try {
+    const r = await fetch(`${BASE}site/controle/${EN ? 'en' : 'pt'}.bin`).catch(() => ({})); if (!r.ok) throw new Error(T('Não consegui carregar os dados do site. Recarregue a página.', 'Could not load the site data. Reload the page.')); const b = new Uint8Array(await r.arrayBuffer());
+    if (!await enfeitarTeste()) { ocupar(false); return verTeste(); }
+    if (cartao.raiz) { await gravar(TESTE, b, cartao.raiz); cartao.soltos.add(TESTE); feito(T('Teste de controle gravado no cartão.', 'Controller test saved to the card.')); }
+    else { const a = el('a'); a.href = URL.createObjectURL(new Blob([b])); a.download = TESTE; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); }
+  } catch (e) { avisar('erro', explicar(e), true); }
+  ocupar(false); verTeste();
+};
+
 // ---- temas e sons, guardados junto com os favoritos
 const FOTO = { 'MEGA X7 PLUS': 'megax7', Hedgehog: 'hedgehog', Kombat: 'kombat' }, temas = () => (estado.v ?? nova()).temas;
 async function favoritos() { return baixar.get('FAVORITO.DAT') ?? await cartao.arquivos.get('favorito.dat')?.ler() ?? favoritosVazios(); }
 async function lerPrefs() { try { prefs = lerPreferencias(await favoritos()); } catch { prefs = null; } }
 function verTemas() {
   $('sons').checked = !!prefs?.sons; $('sons').disabled = $('idioma').disabled = !prefs; $('linha-idioma').hidden = !(estado.v ?? nova()).idioma; $('idioma').value = String(prefs?.idioma ?? 0); if (!prefs) avisar('erro', T('A lista de favoritos do cartão está danificada, e o tema fica guardado nela. Não mexi no arquivo.', 'The favorites list on the card is damaged. The theme is stored in it, so the file was not changed.'), true);
-  $('temas').replaceChildren(...temas().map((n, i) => {
-    const b = el('button'), im = el('img'); im.src = `${FOTOS}${FOTO[n] ?? 'megax7'}.png`; im.alt = ''; im.width = 640; im.height = 448; b.append(im, el('span', n)); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(prefs?.tema === i)); b.disabled = !prefs; b.tabIndex = (prefs?.tema ?? 0) === i ? 0 : -1;
+  const pode = !!(estado.v ?? nova()).meuTema, ns = [...temas(), ...(pode && cartao.meuTema ? [MEU] : [])]; $('meu-tema').hidden = !pode; $('tema-escolher').textContent = cartao.meuTema ? T('Trocar a minha imagem', 'Change my picture') : T('Escolher uma imagem', 'Choose a picture'); $('tema-escolher').disabled = !prefs;
+  $('temas').replaceChildren(...ns.map((n, i) => {
+    const b = el('button'), im = el(n === MEU ? 'canvas' : 'img'); if (n === MEU) desenharTema(cartao.meuTema, im); else { im.src = `${FOTOS}${FOTO[n] ?? 'megax7'}.png`; im.alt = ''; im.width = 640; im.height = 448; } b.append(im, el('span', n)); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(!!prefs && usado(ns) === i)); b.disabled = !prefs; b.tabIndex = usado(ns) === i ? 0 : -1;
     b.onkeydown = e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], bs = [...$('temas').children]; if (d) { e.preventDefault(); bs[(i + d + bs.length) % bs.length].focus(); } };      // as setas andam; Enter ou espaco escolhe
     b.onclick = () => mudarPrefs({ ...prefs, tema: i }, T(`Tema ${n}`, `${n} theme`)); return b;
   }));
 }
+const MEU = T('Minha imagem', 'My picture'), usado = ns => (prefs?.tema ?? 0) < ns.length ? prefs?.tema ?? 0 : 0;      // tema que nao existe mais: o menu usa o primeiro
+let temaNovo = null, pedidoTema = 0;
+$('tema-escolher').onclick = () => $('tema-arquivo').click();
+$('tema-arquivo').onchange = async e => {
+  const f = e.target.files[0], n = ++pedidoTema; e.target.value = ''; if (!f) return; avisar('erro'); $('feito').hidden = true;
+  try { const b = await criarTema(f); if (n !== pedidoTema) return; temaNovo = b; desenharTema(b, $('tema-previa')); $('ver-tema').showModal(); }
+  catch { if (n === pedidoTema) avisar('erro', T('Não consegui usar essa imagem. Tente outra, em PNG, JPG ou WebP.', 'This image could not be used. Try another one, in PNG, JPG or WebP.'), true); }
+};
+$('tema-cancelar').onclick = () => $('ver-tema').close();
+$('tema-outra').onclick = () => { $('ver-tema').close(); $('tema-arquivo').click(); };
+$('tema-usar').onclick = async () => {
+  const b = temaNovo; $('ver-tema').close(); ocupar(true); avisar('erro'); let ok = false;
+  try { await entregar('TEMA.DAT', b); cartao.meuTema = b; ok = true; } catch (e) { avisar('erro', explicar(e), true); }
+  ocupar(false); if (ok) await mudarPrefs({ ...prefs, tema: temas().length }, T('Tema com a sua imagem', 'Theme with your picture')); else verTemas();
+};
 async function mudarPrefs(p, nome) {
   if (ocupado) return; const foco = document.activeElement, noTema = $('temas').contains(foco); ocupar(true); avisar('erro'); $('feito').hidden = true; let e1 = '';
   try { await entregar('FAVORITO.DAT', mudarPreferencias(await favoritos(), p)); prefs = lerPreferencias(await favoritos()); feito(`${nome}: ${cartao.pasta ? T('gravado no cartão', 'saved to the card') : T('pronto para baixar no fim', 'ready to download at the end')}.`); }
@@ -216,7 +263,7 @@ function destacarConcluir() { $('concluir').className = porBaixar.size ? 'botao 
 $('concluir').onclick = () => {
   if (porBaixar.size && !confirm(T('Ainda há arquivos que você não baixou. Voltar ao início e perder esses arquivos?', 'There are files you have not downloaded yet. Go back to the start and lose them?'))) return;
   if (mudancas && !confirm(T('Há capas trocadas que ainda não foram gravadas. Voltar ao início e perder essas trocas?', 'Some changed covers have not been saved yet. Go back to the start and lose those changes?'))) return;
-  cartao = original = estado = prefs = null; mudancas = 0; aContar = false; capas = new Map(); fichas = new Map(); trapacas = new Set(); baixar.clear(); porBaixar.clear(); $('baixar-lista').querySelectorAll('a').forEach(a => URL.revokeObjectURL(a.href)); $('baixar-lista').replaceChildren();
+  cartao = original = estado = prefs = null; mudancas = 0; aContar = false; capas = new Map(); fichas = new Map(); trapacas = new Set(); suas = new Map(); baixar.clear(); porBaixar.clear(); $('baixar-lista').querySelectorAll('a').forEach(a => URL.revokeObjectURL(a.href)); $('baixar-lista').replaceChildren();
   $('feito').hidden = true; avisar('erro'); avisar('aviso-cartao'); ir('entrada'); $('abrir').focus({ preventScroll: true }); mostraConta();
 };
 
@@ -231,7 +278,11 @@ function converter(pedido) {
   const id = ++proximo, w = pool[id % TRAB]; w.pend.add(id);
   return new Promise(r => { espera.set(id, r); w.postMessage({ id, ...pedido }); });
 }
-const faltam = () => !cartao ? [] : cartao.jogos.filter(j => j.achada && !j.tirada && !capas.has(j.chave));
+const faltam = () => !cartao ? [] : cartao.jogos.filter(j => j.achada && !j.tirada && (!capas.has(j.chave) || j.refazer));
+// estilo das capas: so a frente, ou a caixa do jogo em 3D. Os bytes 60 e 61 da capa dizem o que ela e
+const emCaixa = c => c[60] === 1, estilo = () => $('estilo').value === 'caixa';
+const lombada = n => (n ?? '').replace(/\s*[([].*$/, '').replace(/^\s*\d+\s*[-.]\s*/, '').trim();      // o nome do jogo, sem regiao nem versao
+const outroEstilo = () => [...capas].filter(([k, c]) => emCaixa(c) !== estilo() && (estilo() || !c[61] && cartao.jogos.some(j => j.chave === k && j.achada)));
 // fichas: so para um menu que saiba mostra-las
 const semFicha = () => !cartao || !estado?.v?.fichas ? [] : cartao.jogos.filter(j => j.ficha && !fichas.has(j.chave));
 const semTrapacas = () => !cartao || !estado?.v?.trapacas ? [] : cartao.jogos.filter(j => j.trapacas && !trapacas.has(j.chave));
@@ -245,18 +296,30 @@ function verCapas() {
       (g.length ? T('A ficha traz foto, ano, gênero, jogadores e produtora. ', 'Game info has a screenshot, year, genre, players and developer. ') : '') + (t.length ? T('As trapaças são só as feitas para a versão exata de cada jogo. ', 'Cheats are only the ones made for the exact version of each game. ') : '')
       + T(`Achei ${falta} em um acervo público`, `Found ${falta} in a public collection`) + (mb ? T(`, cerca de ${tam} MB`, `, about ${tam} MB`) : '') + '. ' + (cartao.pasta ? T('Elas vão direto para o cartão.', 'They go straight to the card.') : T('Você baixa o arquivo pronto no fim.', 'You download the finished file at the end.'))
       + (fora ? ' ' + plural(fora, T('jogo não foi encontrado', 'game was not found'), T('jogos não foram encontrados', 'games were not found')) + T('; dá para escolher a capa à mão, na lista.', '; you can choose the cover yourself, in the list.') : '')]
-    : fora ? [plural(total - sem, T('jogo com capa', 'game with a cover'), T('jogos com capa', 'games with covers')), plural(fora, T('jogo não está no acervo com o nome que tem no cartão', 'game is not'), T('jogos não estão no acervo com o nome que têm no cartão', 'games are not')) + T('. Se quiser, escolha a capa à mão, na lista.', ' in the collection under the name used on the card. If you like, choose the cover yourself, in the list.')]
+    : fora > 0 ? [plural(total - sem, T('jogo com capa', 'game with a cover'), T('jogos com capa', 'games with covers')), plural(fora, T('jogo não está no acervo com o nome que tem no cartão', 'game is not'), T('jogos não estão no acervo com o nome que têm no cartão', 'games are not')) + T('. Se quiser, escolha a capa à mão, na lista.', ' in the collection under the name used on the card. If you like, choose the cover yourself, in the list.')]
     : [T('Todos os jogos têm capa', 'All games have covers'), T('Se quiser, troque alguma na lista.', 'If you like, change any of them in the list.')];
   $('capas-titulo').textContent = titulo; $('capas-texto').textContent = texto;
   $('buscar').hidden = !falta; $('buscar').textContent = T(`Buscar ${falta}`, `Get ${falta}`);
+  const outras = total ? outroEstilo().length : 0; $('linha-estilo').hidden = !total; $('aplicar').hidden = !outras; $('aplicar').textContent = estilo() ? T(`Passar ${nCapas(outras)} para caixa 3D`, `Change ${nCapas(outras)} to 3D boxes`) : T(`Baixar ${nCapas(outras)} só com a frente`, `Download ${nCapas(outras)} with the front only`);
   $('lista').hidden = !total; passo(); grade();
 }
-$('buscar').onclick = async () => {
+$('estilo').onchange = verCapas;
+$('aplicar').onclick = async () => {
+  const l = outroEstilo(); if (!estilo()) { const ks = new Set(l.map(([k]) => k)); cartao.jogos.forEach(j => { j.refazer = ks.has(j.chave); }); await buscar(); cartao?.jogos.forEach(j => { j.refazer = false; }); return verCapas(); }
+  ocupar(true); avisar('erro'); $('feito').hidden = true; $('andamento').hidden = false; let n = 0, falhas = 0; const fila = [...l], novas = new Map();      // a imagem ja esta no cartao: nada e baixado
+  await Promise.all(Array.from({ length: TRAB * 2 }, async () => {
+    while (fila.length) { const [k, c] = fila.shift(), t = el('canvas'); desenhar(c, t); const r = await converter({ arquivo: await createImageBitmap(t), caixa: true, nome: lombada(k === CHAVE_TESTE ? TESTE.replace(/\.bin$/, '') : cartao.jogos.find(j => j.chave === k)?.nome), propria: c[61] === 1 }); if (r.capa) novas.set(k, r.capa); else falhas++; $('barra').value = ++n / l.length; $('andamento-texto').textContent = T(`${num(n)} de ${num(l.length)} capas`, `${num(n)} of ${num(l.length)} covers`); }
+  }));
+  const antes = capas; capas = new Map([...capas, ...novas]); const ok = await gravarTudo(); if (!ok) capas = antes; ocupar(false); $('andamento').hidden = true;
+  if (ok) feito(cartao.pasta ? T('Capas gravadas no cartão.', 'Covers saved to the card.') : T('Capas prontas para baixar no fim.', 'Covers ready to download at the end.')); if (ok && falhas) avisar('erro', plural(falhas, T('capa não pôde ser refeita', 'cover could not be redone'), T('capas não puderam ser refeitas', 'covers could not be redone')) + '.', true); verCapas(); scrollTo(0, 0);
+};
+$('buscar').onclick = () => buscar();
+async function buscar() {
   const grupos = new Map(), por = (a, j) => grupos.has(a.url) ? grupos.get(a.url).push(j) : grupos.set(a.url, [j]);
   for (const j of faltam()) por(j.achada, j);
   const comTrapaca = semTrapacas(), comFicha = semFicha(), fotos = new Set(comFicha.map(j => j.ficha.url)); for (const j of comFicha) if (j.ficha.url) por(j.ficha, j);
   const fila = [...grupos]; $('feito').hidden = true; if (new Set([...capas.keys(), ...faltam().map(j => j.chave)]).size > MAX_CAPAS || new Set([...fichas.keys(), ...comFicha.map(j => j.chave)]).size > MAX_CAPAS) return avisar('erro', T(`O menu aceita no máximo ${num(MAX_CAPAS)} capas, e este cartão passaria disso.`, `The menu accepts at most ${num(MAX_CAPAS)} covers, and this card would go over that.`), true);
-  ocupar(true); parou = false; $('parar').hidden = false; $('parar').disabled = false; $('andamento').hidden = false; avisar('erro'); $('buscar').hidden = $('lista').hidden = true;
+  ocupar(true); parou = false; $('parar').hidden = false; $('parar').disabled = false; $('andamento').hidden = false; avisar('erro'); $('buscar').hidden = $('lista').hidden = $('linha-estilo').hidden = true;
   $('capas-titulo').textContent = T('Buscando ', 'Getting ') + tipos(fila.length > fotos.size, comFicha.length, comTrapaca.length); $('capas-texto').textContent = T('Deixe esta página aberta e não retire o cartão.', 'Keep this page open and do not remove the card.');
   let feitas = 0, novasCapas = 0, falhas = 0, seguidas = 0, livre = 0; const total = fila.length, ini = Date.now(), dorme = ms => new Promise(r => setTimeout(r, ms));
   const mostrar = () => {
@@ -267,7 +330,7 @@ $('buscar').onclick = async () => {
   async function linha() {
     while (fila.length && !parou) {
       if (Date.now() < livre) { await dorme(500); continue; }
-      const [url, js] = fila.shift(), foto = fotos.has(url), r = await converter({ url, foto });
+      const [url, js] = fila.shift(), foto = fotos.has(url), r = await converter({ url, foto, caixa: !foto && estilo(), nome: lombada(js[0].nome) });
       if (r.limite) { fila.unshift([url, js]); livre = Math.max(livre, Date.now() + Math.min(r.limite, 900) * 1000); continue; }
       if (r.capa) { feitas++; seguidas = 0; if (!foto) novasCapas++; for (const j of js) foto ? fichas.set(j.chave, montarFicha(r.capa, j.ficha.textos)) : capas.set(j.chave, r.capa); }
       else { falhas++; if (++seguidas >= 12) parou = true; }
@@ -284,7 +347,7 @@ $('buscar').onclick = async () => {
   verCapas(); $('capas-titulo').focus({ preventScroll: true }); scrollTo(0, 0);
   if (ok && seguidas >= 12) avisar('erro', T('Não consegui baixar várias imagens seguidas. Confira a internet e busque de novo: o que já veio está guardado.', 'Several images in a row could not be downloaded. Check your internet connection and try again: what was already downloaded is kept.'), true);
   else if (ok && falhas) avisar('erro', plural(falhas, T('imagem não pôde ser baixada', 'image could not be downloaded'), T('imagens não puderam ser baixadas', 'images could not be downloaded')) + T('. Você pode tentar de novo.', '. You can try again.'), true);
-};
+}
 $('parar').onclick = () => { parou = true; $('parar').disabled = true; };
 async function gravarFichas() {
   andar(cartao.pasta ? T('Gravando as fichas. Não retire o cartão...', 'Writing the game info. Do not remove the card...') : T('Preparando o arquivo de fichas...', 'Preparing the game info file...'));
@@ -292,7 +355,7 @@ async function gravarFichas() {
 }
 async function porTrapacas() {        // o arquivo e refeito inteiro, com todos os jogos do cartao
   andar(cartao.pasta ? T('Gravando as trapaças. Não retire o cartão...', 'Writing the cheats. Do not remove the card...') : T('Preparando o arquivo de trapaças...', 'Preparing the cheats file...'));
-  try { const m = new Map(cartao.jogos.filter(j => j.trapacas).map(j => [j.chave, j.trapacas])); await entregar('TRAPACAS.DAT', gravarTrapacas(m, dadosTrapacas.textos)); trapacas = new Set(m.keys()); return true; } catch (e) { avisar('erro', explicar(e), true); return false; } finally { andar(); }
+  try { const m = new Map(cartao.jogos.filter(j => j.trapacas).map(j => [j.chave, j.trapacas])); await entregar('TRAPACAS.DAT', gravarTrapacas(m, dadosTrapacas.textos, suas)); trapacas = new Set([...m.keys(), ...suas.keys()]); return true; } catch (e) { avisar('erro', explicar(e), true); return false; } finally { andar(); }
 }
 async function gravarTudo() {        // true se gravou
   andar(cartao.pasta ? T('Gravando as capas. Não retire o cartão...', 'Writing the covers. Do not remove the card...') : T('Preparando o arquivo de capas...', 'Preparing the covers file...')); avisar('erro');
@@ -327,7 +390,7 @@ function previa(texto) {
 }
 function trocar(j) {
   if (ocupado) return; atual = j; escolha = null; pedido++; $('trocar-nome').textContent = j.nome; avisar('trocar-aviso');
-  $('trocar-busca').value = j.nome.replace(/\s*[([][^)\]]*[)\]]\s*/g, ' ').replace(/^\s*\d+\s*[-.]\s*/, '').trim(); $('trocar-enviar').textContent = T('Escolher do computador', 'Choose from computer'); previa(); achados(); $('trocar').showModal();
+  $('trocar-busca').value = j.nome.replace(/\s*[([][^)\]]*[)\]]\s*/g, ' ').replace(/^\s*\d+\s*[-.]\s*/, '').trim(); $('trocar-enviar').textContent = T('Escolher do computador', 'Choose from computer'); previa(); achados(); const s = suas.get(j.chave)?.length ?? 0; $('trocar-trapacas').hidden = !estado.v?.trapacas || j.sistema !== 'md'; $('trocar-trapacas').textContent = T('Trapaças deste jogo', 'Cheats for this game') + (s ? ` (${T(plural(s, 'sua', 'suas'), `${s} yours`)})` : ''); $('trocar').showModal();
 }
 function achados() {
   const r = acervo.buscar($('trocar-busca').value, atual.sistema);
@@ -337,7 +400,7 @@ function achados() {
 $('trocar-busca').oninput = achados;
 async function escolher(p, botao) {
   const n = ++pedido, marcar = b => { $('trocar-lista').querySelectorAll('[aria-current]').forEach(x => x.removeAttribute('aria-current')); b?.setAttribute('aria-current', 'true'); };
-  avisar('trocar-aviso'); marcar(botao); previa(T('Preparando...', 'Preparing...')); const r = await converter(p);
+  avisar('trocar-aviso'); marcar(botao); previa(T('Preparando...', 'Preparing...')); const r = await converter({ ...p, caixa: estilo(), nome: lombada(atual.nome), propria: !!p.arquivo });
   if (n !== pedido) return;                        // ja escolheu outra ou fechou a janela
   if (r.capa) { escolha = { capa: r.capa }; $('trocar-enviar').textContent = p.arquivo ? T('Escolher outra imagem', 'Choose another image') : T('Escolher do computador', 'Choose from computer'); previa(); $('trocar-ok').focus(); }
   else { marcar(); previa(); avisar('trocar-aviso', r.limite ? T(`O acervo pediu uma pausa. Tente de novo em ${r.limite} s.`, `The collection asked for a pause. Try again in ${r.limite} s.`) : T('Não consegui usar essa imagem. Tente outra, em PNG, JPG ou WebP.', 'This image could not be used. Try another one, in PNG, JPG or WebP.'), true); }
@@ -351,5 +414,30 @@ $('trocar-ok').onclick = () => {
   if (escolha.capa) { capas.set(atual.chave, escolha.capa); atual.manual = true; atual.tirada = false; mudancas++; }
   else { capas.delete(atual.chave); atual.tirada = true; if (capas.size) mudancas++; }
   $('feito').hidden = true; $('trocar').close(); verCapas();
+};
+
+// ---- trapacas da pessoa: nome e codigo, gravados junto com as do acervo. So muda o cartao ao gravar
+let editando = [], jogoT = null;
+$('trocar-trapacas').onclick = () => {
+  jogoT = atual; editando = (suas.get(jogoT.chave) ?? []).map(x => [...x]); $('trocar').close(); $('suas-jogo').textContent = jogoT.nome; $('sua-nome').value = $('sua-codigo').value = ''; avisar('suas-aviso');
+  const n = jogoT.trapacas ? (jogoT.trapacas.length - 2) / 2 : 0; $('suas-acervo').textContent = n ? plural(n, T('trapaça do acervo aparece junto com as suas no console.', 'cheat from the collection appears on the console together with yours.'), T('trapaças do acervo aparecem junto com as suas no console.', 'cheats from the collection appear on the console together with yours.')) : T('O acervo não tem trapaças para esta versão do jogo.', 'The collection has no cheats for this version of the game.'); verSuas(); $('suas').showModal();
+};
+function verSuas() {
+  $('suas-lista').replaceChildren(...editando.map(([n, h], i) => { const li = el('li'), s = el('span'), b = el('button', T('Tirar', 'Remove'), 'botao leve'); b.type = 'button'; b.setAttribute('aria-label', T(`Tirar ${n}`, `Remove ${n}`)); s.append(el('b', n), el('br'), el('code', mostrarCodigos(h))); b.onclick = () => { editando.splice(i, 1); verSuas(); $('sua-nome').focus(); }; li.append(s, b); return li; }));
+  if (!editando.length) $('suas-lista').append(el('li', T('Você ainda não pôs nenhuma.', 'You have not added any yet.'), 'nota'));
+}
+function porSua() {      // true se entrou, ou se nao havia nada escrito
+  const nome = $('sua-nome').value.trim(), cod = $('sua-codigo').value.trim(), mestre = codigosMestre(jogoT.trapacas); avisar('suas-aviso'); if (!nome && !cod) return true;
+  try {
+    if (!nome) throw new Error(T('Dê um nome à trapaça.', 'Give the cheat a name.')); const h = lerCodigos(cod); if (h.length / 10 + mestre > MAX_CODIGOS) throw new Error(T(`Cabem até ${MAX_CODIGOS - mestre} códigos em cada trapaça deste jogo.`, `Each cheat for this game can have up to ${MAX_CODIGOS - mestre} codes.`));
+    if (editando.length >= 64) throw new Error(T('Cabem até 64 trapaças suas em cada jogo.', 'You can add up to 64 of your own cheats to each game.'));
+    editando.push([nome.slice(0, 77), h]); $('sua-nome').value = $('sua-codigo').value = ''; verSuas(); $('sua-nome').focus(); return true;
+  } catch (e) { avisar('suas-aviso', e.message, true); return false; }
+}
+$('suas-por').onsubmit = e => { e.preventDefault(); porSua(); };
+$('suas-cancelar').onclick = $('suas-fechar').onclick = () => $('suas').close();
+$('suas-gravar').onclick = async () => {
+  if (!porSua()) return; const antes = suas, novas = new Map(suas); editando.length ? novas.set(jogoT.chave, editando) : novas.delete(jogoT.chave); $('suas').close(); ocupar(true); $('feito').hidden = true; avisar('erro'); suas = novas;
+  const ok = cartao.jogos.some(j => j.trapacas) || novas.size ? await porTrapacas() : true; if (!ok) suas = antes; ocupar(false); if (ok) feito(cartao.pasta ? T('Trapaças gravadas no cartão.', 'Cheats saved to the card.') : T('Trapaças prontas para baixar no fim.', 'Cheats ready to download at the end.')); verCapas(); scrollTo(0, 0);
 };
 modo(); mostraConta();

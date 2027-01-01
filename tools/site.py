@@ -12,6 +12,11 @@ from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S = R + '/docs/site/'
 # a mais nova primeiro; novidades_en aparece no site em ingles, e idioma diz que o menu tem as duas linguas. Para lancar outra, acrescente uma linha no topo, rode make e make site, e crie a Release vX no GitHub
 VERSOES = [
+    {'versao': '1.6', 'data': '2027-01-01', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'trapacas': True, 'idioma': True, 'meuTema': True,
+     'novidades': ['A em um jogo abre a ficha dele, com Jogar, Favorito e Trapaças. A de novo joga', 'Menu principal refeito, com favoritos, jogos recentes, busca, último jogo, tema e ajuda', 'Telas com mais espaço entre as linhas, e nada mais cortado na borda', 'Quantos jogos há em cada pasta', 'Lista em ordem natural: Sonic 2 antes de Sonic 10', 'Tema com a sua imagem, feito aqui no site',
+        'No site: capas em caixa 3D, trapaças suas e um teste de controle'],
+     'novidades_en': ['A on a game opens its page, with Play, Favorite and Cheats. A again plays', 'New main menu, with favorites, recent games, search, last game, theme and help', 'More space between the lines, and nothing cut off at the edge', 'How many games each folder has', 'Natural order in the list: Sonic 2 before Sonic 10', 'A theme with your own picture, made here on the site',
+        'On the site: 3D box covers, your own cheats and a controller test']},
     {'versao': '1.5', 'data': '2026-12-27', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'trapacas': True, 'idioma': True, 'novidades': ['Menu em português ou em inglês: a troca fica em menu principal > Tema e som'],
      'novidades_en': ['Menu in English or Portuguese: switch in main menu > Tema e som > Idioma/Language']},
     {'versao': '1.4', 'data': '2026-12-24', 'temas': ['MEGA X7 PLUS', 'Hedgehog', 'Kombat'], 'fichas': True, 'trapacas': True, 'novidades': ['Trapaças por jogo: vidas infinitas, invencível e outras. Aperte A em um jogo e escolha Trapaças'],
@@ -31,11 +36,13 @@ sha = lambda b: hashlib.sha256(b).hexdigest()
 def menu():
     from textos import ACENTOS, letra
     o, n = (open(R + p, 'rb').read() for p in ('/original/MEGAOS.bin', '/dist/MEGA/MEGAOS.bin')); assert len(o) == len(n)
-    h = open(R + '/src/hook.prebuilt.bin', 'rb').read(); assert n[0x34000:0x34000 + len(h)] == h and not any(n[0x34000 + len(h):0x39800]), 'src/hook.prebuilt.bin, usado por montar.py, nao e o deste menu: rode make'
+    h = open(R + '/src/hook.prebuilt.bin', 'rb').read(); assert n[0x34000:0x34000 + len(h)] == h and not any(n[0x34000 + len(h):0x39800]), 'src/hook.prebuilt.bin, usado por montar.py, nao e o deste menu: rode make'; h = open(R + '/src/velho.prebuilt.bin', 'rb').read(); assert n[0x28444:0x28444 + len(h)] == h and not any(n[0x28444 + len(h):0x29756]), 'src/velho.prebuilt.bin esta velho: rode make'
     base = dict(zip('áàâãéêíóôõúç', 'aaaaeeiooouc')); copias = []; feito = set()
     ini = 0x39800 + 4 + 4 * int.from_bytes(n[0x39800:0x39802], 'big')
     for i, c in enumerate(ACENTOS):
-        g = letra(c, o); b = base[c.lower()]; b = b.upper() if c.isupper() else b; src = 0x20690 + (ord(b) - 32) * 32
+        g = letra(c, o)
+        if c == '…': assert n[ini + i * 32:ini + i * 32 + 32] == g; continue      # desenho todo nosso
+        b = base[c.lower()]; b = b.upper() if c.isupper() else b; src = 0x20690 + (ord(b) - 32) * 32
         assert n[ini + i * 32:ini + i * 32 + 32] == g, c
         if c == 'ç' or c == 'Ç': linhas = [(y, y) for y in range(7)]
         elif c.isupper(): linhas = [(2, 1), (3, 2), (4, 4), (5, 5), (6, 6), (7, 7)]
@@ -50,11 +57,11 @@ def menu():
             if s >= 0: copias.append([x + 3, s, len(t)]); feito.update(range(x + 3, x + 3 + len(t)))
             x += 3 + n[x]
         x = int.from_bytes(n[0x33C00:0x33C04], 'big')
-    tr = []; i = 0
+    tr = []; i = 0; muda = lambda i: n[i] != o[i] or 0x28444 <= i < 0x29756        # a area antiga e toda nossa: vai inteira
     while i < len(n):
-        if n[i] == o[i] or i in feito: i += 1; continue
+        if not muda(i) or i in feito: i += 1; continue
         j = i
-        while j < len(n) and n[j] != o[j] and j not in feito: j += 1
+        while j < len(n) and muda(j) and j not in feito: j += 1
         tr.append([i, base64.b64encode(n[i:j]).decode()]); i = j
     t = bytearray(o)
     for a, b in tr: b = base64.b64decode(b); t[a:a + len(b)] = b

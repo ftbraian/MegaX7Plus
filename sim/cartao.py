@@ -33,6 +33,8 @@ def criar(out, modo):
             with open(out, 'r+b') as f: f.seek(512 + 488); f.write(b'\xff' * 8)
         if modo not in ('original', 'semcapas'): sh('mcopy', '-i', out, R + '/dist/MEGA/FAVORITO.DAT', '::MEGA/')
         nomes = [l.rstrip('\n').split('\t')[2] for l in open(R + '/data/lista-do-pacote.tsv', encoding='utf-8')]
+        if 'UNICO' in os.environ:      # so nomes que ja se separam nas 4 primeiras letras: a ordem e a mesma nos menus de antes da 1.6
+            v = {}; [v.setdefault((p.split('/')[1], os.path.basename(p)[:4].lower()), p) for p in nomes if os.path.basename(p)[:4].isalnum() and os.path.basename(p)[:4].isascii() and not os.path.basename(p)[0].isdigit()]; nomes = list(v.values())
         b = lambda k, ini, n: [x for x in (os.path.basename(p) for p in nomes if k in p and not p.endswith('/')) if x[0] in ini][:n]
         cov = R + '/data/COVERS.DAT'
         if frag:   # so algumas capas, para caber em poucos buracos

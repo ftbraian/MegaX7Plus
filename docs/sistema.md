@@ -26,6 +26,8 @@ O carregador gravado no cartucho pode diferir da cópia do arquivo; testamos a c
 | 0xD0000-0xD0FFF | **favoritos em uso** |
 | 0xD1000 | marca "a memória não foi zerada" (`ALIVE`) |
 | 0xD1100-0xD139F | mapa da capa na tela (`tmap`) |
+| 0xD1400-0xD143F | onde está cada setor do `FAVORITO.DAT` (`flba`) |
+| 0xA3000-0xA327F, 0xA5000-0xCFFFF, 0xD2000-0xD3FFF | ordem da lista e texto da busca |
 | resto de 0x89000-0xEFFFF | livre. O sistema zera 0x80000-0xFFFFF ao ligar **e ao voltar de um jogo**; o que está abaixo continua como estava |
 | 0xF0000-0xFFFFF | variáveis do sistema |
 
@@ -47,7 +49,7 @@ O espaço 0x000000-0x3FFFFF são 4 janelas de 1 MB sobre 16 MB de PSRAM. Cada 4 
 ## Variáveis
 | Endereço | Conteúdo |
 |---|---|
-| 0xF0008 | índice da linha escolhida na pasta (21 por página) |
+| 0xF0008 | índice da linha escolhida na pasta (13 por página desde a 1.6; eram 21) |
 | 0xF000A, 0xF000C, 0xF010C | profundidade e pilha de pastas e posições |
 | 0xF0196 | ponteiro para o arquivo aberto: +0 LBA, +4 cluster, +8 setores restantes |
 | 0xF019E | ponteiro para a FAT: +8 LBA da tabela, +12 LBA dos dados, +28 tipo (1 = FAT16, 2 = FAT32), +30 setores por cluster |
@@ -79,7 +81,7 @@ O espaço 0x000000-0x3FFFFF são 4 janelas de 1 MB sobre 16 MB de PSRAM. Cada 4 
 
 ## Ganchos
 - 0x31D20, fim do desenho da lista -> `draw_c(linha)`: calcula a chave do nome e limpa ou mostra a capa.
-- 0x31F90 e 0x3219E, abertura da raiz e volta para a pasta de cima -> `root_c()` e `back_c()`: na raiz, `hide()` tira da lista a pasta MEGA, o nome do cartão (item 8 do FAT, que o original mostra como arquivo) e itens ocultos ou de sistema.
+- 0x31F90 e 0x3219E, abertura da raiz e volta para a pasta de cima -> `root_c()` e `enter_c()`; 0x322A4, A em uma pasta -> `enter_c()`. As três usam `ler_dir()` (`src/ordem.h`) no lugar de 0x255A0.
 - 0x32058, espera por botão -> `idle_c()`: após 5 quadros parado, lê e mostra a capa. Devolve 0 (segue o original) ou o endereço para onde ir. A (em jogo), B, C e START agem ao soltar; segurar 25 quadros faz a função longa. Em pasta, A entra na hora.
 - 0x32050, lista desenhada com botão ainda apertado -> `held_c()`: só as direções repetem.
 - 0x2D84C, abrindo um jogo -> `launch_c()`: registra nos recentes.
@@ -96,14 +98,35 @@ O espaço 0x000000-0x3FFFFF são 4 janelas de 1 MB sobre 16 MB de PSRAM. Cada 4 
 - O resultado troca as entradas da lista e empilha a pasta atual, então B volta para ela. As "4 letras" zeradas marcam uma lista de resultado.
 - O menu original lê cortado o nome que cai na divisa entre dois clusters da pasta. Isso vale também nos resultados.
 
+## Ordem da lista (`src/ordem.h`, desde a 1.6)
+- O original ordena só pelas 4 primeiras letras. `ler_dir()` lê a pasta com a leitura rápida da busca (`walk`, `parse`), monta uma chave por nome (`chave`) e ordena: pastas antes, número como número, II a IX como número, o nome sem parêntese antes do com. Compara até umas 70 letras.
+- Na raiz, `parse` também deixa de fora a pasta MEGA, o nome do cartão (item 8 do FAT, que o original mostra como arquivo) e itens ocultos ou de sistema. Raiz vazia: volta à rotina original, porque o menu trava com as direções numa lista sem nada.
+- Memória: chaves em 0xA5000-0xCFFFF, duas ordens em 0xD2000-0xD3FFF, nome em montagem em 0xA3000. A busca usa 0xA3200-0xA327F, e `show_items`, 0xD2000.
+- No simulador, 459 jogos abrem em 0,87 s (1.5: 0,55 s), com 188 setores lidos (1.5: 296).
+
+## Teste de controle (`src/controle`, `tools/controle.py`)
+Programa à parte, 32 KB, sem nada do menu: abre como um jogo. `make controle` gera `docs/site/controle/{pt,en}.bin`. Lê cada porta 8 vezes por quadro, uns 8 ms depois do VBlank, para o menu dentro do jogo não atrapalhar a contagem do controle de 6 botões. Testes: `tests/controle.py`.
+
+**Menu dentro do jogo:** ao abrir um jogo com "Menu no jogo" ligado, o sistema (0x2DCBC) põe 0x23B26 no vetor 0x78 do banco 15, guarda o vetor do jogo em 0x23B22 e copia a saída para 0x104. O cartucho vê baixo + START nas leituras do controle e, na interrupção de vídeo seguinte, troca o jogo pelo banco 15. **Programa sem a interrupção de vídeo ligada não tem saída** (foi o defeito da primeira versão do teste). Na saída, 0x55AA em 0xA13040 continua o jogo e 0xABCD volta ao menu. `tests/sair.py` imita essa troca; a leitura do controle pelo cartucho é dedução. Com baixo e START apertados, o teste faz só a leitura simples, de 3 botões.
+
+O site grava também a capa e a ficha do teste (`{pt,en}-capa.png` e `{pt,en}-foto.png`, feitas por `tools/controle.py`).
+
 ## Compilador
 O gcc 15 gera `move (a0)+,(a0,d1)`, que o 68000 executa errado. `-fno-strict-aliasing` é necessário porque o código lê a mesma memória em tamanhos diferentes. `-fno-auto-inc-dec` evita o defeito, e `tools/conferir.py` recusa o código se aparecer.
 
 ## Vídeo
-- 320x224. Livre na VRAM: blocos 0x20 a 0x4FF (0x0400-0x9FFF). A capa usa 0x40-0x18F e o tema, de 0x190 em diante (até 880).
+- 320x224. Livre na VRAM: blocos 0x20 a 0x4FF (0x0400-0x9FFF). A capa usa 0x40-0x18F e o tema, de 0x190 em diante (até 560).
 - Paletas: 0 e a cor 15 das outras são do sistema. A capa usa as cores 1-14 da paleta 1 e 1-15 da 3; o tema, 1-14 da 2.
 - Fundo (`src/tema.h`): `draw_c` repõe o plano B inteiro a cada desenho da lista, então nenhuma tela do menu o estraga de vez.
 - Ao escrever no VDP, desligue interrupções em trechos curtos: o VBlank do sistema também o usa.
+
+## Espaços entre as linhas (`src/tema.h`, desde a 1.6)
+- Posições verticais em meios blocos (`y2`). As listas andam de 3 em 3 (12 pontos); os menus, de 4 em 4. Em `y2` ímpar, cada letra usa dois blocos, feitos por `theme_init` a partir da fonte: `MEIA`, 0x410 a 0x4FF.
+- `barra()` desenha a faixa de 12 pontos. Onde ela cobre só parte de um bloco, cria outro com o fundo que estava ali: `BARRA`, 0x3C0 a 0x40F, em rodízio. Ícones a meio bloco: 0x20 a 0x27. Um tema tem até 560 blocos.
+- 13 linhas por página (`PAG`, em `src/tema.h` e `tools/patch.py`). O sistema divide por multiplicação: 0x3B14 e deslocamento de 3 no lugar de 0x8619 e 4. Cima e baixo dão a volta dentro da página, como no original.
+- O desenho das linhas do sistema é pulado em 0x31C66; quem as escreve é `marks()`. Rolagem medida no simulador: 5 quadros por linha, como antes; 5 a 6 no Hedgehog.
+- `rodape()` mostra um texto em uma linha; se não couber, `gira()` troca o pedaço a cada 2,5 segundos. `curto()` corta com "…" (caractere 0xB7) e troca letras que o menu não tem.
+- `0xD1500-0xD15FF`: texto do rodapé (`GB`).
 
 ## COVERS.DAT (big-endian)
 - Setor 0: "MDCV", versão 1, quantidade, setores por capa (22), setores do índice. Todos u16.
@@ -122,10 +145,27 @@ O gcc 15 gera `move (a0)+,(a0,d1)`, que o 68000 executa errado. `-fno-strict-ali
 - `trapaca_c` guarda a escolha em variáveis do hook, que resistem à volta do jogo. `tapply`, chamada por `launch_c`, põe os códigos nas 16 vagas da configuração (ponteiro em 0xF3D1C: endereço em +0x0C, valor em +0x4C, ligado em +0x6C) **depois** que o sistema gravou o OSCFG.BIN: nada fica no cartão. Quem os escreve no jogo é o sistema (0x2D9E0), que ignora endereços acima de 0x3FFFFF.
 - Sem escolha para o jogo, as vagas ficam como o usuário as deixou na tela Trapaças original.
 
-## Janela do arquivo (A em um jogo)
-- `0x2BA90(linha)`: textos na lista de ponteiros 0x339E4 (3 itens), posta em -10(fp); resposta decidida pela tabela em 0x2BB06. 0x2BB20 abre o jogo e 0x2BB4A fecha a janela.
-- `opcoes_stub` (0x2BAB4) troca o terceiro texto por "Ficha do jogo" quando a extensão é de jogo, e `ficha_stub` (0x2BB9A) abre a ficha. Nos outros arquivos segue "Ver em hexa" (0x2B824).
-- A quantidade de opções vem de `opn` (era fixa em 3, em 0x2BABE). A quarta, "Trapaças", só existe se o jogo está no TRAPACAS.DAT e usa o mesmo desvio da terceira (0x2BB0C).
+## Ficha com as opções (A em um arquivo, desde a 1.6)
+- `0x2BA90(linha)` é a janela original. No começo dela, 0x2BAB4 chama `ficha_stub` (0x340B0). Em um jogo, `ficha_c` abre a ficha e devolve para onde seguir: 0x2BB20 abre o jogo e 0x2BB4A volta à lista. Nos outros arquivos devolve 0, e a janela original segue como era (três opções, com "Ver em hexa" em 0x2B824).
+- A ficha desenha o texto antes de ler a foto. `vint_c` anota em `novo` os botões apertados, então A duas vezes seguidas joga sem esperar o cartão.
+- Abrir `FICHAS.DAT` troca o arquivo aberto: `trapaca_c` chama `cheats()` de novo antes de ler.
+- `tapply` zera as 16 vagas quando não há trapaça escolhida: a tela original de digitar códigos não existe mais, e um código antigo do `OSCFG.BIN` valeria sem ninguém ver.
+
+## Menu principal (`src/menu.h`, desde a 1.6)
+- 0x2BC10, o menu original, virou um salto para `menu_stub` (0x34060). `menu_c` desenha a tela e chama as do sistema: 0x2CA80 opções, 0x2B07E dados (não devolve nada útil em d0), 0x2D926 CD (só com 0xF3D2C diferente de 0xFFFF).
+- Favoritos, recentes, busca e último jogo: `menu_c` deixa o botão em `pend`, e `idle_c` age quando a lista volta, como no atalho.
+
+## Área antiga (0x28444 a 0x29755)
+Era a tela de códigos PAR/GG do original, chamada só pelo menu principal antigo. `tools/patch.py` a zera e põe ali as funções marcadas com `VELHO` (seção `.velho` de `src/link.ld`), em `src/velho.prebuilt.bin`.
+
+## Jogos por pasta
+Com uma pasta escolhida e 12 quadros sem botão, `conta()` (`src/busca.h`) percorre a pasta e as de dentro com `walk`, no modo 3, e escreve o número no alto. Um botão interrompe.
+
+## TEMA.DAT (big-endian, até 64 setores)
+Feito pelo site (`docs/site/tema.js`) com a imagem da pessoa. Setor 0: "MDTM", u16 1. Do byte 512 em diante, um tema no formato de `tools/temas.py`, com até 560 blocos. `meu()` o lê para 0xD4000; é o tema 3 no `FAVORITO.DAT`. Ausente ou inválido, vale o tema 0. Essa memória se perde ao abrir um jogo, e `cold()` lê de novo.
+
+## Marcas do site
+O menu não lê estes bytes: em cada capa, 60 = em caixa 3D, 61 = imagem da pessoa; em cada trapaça, o segundo byte = 1 se foi a pessoa que pôs.
 
 ## Idioma (`src/idioma.h`)
 - Português é o padrão; a escolha fica na palavra 6 do setor 0 do `FAVORITO.DAT` (1 = inglês). `cold()` a aplica antes do tema.
@@ -141,7 +181,7 @@ Cobre CPU, vídeo, microSD e registradores. Não cobre som, Z80, 32X, Mega CD, t
 ## Janelas e textos
 - Cores iniciais em 0x33AD8 (4 paletas de 32 bytes), fonte em 0x20690 (blocos 0x500 em diante), peças da janela em 0x215F0 (blocos 0x10-0x1A). `0x2CECC` carrega tudo, também para o menu dentro do jogo.
 - Janela: cor 1 corpo, 3 título, 4 borda, na paleta 0. O título usava a cor 15 da paleta 3, que as capas trocam; agora usa a paleta 2 (branco).
-- Letras com acento: caracteres 0xA0 em diante, nos blocos 0x580-0x596, carregadas por `theme_init`. Não existem no menu dentro do jogo nem nas mensagens de partida.
+- Letras com acento: caracteres 0xA0 em diante, nos blocos 0x580-0x597, carregadas por `theme_init`. Não existem no menu dentro do jogo nem nas mensagens de partida.
 
 ## Pastas e quadro de vídeo
 - Pasta atual: cluster em `lista+2` e 0xF018C; profundidade 0xF000A; pilha de clusters em 0xF000C (u32) e de posições em 0xF010C (u16); posição 0xF0008. `0x255A0(cluster)` lê uma pasta (0 = raiz). 0xF547E = página já lida; 0xFFFF obriga a reler.

@@ -28,17 +28,20 @@ A foto só ajuda a reconhecer: o que decide é a versão do `MEGAOS.bin`, que o 
 | | |
 |---|---|
 | ![Lista com capa](docs/img/lista.png) | **Capas dos jogos**<br>A capa do jogo escolhido aparece ao lado da lista. Também há ícones para pasta, Mega Drive, Master System e 32X, e o nome completo no rodapé. |
-| ![Ficha do jogo](docs/img/ficha.png) | **Ficha do jogo**<br>Foto da tela, ano, gênero, jogadores e produtora. [Saiba mais](#ficha-do-jogo). |
+| ![Ficha do jogo](docs/img/ficha.png) | **Ficha do jogo**<br>**A** em um jogo abre a ficha dele, com foto, ano, gênero e produtora, e as opções Jogar, Favorito e Trapaças. **A** de novo joga. [Saiba mais](#ficha-do-jogo). |
+| ![Menu principal](docs/img/menu.png) | **Tudo em um menu**<br>**C** abre favoritos, jogos recentes, busca, último jogo, opções, tema e ajuda. Cada linha diz o que faz e qual é o atalho. |
 | ![Trapaças do jogo](docs/img/trapacas.png) | **Trapaças por jogo**<br>Só as feitas para a versão exata do seu jogo: são 1.092 jogos na lista. [Saiba mais](#trapaças). |
 | ![Busca](docs/img/busca.png) | **Busca em todo o cartão**<br>Segure **C** e digite parte do nome. Os resultados aparecem enquanto você digita. |
 | ![Favoritos](docs/img/favoritos.png) | **Favoritos e recentes**<br>Segure **A** para marcar um jogo com `*`, **B** para abrir os favoritos e **START** para ver os últimos 21 jogos abertos. Cabem 252 favoritos, e se você mudar um jogo de pasta, o menu o procura pelo nome. |
 | ![Tema Hedgehog](docs/img/hedgehog.png) | **Três temas**<br>MEGA X7 PLUS, com a cara do site; Hedgehog, de colinas, looping e anéis; e Kombat, de pedra e fogo. São desenhos originais, sem imagens dos jogos que os inspiraram. A escolha fica guardada no cartão. |
-| ![Tema e som](docs/img/tema-e-som.png) | **Troca na hora e sons**<br>Em menu principal > *Tema e som*, cada tema aparece assim que você passa por ele. Ali também se desligam os sons do menu. |
-| ![Menu em inglês](docs/img/ingles.png) | **Português ou inglês**<br>O menu vem em português. Para usar em inglês, vá em menu principal > *Tema e som* > *Idioma*. A escolha fica guardada no cartão. |
+| ![Tema e som](docs/img/tema-e-som.png) | **Troca na hora e sons**<br>Em **C** > *Tema, sons e idioma*, cada tema aparece assim que você passa por ele. Ali também se desligam os sons do menu. |
+| ![Tema com uma imagem](docs/img/meu-tema.png) | **Um tema seu**<br>O site transforma uma imagem sua em tema do menu e mostra como fica antes de gravar. |
+| ![Capa em caixa 3D](docs/img/caixa-3d.png) | **Capas em caixa 3D**<br>Se preferir, o site desenha cada capa como uma caixa em pé, com o nome do jogo na lombada. |
+| ![Menu em inglês](docs/img/ingles.png) | **Português ou inglês**<br>O menu vem em português. Para usar em inglês, vá em **C** > *Tema, sons e idioma*. A escolha fica guardada no cartão. |
 | ![Opções](docs/img/opcoes.png) | **Tudo explicado**<br>Menus, janelas e avisos em português, com acentos. Cada opção tem uma explicação no rodapé. |
-| ![Como usar](docs/img/como-usar.png) | **Ajuda na tela**<br>Menu principal > *Sobre* mostra todos os botões. |
+| ![Como usar](docs/img/como-usar.png) | **Ajuda na tela**<br>**C** > *Como usar* mostra todos os botões. |
 
-**E ainda:** ao sair de um jogo, o menu volta para a mesma pasta, com o mesmo jogo selecionado.
+**E ainda:** ao sair de um jogo, o menu volta para a mesma pasta, com o mesmo jogo selecionado. Cada pasta mostra quantos jogos tem, e a lista segue a ordem natural (*Sonic 2* antes de *Sonic 10*).
 
 <details>
 <summary>Mais telas</summary>
@@ -46,8 +49,7 @@ A foto só ajuda a reconhecer: o que decide é a versão do `MEGAOS.bin`, que o 
 | | |
 |---|---|
 | ![Tema MEGA X7 PLUS](docs/img/megax7.png) | ![Tema Kombat](docs/img/kombat.png) |
-| ![Menu principal](docs/img/menu.png) | ![Informações do sistema](docs/img/sistema.png) |
-| ![Menu do arquivo](docs/img/arquivo.png) | ![Tema Kombat com capa](docs/img/kombat-lista.png) |
+| ![Informações do sistema](docs/img/sistema.png) | ![Tema Kombat com capa](docs/img/kombat-lista.png) |
 
 </details>
 
@@ -64,6 +66,9 @@ As imagens foram feitas no simulador do projeto, com arquivos de teste no lugar 
 | Jogos recentes no menu principal (1.3) | ✅ | ✅ |
 | Trapaças por jogo (1.4) | ✅ | ✅ |
 | Menu em inglês (1.5) | ✅ | ✅ |
+| Lista em ordem natural e teste de controle (1.6) | ✅ | ✅ |
+| Ficha com as opções do jogo, menu principal novo, jogos por pasta, telas com mais espaço e capas em caixa 3D (1.6) | ✅ | ✅ |
+| Tema com a sua imagem e trapaças suas (1.6) | ✅ | ainda não |
 | Explicação das opções no rodapé | ✅ | ainda não |
 
 O site é testado no Chrome com um cartão simulado, e já instalou o menu em um microSD de verdade.
@@ -74,14 +79,14 @@ O site é testado no Chrome com um cartão simulado, e já instalou o menu em um
 |---|---|---|
 | Cima / baixo | escolhe | rola rápido |
 | Esquerda / direita | muda a página | |
-| **A** | abre a pasta; em um jogo, mostra as opções: abrir, só carregar, ficha e trapaças | marca ou tira dos favoritos |
+| **A** | abre a pasta; em um jogo, abre a ficha; de novo, joga | marca ou tira dos favoritos |
 | **B** | volta | mostra os favoritos |
 | **C** | menu principal | busca em todo o cartão |
 | **START** | abre o último jogo | lista os últimos 21 jogos |
 
-Os jogos recentes também estão em menu principal > *Jogos recentes*.
+Os jogos recentes também estão em **C** > *Jogos recentes*.
 
-**Menu dentro do jogo** (*In-game Menu*): durante o jogo, segure **baixo** e aperte **START**. Ele salva e carrega o ponto do jogo e sai para o menu. Precisa de *Menu no jogo: SIM* em menu principal > *Opções*.
+**Menu dentro do jogo** (*In-game Menu*): durante o jogo, segure **baixo** e aperte **START**. Ele salva e carrega o ponto do jogo e sai para o menu. Precisa de *Menu no jogo: SIM* em **C** > *Opções dos jogos*.
 
 Na busca: **A** digita, **B** apaga (ou sai, se não houver letras), **C** põe espaço e **START** mostra a lista.
 
@@ -90,8 +95,10 @@ Na busca: **A** digita, **B** apaga (ou sai, se não houver letras), **C** põe 
 O jeito mais fácil: **[ftbraian.github.io/MegaX7Plus](https://ftbraian.github.io/MegaX7Plus/)**. O [passo a passo](https://ftbraian.github.io/MegaX7Plus/#como-instalar) mostra cada tela e o que fazer se aparecer alguma mensagem. Depois de abrir o cartão, são três etapas, e você pode pular as que não quiser:
 
 - **Menu:** instalar, atualizar quando sair uma versão nova, trocar de versão ou voltar ao original.
-- **Capas, fichas e trapaças:** buscar as que faltam, trocar a de um jogo ou usar uma imagem sua.
-- **Temas, sons e idioma:** escolher o tema, ligar ou desligar os sons e deixar o menu em português ou inglês.
+- **Capas, fichas e trapaças:** buscar as que faltam, trocar a de um jogo, usar uma imagem sua, mostrar as capas como caixas em 3D e pôr trapaças suas.
+- **Temas, sons e idioma:** escolher o tema, ligar ou desligar os sons e deixar o menu em português ou inglês. Dá também para fazer um tema com uma imagem sua.
+
+O site também põe no cartão o **Teste de controle**, um programa deste projeto (`src/controle/`) que abre como um jogo e mostra se cada botão funciona. Para sair, segure baixo e aperte START.
 
 Favoritos e saves são mantidos. Os arquivos do cartão não saem do seu computador. Dúvidas? Veja as [perguntas frequentes](https://ftbraian.github.io/MegaX7Plus/ajuda/) ou [relate um problema](https://ftbraian.github.io/MegaX7Plus/ajuda/#relatar): o site monta a mensagem para você.
 
@@ -137,23 +144,25 @@ O projeto [libretro-thumbnails](https://github.com/libretro-thumbnails) reúne c
 
 ## Ficha do jogo
 
-Aperte **A** em um jogo e escolha **Ficha do jogo**: aparecem uma foto da tela, o nome completo, o ano, o gênero, o número de jogadores, a produtora e a editora. O que a fonte não informa fica de fora. As fichas são criadas pelo site, no passo **2. Capas**, e ficam em `MEGA/FICHAS.DAT`.
+Aperte **A** em um jogo: aparecem as opções Jogar, Favorito e Trapaças, uma foto da tela, o nome completo, o ano, o gênero, o número de jogadores, a produtora e a editora. O que a fonte não informa fica de fora. As fichas são criadas pelo site, no passo **2. Capas**, e ficam em `MEGA/FICHAS.DAT`.
 
 Os dados vêm do [libretro-database](https://github.com/libretro/libretro-database), licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br); `docs/site/fichas.json` é uma adaptação deles, com gêneros traduzidos e lacunas preenchidas com os dados de outra região do mesmo jogo, sob a mesma licença. As fotos vêm da pasta `Named_Snaps` do libretro-thumbnails.
 
 ## Trapaças
 
-Aperte **A** em um jogo e escolha **Trapaças** (a opção só aparece nos jogos que têm). Na lista, **A** liga ou desliga, **START** abre o jogo e **B** volta. As ligadas ficam com `*`.
+Aperte **A** em um jogo e escolha **Trapaças** na ficha (a opção só aparece nos jogos que têm). Na lista, **A** liga ou desliga, **START** abre o jogo e **B** volta. As ligadas ficam com `*`.
 
 - Valem para um jogo só: ao abrir outro, a escolha é esquecida. Ao desligar o console, também.
 - Cabem 16 códigos por vez, e algumas trapaças usam mais de um. O código mestre, quando o jogo precisa, entra sozinho.
 - São só as feitas para a **versão exata** do jogo: o nome do arquivo tem de ser o mesmo da fonte. Só Mega Drive, e só códigos que mudam a ROM, os únicos que o cartucho aplica a partir do menu.
 - As descrições mais comuns estão em português; as demais, em inglês, como na fonte. Com o menu em inglês, todas aparecem em inglês, desde que o `TRAPACAS.DAT` tenha sido criado para a versão 1.5: o site refaz o arquivo no passo **2. Capas**. Nem todas foram conferidas: se um jogo travar, abra-o de novo sem trapaças.
 
+Para usar um código seu, clique no jogo no passo **2. Capas** do site e em **Trapaças deste jogo**. A tela de digitar códigos do menu original saiu na 1.6.
+
 O arquivo `MEGA/TRAPACAS.DAT` é criado pelo site, no passo **2. Capas**. Os códigos vêm do [libretro-database](https://github.com/libretro/libretro-database), licença [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br); `docs/site/trapacas.json` é uma adaptação deles, filtrada e com parte das descrições traduzida, sob a mesma licença.
 
 ## Limitações
-- O nome na lista mostra 20 letras; o nome completo fica no rodapé.
+- O nome na lista mostra 18 letras; o nome completo fica no rodapé, em partes se for muito comprido.
 - O menu de dentro do jogo usa sempre as cores do tema MEGA X7 PLUS e não tem acentos.
 - Depois de ligar o console, a primeira busca demora um pouco mais, porque lê os nomes de todos os jogos.
 
@@ -162,7 +171,7 @@ O sistema original não tem código-fonte aberto. `tools/patch.py` altera poucos
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/` | código que roda no console, já compilado em `hook.prebuilt.bin` |
+| `src/` | código que roda no console, já compilado em `hook.prebuilt.bin` e `velho.prebuilt.bin`; `controle/` é o teste de controle |
 | `tools/` | aplicar as mudanças, criar capas, desenhar temas, refazer as imagens, desmontar o original |
 | `docs/` | o site, sem servidor nem dependências, e as anotações sobre o sistema |
 | `sim/` | simulador do cartucho: 68000, vídeo e microSD |

@@ -94,16 +94,48 @@ export function acervoTrapacas(d) {      // so o nome identico: os codigos valem
   const m = new Map(d.itens.map(i => [limpa(i[0]), i]));
   return { achar: ({ nome, sistema }) => sistema === 'md' && m.get(limpa(nome)) || null, textos: d.textos.map((t, i) => d.ingles?.[i] ? `${t}\0${d.ingles[i]}` : t) };      // portugues e ingles
 }
-function montarTrapacas([, mestre, ...r], textos) {
-  const n = r.length / 2, pares = h => h.match(/.{10}/g) ?? []; let c = pares(mestre).length; const total = c + r.reduce((a, x, i) => i % 2 ? a + x.length / 10 : a, 0);
+// trapacas da pessoa: [[nome, codigos em hexa]], marcadas com 1 no segundo byte, que o menu nao le
+const pares = h => h.match(/.{10}/g) ?? [], GG = 'ABCDEFGHJKLMNPRSTVWXYZ0123456789';
+export const MAX_CODIGOS = 16;
+export function lerCodigos(t) {      // Game Genie (ABCD-EFGH) ou Action Replay (123456:789A), um ou mais -> hexa. Espelha codigo() de tools/site.py
+  const ps = t.toUpperCase().split(/[\s+;,]+/).filter(Boolean), r = new Map(); if (!ps.length) throw new Error(T('Digite o código.', 'Type the code.'));
+  for (const p of ps) {
+    let m = p.match(/^([0-9A-F]{6}):?([0-9A-F]{4})$/), a, v;
+    if (m) { a = parseInt(m[1], 16); v = parseInt(m[2], 16); }
+    else if ((m = p.replace('-', '')).length === 8 && /^.{4}-?.{4}$/.test(p) && [...m].every(c => GG.includes(c))) {
+      const b = [...m].map(c => GG.indexOf(c).toString(2).padStart(5, '0')).join(''), q = Object.fromEntries([...'ijklmnopIJKLMNOPABCDEFGHdefghabcQRSTUVWX'].map((l, i) => [l, b[i]])), num = s => parseInt([...s].map(l => q[l]).join(''), 2); a = num('ABCDEFGHIJKLMNOPQRSTUVWX'); v = num('abcdefghijklmnop');
+    } else throw new Error(T(`Não entendi o código ${p}. Use ABCD-EFGH (Game Genie) ou 123456:789A (Action Replay).`, `The code ${p} was not understood. Use ABCD-EFGH (Game Genie) or 123456:789A (Action Replay).`));
+    if (a >= 0x400000) throw new Error(T(`O código ${p} muda a memória do console, e o cartucho só aceita os que mudam o jogo.`, `The code ${p} changes the console’s memory, and the cartridge only accepts codes that change the game.`));
+    if (a % 2) throw new Error(T(`O código ${p} não é válido: o endereço é ímpar.`, `The code ${p} is not valid: its address is odd.`));
+    r.set(a, v);
+  }
+  return [...r].map(([a, v]) => (a.toString(16).padStart(6, '0') + v.toString(16).padStart(4, '0')).toUpperCase()).join('');
+}
+export function mostrarCodigos(h) { return pares(h).map(x => x.slice(0, 6) + ':' + x.slice(6)).join(' + '); }
+export function lerSuas(b) {      // chave do jogo -> trapacas da pessoa
+  const m = new Map(), v = new DataView(b.buffer, b.byteOffset, b.byteLength), ks = [...lerTrapacas(b)]; if (!ks.length) return m;
+  const s = v.getUint16(10), t = 512 * (1 + s), u = 512 * (1 + s + Math.ceil(ks.length * 2 / 512)), hex = (x, n) => x.toString(16).padStart(n, '0').toUpperCase();
+  ks.forEach((k, i) => {
+    const o = u + 512 * v.getUint16(t + 2 * i), n = v.getUint16(o), l = [];
+    for (let j = 0; j < n && j < 128; j++) { const p = o + 8 + 84 * j; if (b[p + 1] !== 1) continue; let nome = '', h = ''; for (let q = p + 4; b[q] && q < p + 84; q++) nome += b[q] >= 0xA0 ? ACENTOS[b[q] - 0xA0] : String.fromCharCode(b[q]);
+      for (let c = 0; c < b[p]; c++) { const q = o + 8 + 84 * n + 6 * (v.getUint16(p + 2) + c); h += hex(v.getUint32(q), 6) + hex(v.getUint16(q + 4), 4); } l.push([nome, h]); }
+    if (l.length) m.set(k, l);
+  });
+  return m;
+}
+export const codigosMestre = item => item ? item[1].length / 10 : 0;
+function montarTrapacas(item, textos, suas = []) {
+  const mestre = item?.[1] ?? '', r = [...suas.flatMap(([t, h]) => [t, h]), ...(item?.slice(2) ?? [])], nosso = suas.length; const cheio = () => 8 + 42 * r.length + 6 * (pares(mestre).length + r.reduce((a, x, i) => i % 2 ? a + x.length / 10 : a, 0)) > 32 * 512;
+  while (r.length > 256 || cheio()) r.splice(-2);      // com as da pessoa passou do limite do menu: saem as ultimas do acervo
+  const n = r.length / 2; let c = pares(mestre).length; const total = c + r.reduce((a, x, i) => i % 2 ? a + x.length / 10 : a, 0);
   const s = Math.ceil((8 + 84 * n + 6 * total) / 512), b = new Uint8Array(512 * s), v = new DataView(b.buffer); [n, s, c].forEach((x, i) => v.setUint16(2 * i, x));
   const por = (h, i) => pares(h).forEach((x, k) => { const p = 8 + 84 * n + 6 * (i + k); v.setUint32(p, parseInt(x.slice(0, 6), 16)); v.setUint16(p + 4, parseInt(x.slice(6), 16)); });
   por(mestre, 0);
-  for (let i = 0; i < n; i++) { const h = r[2 * i + 1], p = 8 + 84 * i; b[p] = h.length / 10; v.setUint16(p + 2, c); b.set(letras(textos[r[2 * i]], 79), p + 4); por(h, c); c += h.length / 10; }
+  for (let i = 0; i < n; i++) { const h = r[2 * i + 1], p = 8 + 84 * i; b[p] = h.length / 10; b[p + 1] = i < nosso ? 1 : 0; v.setUint16(p + 2, c); b.set(letras(i < nosso ? r[2 * i] : textos[r[2 * i]], i < nosso ? 77 : 79), p + 4); por(h, c); c += h.length / 10; }
   return b;
 }
-export function gravarTrapacas(m, textos) {      // m: chave do jogo -> item do acervo
-  const k = [...m.keys()].sort((a, b) => a - b), n = k.length, s = Math.ceil(n * 4 / 512), t = Math.ceil(n * 2 / 512), js = k.map(h => montarTrapacas(m.get(h), textos)), ini = 512 * (1 + s + t);
+export function gravarTrapacas(m, textos, suas = new Map()) {      // m: chave do jogo -> item do acervo; suas: chave -> trapacas da pessoa
+  const k = [...new Set([...m.keys(), ...suas.keys()])].sort((a, b) => a - b), n = k.length, s = Math.ceil(n * 4 / 512), t = Math.ceil(n * 2 / 512), js = k.map(h => montarTrapacas(m.get(h), textos, suas.get(h))), ini = 512 * (1 + s + t);
   const b = new Uint8Array(ini + js.reduce((a, j) => a + j.length, 0)), v = new DataView(b.buffer); v.setUint32(0, 0x4D445452); [1, n, 1, s, 1].forEach((x, i) => v.setUint16(4 + 2 * i, x)); b.fill(255, 512, 512 * (1 + s));
   if (!n || n > MAX_CAPAS || b.length - ini > 65535 * 512) throw new Error(T('Há jogos demais para o arquivo de trapaças.', 'There are too many games for the cheats file.'));
   let p = 0; js.forEach((j, i) => { v.setUint32(512 + 4 * i, k[i]); v.setUint16(512 * (1 + s) + 2 * i, p / 512); b.set(j, ini + p); p += j.length; });

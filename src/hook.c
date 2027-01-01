@@ -12,6 +12,7 @@ typedef unsigned char u8; typedef unsigned short u16; typedef unsigned long u32;
 #define os_lookup ((u32(*)(const char*,u32))0x28146)   /* abre por nome */
 #define os_disk   ((u32(*)(u32,void*,u32))0x243A6)     /* le n setores do cartao */
 #define MAXEXT 256
+#define VELHO __attribute__((section(".velho"),noinline))      /* mora no lugar da tela de codigos do menu original (src/link.ld) */
 /* 0x89000-0xEFFFF: o sistema nao usa, mas ZERA ao ligar e tambem ao voltar de um jogo (menu do jogo -> menu principal).
  * As variaveis do hook, abaixo de 0x80000, voltam como estavam: cold() percebe a diferenca e recomeca. */
 #define ALIVE   V32(0xD1000)
@@ -22,6 +23,7 @@ typedef unsigned char u8; typedef unsigned short u16; typedef unsigned long u32;
 #define H 21
 #define X0 23
 #define Y0 3
+#define L0 8                          /* primeira linha da lista, em meios blocos */
 #define TILE 0x40
 #define SECT 22
 
@@ -49,14 +51,22 @@ static u32 hash(const u8*s){
     return h;
 }
 #include "idioma.h"
+#define os_entry ((u32(*)(const void*,void*))0x2759A)          /* entrada -> linha de 272 bytes */
+#define os_text  ((void(*)(const char*,u32,u32,u32))0x2A0CC)   /* texto, x, y, maximo de letras */
+#define os_color ((void(*)(u32))0x2A2EA)
+#define os_fill  ((void(*)(u32,u32,u32,u32,u32))0x2A30E)       /* bloco, x, y, largura, altura */
+#define os_plane ((void(*)(u32))0x29758)
+#define os_hold  ((void(*)(u32))0x2A5D6)
 #include "tema.h"
 #include "som.h"
 static void put_map(u16 on){
     u16 x,y; const u16*t=tmap; volatile u16*d=PLANE_B+Y0*64+X0;
-    for(y=0;y<H;y++,d+=64-W) for(x=0;x<W;x++) *d++= on?*t++:back(X0+x,Y0+y);
+    for(y=0;y<H;y++,d+=64-W) for(x=0;x<W;x++) *d++= on?*t++:tm->map[(Y0+y)*40+X0+x];
     shown=on; DIRTY=1;
 }
 static void marks(void);
+static u32 ndir;
+static u16 pend=0;                          /* escolhido no menu principal: o mesmo que segurar este botao na lista; B_A = ultimo jogo */
 static void cold(void);
 void draw_c(u32 row){
     const u8*dir=*(const u8**)0xF01A2;
@@ -64,7 +74,8 @@ void draw_c(u32 row){
     else want=hash((const u8*)(0xF3E38+(u32)(u16)row*272));
     if(ALIVE!=0x56495645UL) cold();
     if(PAD&15&&PAD==oldp&&!sp) play(s_anda);                /* rolando com o botao apertado */
-    backdrop(want?(u16)row:0xFFFF,want&&V16(0xF3E2A+270+(u32)(u16)row*272)?40:X0);     /* pasta: barra inteira; jogo: ate a capa */
+    ndir=want&&V16(0xF3E2A+270+(u32)(u16)row*272)?V32(0xF3E2A+(u32)(u16)row*272):0;
+    backdrop(40); if(want) barra(L0+(u16)row*3,X0);
     if(want&&want==cur&&tmap[0]) put_map(1); else shown=0;
     marks();
 }
@@ -135,6 +146,12 @@ static u16 dat(const char*name,u32 magic,u16 sect){
     count=h[3]; idxs=h[5];
     return !count||idxs>MAXIDX||rd(1,(u8*)INDEX,idxs);
 }
+static u16 meu(void){                       /* 0 = o tema da pessoa esta na memoria */
+    u32 st; u16 n; const struct tema*m=(const struct tema*)(T_MEU+512);
+    if(lookup("/MEGA/TEMA.DAT")) return 1;
+    st=V32(0xF0196); n=V32(st+8); state=0;
+    return !n||V32(st+8)>64||chain(V32(st+4),n)||rd(0,T_MEU,n)||*(const u32*)T_MEU!=0x4D44544DUL||m->tiles>T_MAX||512+sizeof(struct tema)+(u32)m->tiles*32>(u32)n<<9;
+}
 static void setup(void){
     state=2;
     if(!favok&&!lookup("/MEGA/FAVORITO.DAT")) fav_open();
@@ -170,7 +187,9 @@ static void load(void){
 #include "trapaca.h"
 #include "troca.h"
 static void cold(void);
+#include "ordem.h"
 #include "volta.h"
+#include "menu.h"
 /* devolve para onde o sistema deve ir: 0 = segue normal; senao, o endereco. Toques curtos agem ao soltar o botao */
 #define GO_LIST  0x31FDA                    /* redesenha a lista */
 #define GO_START 0x324E4                    /* ultimo jogo */
@@ -185,14 +204,16 @@ static void cold(void){                     /* memoria zerada: le de novo capas,
 }
 u32 idle_c(void){
     u32 t=FRAMES; const u8*row; u16 b, n;
+    if((b=pend)){ pend=0; if(b!=B_A) goto longo; nav_save(); return GO_START; }
     if(!state){ setup(); if(favok){ marks(); } }
     if(state==1&&want&&want!=cur){
         while(FRAMES-t<5) if(PAD) goto botao;
         load();
     }
-    for(b=0,t=FRAMES;!PAD;) if(FRAMES-t>=240){ t=FRAMES; b^=1; os_hold(1); legend(b); os_hold(0); }   /* alterna a legenda */
+    if(ndir){ while(FRAMES-t<12) if(PAD) goto botao; conta(); }
+    for(b=0,t=FRAMES;!PAD;gira()) if(FRAMES-t>=240){ t=FRAMES; b^=1; os_hold(1); legend(b); os_hold(0); }   /* alterna a legenda */
 botao:
-    b=PAD; n=V16(V32(0xF01A2)); row=(const u8*)0xF3E2A+(u32)(V16(0xF0008)%21)*272;
+    b=PAD; n=V16(V32(0xF01A2)); row=(const u8*)0xF3E2A+(u32)(V16(0xF0008)%PAG)*272;
     if(b!=B_A&&b!=B_B&&b!=B_C&&b!=B_S) return 0;
     if(b==B_A&&(!n||*(const u16*)(row+270))) return 0;           /* pasta: entra na hora, como antes */
     t=FRAMES;
